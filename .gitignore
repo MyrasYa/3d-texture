@@ -51,11 +51,9 @@ Desktop.ini
 
 # ------------------------------------------------------------
 
-# Local / production database
+# Production database is intentionally tracked.
 
-api/database.sqlite
-api/*.sqlite
-api/*.sqlite3
+# Do not ignore api/database.sqlite.
 
 # SQLite temporary files
 
@@ -153,9 +151,7 @@ PANDUAN_SETUP_GOOGLE_DRIVE.txt
 
 # ------------------------------------------------------------
 
-# Uncomment this if build_wasm_data.js is only a local
-
-# development/build helper and should not be published.
+# Uncomment if build_wasm_data.js is local-only.
 
 # build_wasm_data.js
 
@@ -165,7 +161,7 @@ PANDUAN_SETUP_GOOGLE_DRIVE.txt
 
 # ------------------------------------------------------------
 
-# Uncomment this if server.js contains local-only code,
+# Uncomment if server.js contains local-only code,
 
 # credentials, or deployment-specific configuration.
 
@@ -177,15 +173,15 @@ PANDUAN_SETUP_GOOGLE_DRIVE.txt
 
 # ============================================================
 
-#
-
-# DO NOT ignore:
+# The following project files are intentionally NOT ignored:
 
 #
 
 # .htaccess
 
 # api/.htaccess
+
+# api/database.sqlite
 
 # index.html
 
@@ -197,9 +193,13 @@ PANDUAN_SETUP_GOOGLE_DRIVE.txt
 
 # SECURITY_WORDPRESS.md
 
+# build_wasm_data.js
+
+# server.js
+
 #
 
-# DO NOT ignore actual WASM files required by the viewer:
+# Required WASM files are also intentionally NOT ignored:
 
 #
 
@@ -210,7 +210,5 @@ PANDUAN_SETUP_GOOGLE_DRIVE.txt
 # Example:
 
 # libs/occt-import-js.wasm
-
-#
 
 # ============================================================

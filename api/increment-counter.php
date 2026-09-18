@@ -5,10 +5,14 @@
  * EVO Web 3D Viewer v1.6
  *
  * Supports:
- * - Standalone PHP + PDO
+ * - Standalone PHP + PDO / SQLite
  * - WordPress + $wpdb
  *
- * Counter is incremented atomically.
+ * Security:
+ * - POST only
+ * - Atomic SQLite increment
+ * - Generic error response
+ * - No database error leakage
  */
 
 // ================================================================
@@ -16,6 +20,7 @@
 // ================================================================
 
 header('Content-Type: application/json; charset=UTF-8');
+
 require_once __DIR__ . '/cors-helper.php';
 evo_apply_secure_cors();
 
@@ -25,7 +30,6 @@ evo_apply_secure_cors();
 // ================================================================
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-
     http_response_code(204);
     exit;
 }
@@ -36,7 +40,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // ================================================================
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-
     http_response_code(405);
 
     echo json_encode([
@@ -134,112 +137,67 @@ try {
     else {
 
         // --------------------------------------------------------
-        // Start transaction
+        // Make sure counter row exists
         // --------------------------------------------------------
 
-        $db_connection->beginTransaction();
+        $insert_stmt = $db_connection->prepare(
+            "INSERT OR IGNORE INTO global_counter
+            (
+                id,
+                total_uploads,
+                last_updated
+            )
+            VALUES
+            (
+                1,
+                52401,
+                CURRENT_TIMESTAMP
+            )"
+        );
+
+        $insert_stmt->execute();
 
 
-        try {
+        // --------------------------------------------------------
+        // Atomic increment
+        // --------------------------------------------------------
 
-            // ----------------------------------------------------
-            // Get current counter
-            //
-            // SQLite does not support FOR UPDATE.
-            // The transaction provides the required protection
-            // for this local standalone implementation.
-            // ----------------------------------------------------
+        $update_stmt = $db_connection->prepare(
+            "UPDATE global_counter
+             SET
+                total_uploads = total_uploads + 1,
+                last_updated = CURRENT_TIMESTAMP
+             WHERE id = 1"
+        );
 
-            $stmt = $db_connection->query(
-                "SELECT total_uploads
-                 FROM global_counter
-                 WHERE id = 1"
+        $update_stmt->execute();
+
+
+        // --------------------------------------------------------
+        // Get latest counter value
+        // --------------------------------------------------------
+
+        $stmt = $db_connection->prepare(
+            "SELECT total_uploads
+             FROM global_counter
+             WHERE id = 1"
+        );
+
+        $stmt->execute();
+
+        $result = $stmt->fetch();
+
+
+        if (!$result) {
+
+            throw new Exception(
+                'Counter row not found'
             );
-
-
-            $result = $stmt->fetch();
-
-
-            // ----------------------------------------------------
-            // Existing counter
-            // ----------------------------------------------------
-
-            if ($result) {
-
-                $current_value =
-                    (int) $result['total_uploads'];
-
-                $new_counter_value =
-                    $current_value + 1;
-
-
-                // ------------------------------------------------
-                // SQLite uses CURRENT_TIMESTAMP
-                // instead of MySQL NOW()
-                // ------------------------------------------------
-
-                $update_stmt =
-                    $db_connection->prepare(
-                        "UPDATE global_counter
-                         SET
-                            total_uploads = ?,
-                            last_updated = CURRENT_TIMESTAMP
-                         WHERE id = 1"
-                    );
-
-
-                $update_stmt->execute([
-                    $new_counter_value
-                ]);
-            }
-
-
-            // ----------------------------------------------------
-            // Counter does not exist
-            // ----------------------------------------------------
-
-            else {
-
-                $new_counter_value = 52401;
-
-
-                $insert_stmt =
-                    $db_connection->prepare(
-                        "INSERT INTO global_counter
-                        (
-                            id,
-                            total_uploads,
-                            last_updated
-                        )
-                        VALUES
-                        (
-                            1,
-                            ?,
-                            CURRENT_TIMESTAMP
-                        )"
-                    );
-
-
-                $insert_stmt->execute([
-                    $new_counter_value
-                ]);
-            }
-
-
-            // ----------------------------------------------------
-            // Commit transaction
-            // ----------------------------------------------------
-
-            $db_connection->commit();
-        } catch (Exception $e) {
-
-            // Roll back only if transaction is active
-            if ($db_connection->inTransaction()) {
-                $db_connection->rollBack();
-            }
-
-            throw $e;
         }
+
+
+        $new_counter_value =
+            (int) $result['total_uploads'];
     }
 
 
@@ -260,16 +218,18 @@ try {
 
 } catch (Exception $e) {
 
+    // Log detailed error server-side only.
     error_log(
         '[EVO 3D Viewer] Increment counter error: ' .
         $e->getMessage()
     );
 
+
+    // Generic response to client.
     http_response_code(500);
 
     echo json_encode([
         'success' => false,
-        'error'   => 'Server error'
+        'error' => 'Server error'
     ]);
 }
-

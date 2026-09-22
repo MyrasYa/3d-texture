@@ -1,26 +1,50 @@
 # ============================================================
+
 # EVO Web 3D Viewer - API Security
+
 # ============================================================
 
 Options -Indexes
 
+# ============================================================
+
 # Allow API PHP files to execute
-# DO NOT block *.php here because these files are API endpoints.
+
+# DO NOT block \*.php here because these files are API endpoints.
+
+# ============================================================
+
+# ============================================================
 
 # Block SQLite database
+
+# ============================================================
+
 <FilesMatch "\.sqlite$">
-    Order Allow,Deny
-    Deny from all
+Order Allow,Deny
+Deny from all
 </FilesMatch>
+
+# ============================================================
 
 # Block sensitive files
+
+# ============================================================
+
 <FilesMatch "\.(txt|md|log|sql|env|json|lock)$">
-    Order Allow,Deny
-    Deny from all
+Order Allow,Deny
+Deny from all
 </FilesMatch>
 
-# Allow test-db.php if needed for development
+# ============================================================
+
+# Development only
+
+# Remove test-db.php from production when no longer needed.
+
+# ============================================================
+
 <Files "test-db.php">
-    Order Allow,Deny
-    Allow from all
+Order Allow,Deny
+Allow from all
 </Files>

@@ -61,6 +61,10 @@ api/*.sqlite-journal
 api/*.sqlite-wal
 api/*.sqlite-shm
 
+# Rate limit state (runtime, regenerated per server)
+
+api/ratelimit.json
+
 # ------------------------------------------------------------
 
 # SQL / Logs
@@ -188,10 +192,6 @@ PANDUAN_SETUP_GOOGLE_DRIVE.txt
 # run_viewer.bat
 
 # README.md
-
-# PANDUAN_SETUP_FINAL.md
-
-# SECURITY_WORDPRESS.md
 
 # build_wasm_data.js
 

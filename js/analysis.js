@@ -393,6 +393,31 @@
       });
 
       function clearPreviousData() {
+        const disposedTextures = new Set();
+        const disposeMaterial = (material) => {
+          if (!material) return;
+          [
+            "map",
+            "alphaMap",
+            "aoMap",
+            "bumpMap",
+            "displacementMap",
+            "emissiveMap",
+            "envMap",
+            "lightMap",
+            "metalnessMap",
+            "normalMap",
+            "roughnessMap",
+            "specularMap",
+          ].forEach((key) => {
+            const texture = material[key];
+            if (texture && !disposedTextures.has(texture)) {
+              texture.dispose();
+              disposedTextures.add(texture);
+            }
+          });
+          material.dispose();
+        };
         if (currentGroup) {
           scene.remove(currentGroup);
           currentGroup.traverse((child) => {
@@ -402,16 +427,9 @@
             }
             if (child.material) {
               if (Array.isArray(child.material)) {
-                child.material.forEach((m) => {
-                  if (m.map) m.map.dispose();
-                  if (m.normalMap) m.normalMap.dispose();
-                  m.dispose();
-                });
+                child.material.forEach(disposeMaterial);
               } else {
-                if (child.material.map) child.material.map.dispose();
-                if (child.material.normalMap)
-                  child.material.normalMap.dispose();
-                child.material.dispose();
+                disposeMaterial(child.material);
               }
             }
           });
@@ -422,6 +440,24 @@
           if (dashedBoundingBox.geometry) dashedBoundingBox.geometry.dispose();
           dashedBoundingBox = null;
         }
+        
+        // Reset transform state
+        originalModelRotation = null;
+        originalModelPosition = null;
+        
+        // Reset flip state
+        currentFlipState = { x: false, y: false, z: false };
+        
+        // Reset rotation sliders
+        if (window.rotationXSlider) {
+          window.rotationXSlider.value = "0";
+          window.rotationXValue.textContent = "0°";
+        }
+        if (window.rotationYSlider) {
+          window.rotationYSlider.value = "0";
+          window.rotationYValue.textContent = "0°";
+        }
+
         while (labelsGroup.children.length > 0) {
           const obj = labelsGroup.children[0];
           if (obj.material && obj.material.map) obj.material.map.dispose();

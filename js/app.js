@@ -123,6 +123,16 @@
       const dimYElem = document.getElementById("dim-y");
       const dimZElem = document.getElementById("dim-z");
 
+      // Transform Control Elements
+      window.rotationXSlider = document.getElementById("rotation-x-slider");
+      window.rotationYSlider = document.getElementById("rotation-y-slider");
+      window.rotationXValue = document.getElementById("rotation-x-value");
+      window.rotationYValue = document.getElementById("rotation-y-value");
+      window.btnFlipX = document.getElementById("btn-flip-x");
+      window.btnFlipY = document.getElementById("btn-flip-y");
+      window.btnFlipZ = document.getElementById("btn-flip-z");
+      window.btnResetTransform = document.getElementById("btn-reset-transform");
+
       // Top UI Elements
       const btnToggleOpenFile = document.getElementById("btn-toggle-openfile");
       const btnToggleUi = document.getElementById("btn-toggle-ui");
@@ -202,6 +212,10 @@
         sectionCutPanel.classList.remove("active");
         estimationPanel.classList.remove("active");
       }
+
+      document.querySelectorAll("[data-panel-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeAllPanels());
+      });
 
       btnToggleOpenFile.addEventListener("click", (e) => {
         e.stopPropagation();

@@ -8,6 +8,16 @@
  * - WordPress using $wpdb
  */
 
+// Blokir akses langsung dari browser.
+if (
+    isset($_SERVER['SCRIPT_FILENAME']) &&
+    realpath($_SERVER['SCRIPT_FILENAME']) === realpath(__FILE__)
+) {
+    http_response_code(403);
+    exit;
+}
+
+
 // ================================================================
 // DATABASE CONFIGURATION
 // ================================================================

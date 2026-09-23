@@ -144,6 +144,8 @@
       // =========================
       transform: "// TRANSFORMASI POLA",
 
+      transformModel: "Transform Model",
+
       lockUv: "Lock U-V",
 
       scaleU: "Ukuran U (mm)",
@@ -153,6 +155,12 @@
       offsetV: "Offset V",
 
       rotation: "Rotasi Pola (°)",
+
+      // =========================
+      // 3D SCAN MODE  
+      // =========================
+      scanMode: "Mode 3D Scan (Optimal untuk model hasil scan wajah/organik)",
+      scanModeDesc: "Mengoptimalkan texture mapping dan warna untuk model hasil 3D scanning. Gunakan untuk wajah, tubuh, atau objek organik yang sudah memiliki tekstur.",
 
       // =========================
       // MASKING
@@ -301,6 +309,8 @@
       // =========================
       transform: "// PATTERN TRANSFORM",
 
+      transformModel: "Transform Model",
+
       lockUv: "Lock U-V",
 
       scaleU: "Size U (mm)",
@@ -310,6 +320,12 @@
       offsetV: "Offset V",
 
       rotation: "Pattern Rotation (°)",
+
+      // =========================
+      // 3D SCAN MODE
+      // =========================
+      scanMode: "3D Scan Mode (Optimized for scanned face/organic models)",
+      scanModeDesc: "Optimizes texture mapping and colors for 3D scanned models. Use for faces, bodies, or organic objects with existing textures.",
 
       // =========================
       // MASKING
@@ -371,6 +387,19 @@
 
   let currentLang = store.get("evo-language", "id");
   if (!I18N[currentLang]) currentLang = "id";
+
+  // Dipakai untuk nilai dari luar aplikasi (nama file, isi OBJ/MTL,
+  // pesan error) sebelum dimasukkan ke string HTML. Markup sengaja
+  // tidak di-escape, hanya value-nya saja.
+  const escapeHtml = (value) => {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  };
 
   function showToast(type, title, msg = "", duration = 4000) {
     const container = $("toast-container");
@@ -697,6 +726,9 @@
     text("lbl-scale-u", t.scaleU);
     text("lbl-scale-v", t.scaleV);
     text("lbl-rotation", t.rotation);
+    text("lbl-sec-scan-mode", "// MODE 3D SCAN (WAJAH/ORGANIK)");
+    text("lbl-scan-mode", t.scanMode);
+    text("lbl-scan-mode-desc", t.scanModeDesc);
     text("lbl-sec-masking", t.masking);
     text("lbl-bottom-mask", t.bottomMask);
     text("lbl-top-mask", t.topMask);
@@ -1037,16 +1069,50 @@ Kunjungi: ${window.location.href}`;
     camera.position.set(250, 200, 300);
 
     // =========================
-    // RENDERER
+    // RENDERER - EXTREME PROFESSIONAL SETUP
     // =========================
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: "high-performance",
+      precision: "highp",                    // Presisi shader tertinggi
+      alpha: true,                           // Support transparency
+      premultipliedAlpha: false,             // Better color accuracy
+      preserveDrawingBuffer: true,           // For screenshots
+      logarithmicDepthBuffer: false          // Disabled for better performance on most models
     });
 
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Cap at 2x for performance
+    
+    // CRITICAL: Set output color space for proper texture colors.
+    // This build of three.js (r128) only knows outputEncoding; assigning the
+    // newer outputColorSpace name silently did nothing, so textured models
+    // rendered darker here than in the Main Viewer and in Blender.
+    if (
+      typeof THREE.SRGBColorSpace !== "undefined" &&
+      "outputColorSpace" in renderer
+    ) {
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+    } else {
+      renderer.outputEncoding = THREE.sRGBEncoding;
+    }
+    
+    // Tone mapping for realistic lighting (ACES Filmic = industry standard)
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    
+    // Enable shadows for realism
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap; // Soft shadows
+    
+    // Physical correct lighting
+    renderer.useLegacyLights = false; // Use physical lights
+    
     container.appendChild(renderer.domElement);
+    
+    console.log('[Renderer] Extreme professional setup initialized');
+    console.log('[Renderer] Color space:', renderer.outputEncoding !== undefined ? renderer.outputEncoding : renderer.outputColorSpace);
+    console.log('[Renderer] Tone mapping:', renderer.toneMapping);
 
     // =========================
     // ORBIT CONTROLS
@@ -1058,18 +1124,41 @@ Kunjungi: ${window.location.href}`;
     controls.screenSpacePanning = true;
 
     // =========================
-    // LIGHTING
+    // LIGHTING - ULTRA REALISTIC SETUP
     // =========================
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    // Ambient light untuk base illumination
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); // Increased from 0.45
     scene.add(ambientLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight1.position.set(1, 1.5, 1).normalize();
+    // Main directional light dengan shadows
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.2); // Increased intensity
+    dirLight1.position.set(300, 400, 200);
+    dirLight1.castShadow = true;
+    
+    // High-res shadow map for quality
+    dirLight1.shadow.mapSize.width = 2048;
+    dirLight1.shadow.mapSize.height = 2048;
+    dirLight1.shadow.camera.near = 0.5;
+    dirLight1.shadow.camera.far = 2000;
+    dirLight1.shadow.bias = -0.0001;
+    
     scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0x88bbff, 0.4);
-    dirLight2.position.set(-1, -0.5, -1).normalize();
+    // Fill light dari sisi berlawanan
+    const dirLight2 = new THREE.DirectionalLight(0xa0c8ff, 0.6); // Slightly blue fill
+    dirLight2.position.set(-200, 100, -300);
     scene.add(dirLight2);
+    
+    // Rim light untuk depth
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.4);
+    rimLight.position.set(0, 200, -300);
+    scene.add(rimLight);
+    
+    // Hemisphere light untuk natural sky/ground lighting
+    const hemiLight = new THREE.HemisphereLight(0xddeeff, 0x0f0e0d, 0.3);
+    scene.add(hemiLight);
+    
+    console.log('[Lighting] Ultra realistic 4-point lighting setup complete');
 
     let gridHelper = new THREE.GridHelper(500, 50, 0xfbc861, 0x22222a);
     gridHelper.position.y = 0;
@@ -1096,12 +1185,26 @@ Kunjungi: ${window.location.href}`;
     let objWorkflowActive = false;
     let objTextureFileName = null;
     let objTextureImage = null;
+    // Texture the custom-image workflow currently binds to the OBJ materials.
+    let objAppliedTexture = null;
     let objPatternActive = false;
     let preserveImportedMaterials = false;
     let originalObjMaterials = new Map(); // Legacy cache retained for compatibility.
     // A pristine copy of the OBJ/MTL materials. This is deliberately separate
     // from the active custom map so removing a PNG restores the MTL appearance.
     let objBaseMaterials = new Map();
+    // Files of the active OBJ import session. Every MTL texture reference
+    // (map_Kd) is resolved against this list.
+    let objAssetFiles = [];
+    // Blob URLs handed to MTLLoader for the active model. They must stay alive
+    // while the model is displayed and are revoked when the session is replaced.
+    let activeObjTextureUrls = [];
+    // Normalized map_Kd references of the active MTL, used to tell a native
+    // scanner texture apart from a custom texture the user selected.
+    let nativeObjTextureKeys = [];
+    // Above this triangle count the edge overlay is skipped so the viewer stays
+    // responsive; matches the Main Viewer limit.
+    const OBJ_EDGE_TRIANGLE_LIMIT = 300000;
 
     const modelBounds = {
       min: new THREE.Vector3(),
@@ -1167,6 +1270,8 @@ Kunjungi: ${window.location.href}`;
     const numTopMask = $("num-top-mask");
     const valTopMaskDisplay = $("val-top-mask-display");
 
+    const chkScanMode = $("chk-scan-mode");
+
     const btnExportStl = $("btn-export-stl");
     const btnExport3mf = $("btn-export-3mf");
     const btnExportGlb = $("btn-export-glb");
@@ -1174,6 +1279,18 @@ Kunjungi: ${window.location.href}`;
     const chkWireframe = $("chk-wireframe");
     const chkEdges = $("chk-edges");
     const chkPerspective = $("chk-perspective");
+
+    // Model transform controls (same design as the Main Viewer)
+    const txRotationXSlider = $("tx-rotation-x-slider");
+    const txRotationXValue = $("tx-rotation-x-value");
+    const txRotationYSlider = $("tx-rotation-y-slider");
+    const txRotationYValue = $("tx-rotation-y-value");
+    const txFlipButtons = {
+      x: $("tx-flip-x"),
+      y: $("tx-flip-y"),
+      z: $("tx-flip-z"),
+    };
+    const txResetButton = $("tx-reset-transform");
 
     const loadingOverlay = $("loading-overlay");
     const loadingOverlayText = $("loading-overlay-text");
@@ -1203,12 +1320,315 @@ Kunjungi: ${window.location.href}`;
         const trimmed = line.trim();
         if (trimmed.startsWith('newmtl ')) {
           currentMaterial = trimmed.substring(7).trim();
-        } else if (trimmed.startsWith('map_Kd ') && currentMaterial) {
-          const textureFile = trimmed.substring(7).trim();
-          textureMap[currentMaterial] = textureFile;
+        } else if (/^map_kd\s+/i.test(trimmed) && currentMaterial) {
+          // Strip the optional texture flags so only the file name remains.
+          const value = trimmed
+            .replace(/^map_kd\s+/i, "")
+            .replace(/(^|\s)-(?:blendu|blendv|cc|clamp)\s+(?:on|off)(?=\s|$)/gi, " ")
+            .replace(/(^|\s)-(?:texres|imfchan|type|boost)\s+\S+/gi, " ")
+            .replace(/(^|\s)-mm\s+\S+\s+\S+/gi, " ")
+            .replace(/(^|\s)-t\s+\S+\s+\S+(?:\s+\S+)?/gi, " ")
+            .replace(/(^|\s)-[so]\s+(?:[-+]?\d*\.?\d+(?:\s+|$)){1,3}/gi, " ")
+            .replace(/(^|\s)-bm\s+\S+/gi, " ")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+          if (value) textureMap[currentMaterial] = value;
         }
       }
       return textureMap;
+    }
+
+    // ---------------------------------------------------------------------
+    // OBJ / MTL texture resolution.
+    // An MTL references textures with plain relative paths (map_Kd face.jpg).
+    // A browser page cannot read sibling files from disk, so every reference is
+    // matched against the files the user selected and served through a blob
+    // URL. Mirrors the proven Main Viewer implementation.
+    // ---------------------------------------------------------------------
+    function normalizeObjAssetKey(reference) {
+      if (!reference) return "";
+      let value = String(reference).trim().replace(/^["']|["']$/g, "");
+      try {
+        value = decodeURIComponent(value);
+      } catch (_) {}
+      value = value.replace(/^file:\/\//i, "").replace(/\\/g, "/");
+      const segments = [];
+      value.split("/").forEach((segment) => {
+        if (!segment || segment === ".") return;
+        if (segment === "..") segments.pop();
+        else segments.push(segment);
+      });
+      return segments.join("/").toLowerCase();
+    }
+
+    function basenameForObjAsset(key) {
+      const parts = String(key || "").split("/");
+      return parts[parts.length - 1];
+    }
+
+    function getObjFileKeys(file) {
+      const keys = new Set();
+      const addKey = (value) => {
+        const key = normalizeObjAssetKey(value);
+        if (!key) return;
+        keys.add(key);
+        keys.add(basenameForObjAsset(key));
+      };
+      if (!file) return keys;
+      addKey(file.name);
+      if (file.webkitRelativePath) addKey(file.webkitRelativePath);
+      return keys;
+    }
+
+    function getObjDirectory(file) {
+      const key = normalizeObjAssetKey(
+        file && (file.webkitRelativePath || file.name),
+      );
+      return key.includes("/") ? key.slice(0, key.lastIndexOf("/")) : "";
+    }
+
+    function getTriangleCount(geometry) {
+      if (!geometry || !geometry.attributes || !geometry.attributes.position)
+        return 0;
+      const count = geometry.index
+        ? geometry.index.count
+        : geometry.attributes.position.count;
+      return Math.floor(count / 3);
+    }
+
+    function getObjUseMaterialNames(objText) {
+      const names = [];
+      const matcher = /^\s*usemtl\s+(.+?)\s*$/gim;
+      let match;
+      while ((match = matcher.exec(String(objText || ""))) !== null) {
+        const name = match[1].trim();
+        if (name && names.indexOf(name) === -1) names.push(name);
+      }
+      return names;
+    }
+
+    // Maps MTL texture references to the selected files. Lookup priority:
+    // exact path, file name, then the OBJ directory + reference.
+    function buildObjAssetResolver(files, objFile) {
+      const fileByKey = new Map();
+      const objectUrlByFile = new Map();
+      const objectUrls = [];
+      const unresolved = new Set();
+
+      Array.from(files || []).forEach((file) => {
+        const preferred = normalizeObjAssetKey(
+          file.webkitRelativePath || file.name,
+        );
+        if (preferred && !fileByKey.has(preferred)) fileByKey.set(preferred, file);
+        getObjFileKeys(file).forEach((key) => {
+          if (!fileByKey.has(key)) fileByKey.set(key, file);
+        });
+      });
+
+      const objDirectory = getObjDirectory(objFile);
+
+      const resolveFile = (url) => {
+        const key = normalizeObjAssetKey(url);
+        if (!key) return null;
+        const base = basenameForObjAsset(key);
+        const candidates = [key, base];
+        if (objDirectory) candidates.push(objDirectory + "/" + key);
+        if (objDirectory && base) candidates.push(objDirectory + "/" + base);
+        for (const candidate of candidates) {
+          const found = fileByKey.get(candidate);
+          if (found) return found;
+        }
+        return null;
+      };
+
+      const manager = new THREE.LoadingManager();
+      manager.setURLModifier((url) => {
+        if (!url || /^(blob:|data:|https?:)/i.test(url)) return url;
+        const file = resolveFile(url);
+        if (!file) {
+          unresolved.add(url);
+          return url;
+        }
+        if (!objectUrlByFile.has(file)) {
+          const objectUrl = URL.createObjectURL(file);
+          objectUrlByFile.set(file, objectUrl);
+          objectUrls.push(objectUrl);
+        }
+        return objectUrlByFile.get(file);
+      });
+
+      return { manager, objectUrls, unresolved };
+    }
+
+    function releaseObjTextureUrls(urls) {
+      (urls || []).forEach((url) => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      });
+    }
+
+    // Drops the OBJ texture session when another model type is opened. The group
+    // that still holds these textures is about to be replaced, so they are
+    // released directly instead of going through the live-reference check.
+    function releaseObjTextureSession() {
+      objTextureFileName = null;
+      // Only drop the shared image reference when it came from the OBJ texture;
+      // a Pattern Studio image must survive loading another model.
+      if (objTextureImage && activeMapImage === objTextureImage.image) {
+        activeMapImage = null;
+      }
+      if (objAppliedTexture && typeof objAppliedTexture.dispose === "function") {
+        objAppliedTexture.dispose();
+      }
+      objAppliedTexture = null;
+      if (objTextureImage && typeof objTextureImage.dispose === "function") {
+        objTextureImage.dispose();
+      }
+      objTextureImage = null;
+      releaseObjTextureUrls(activeObjTextureUrls);
+      activeObjTextureUrls = [];
+      nativeObjTextureKeys = [];
+      objAssetFiles = [];
+      originalObjMaterials.clear();
+      objBaseMaterials.clear();
+    }
+
+    // Older MTLLoader builds treat unsupported map flags as part of the
+    // filename. Remove those flags without touching -s, -o, and -bm, which this
+    // bundled loader understands and applies to the UV transform.
+    function normalizeMtlTextureDeclarations(mtlText) {
+      const textureLine = /^(\s*(?:map_ka|map_kd|map_ks|map_ke|map_d|map_bump|bump|norm)\s+)(.+)$/i;
+      return String(mtlText || "")
+        .split(/\r?\n/)
+        .map((line) => {
+          const match = line.match(textureLine);
+          if (!match) return line;
+          let value = match[2]
+            .replace(/(^|\s)-(?:blendu|blendv|cc|clamp)\s+(?:on|off)(?=\s|$)/gi, " ")
+            .replace(/(^|\s)-(?:texres|imfchan|type|boost)\s+\S+/gi, " ")
+            .replace(/(^|\s)-mm\s+\S+\s+\S+/gi, " ")
+            .replace(/(^|\s)-t\s+\S+\s+\S+(?:\s+\S+)?/gi, " ")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+          // This loader expects all three scale/offset components, while
+          // several CAD exporters emit just one or two.
+          const number = "[-+]?\\d*\\.?\\d+(?:e[-+]?\\d+)?";
+          const scale = new RegExp(`(^|\\s)-s\\s+(${number})(?:\\s+(${number}))?(?:\\s+(${number}))?`, "i");
+          const offset = new RegExp(`(^|\\s)-o\\s+(${number})(?:\\s+(${number}))?(?:\\s+(${number}))?`, "i");
+          value = value.replace(scale, (_, prefix, x, y, z) =>
+            `${prefix}-s ${x} ${y === undefined ? x : y} ${z === undefined ? "1" : z}`,
+          );
+          value = value.replace(offset, (_, prefix, x, y, z) =>
+            `${prefix}-o ${x} ${y === undefined ? "0" : y} ${z === undefined ? "0" : z}`,
+          );
+          return match[1] + value;
+        })
+        .join("\n");
+    }
+
+    function normalizeMtlColorValues(mtlText) {
+      return String(mtlText || "")
+        .split(/\r?\n/)
+        .map((line) => {
+          const match = line.match(/^(\s*k(?:a|d|s|e)\s+)([^\s]+)\s+([^\s]+)\s+([^\s]+)(.*)$/i);
+          if (!match) return line;
+          const values = match.slice(2, 5).map(Number);
+          // Some CAD exporters write 8-bit MTL colours. Normalize only that
+          // individual declaration; normalizing the whole file would turn valid
+          // 0..1 colours in other materials nearly black.
+          if (!values.every(Number.isFinite) || Math.max(...values) <= 1.0001) {
+            return line;
+          }
+          return `${match[1]}${values.map((value) => value / 255).join(" ")}${match[5]}`;
+        })
+        .join("\n");
+    }
+
+    function configureObjTexture(texture, isColorTexture) {
+      if (!texture) return;
+      // A map_Kd reference without a matching file stays without an image; it
+      // is reported by the import warning and must not be marked for update.
+      if (!texture.image) return;
+      // Diffuse maps are authored in sRGB; r128 exposes this as `encoding`.
+      if (isColorTexture) texture.encoding = THREE.sRGBEncoding;
+      if (renderer && renderer.capabilities) {
+        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+      texture.needsUpdate = true;
+    }
+
+    const TEXTURE_MATERIAL_SLOTS = [
+      "map",
+      "emissiveMap",
+      "specularMap",
+      "normalMap",
+      "bumpMap",
+      "alphaMap",
+    ];
+
+    function materialUsesTexture(material, texture) {
+      if (!material) return false;
+      return TEXTURE_MATERIAL_SLOTS.some((slot) => material[slot] === texture);
+    }
+
+    function isTextureStillReferenced(texture) {
+      if (!texture) return false;
+      let referenced = false;
+
+      if (currentGroup) {
+        currentGroup.traverse((child) => {
+          if (referenced || !child.isMesh || !child.material) return;
+          const materials = Array.isArray(child.material)
+            ? child.material
+            : [child.material];
+          if (materials.some((material) => materialUsesTexture(material, texture)))
+            referenced = true;
+        });
+      }
+
+      if (!referenced) {
+        // The pristine MTL copy keeps its own references to the native maps.
+        objBaseMaterials.forEach((materials) => {
+          if (referenced) return;
+          if (materials.some((material) => materialUsesTexture(material, texture)))
+            referenced = true;
+        });
+      }
+
+      return referenced;
+    }
+
+    // A texture that is still used by another material must never be disposed.
+    function disposeTextureSafely(texture) {
+      if (!texture || typeof texture.dispose !== "function") return;
+      if (isTextureStillReferenced(texture)) return;
+      texture.dispose();
+    }
+
+    function getNativeObjTextureNames() {
+      const nativeNames = new Set();
+      nativeObjTextureKeys.forEach((reference) => {
+        nativeNames.add(reference);
+        const base = basenameForObjAsset(reference);
+        if (base) nativeNames.add(base);
+      });
+      return nativeNames;
+    }
+
+    function isNativeObjTextureFile(file) {
+      if (!file || nativeObjTextureKeys.length === 0) return false;
+      const nativeNames = getNativeObjTextureNames();
+      return Array.from(getObjFileKeys(file)).some((key) => nativeNames.has(key));
+    }
+
+    // Same check for a stored file name, used when a texture is re-applied after
+    // a sequential MTL/map_Kd update.
+    function isNativeObjTextureName(fileName) {
+      if (!fileName || nativeObjTextureKeys.length === 0) return false;
+      const key = normalizeObjAssetKey(fileName);
+      const nativeNames = getNativeObjTextureNames();
+      return nativeNames.has(key) || nativeNames.has(basenameForObjAsset(key));
     }
 
     function togglePanel(panel) {
@@ -1325,6 +1745,40 @@ Kunjungi: ${window.location.href}`;
       } catch (error) {
         console.warn("Failed to increment counter via API:", error);
         return null;
+      }
+    }
+
+    /* --- RECORD UPLOAD HISTORY TO DATABASE --- */
+    async function recordUploadHistory(fileName, fileSizeMB) {
+      try {
+        const uploadData = {
+          file_name: fileName,
+          file_type: String(fileName).split(".").pop().toLowerCase(),
+          file_size_mb: parseFloat(fileSizeMB) || 0,
+          dimensions_x_mm: modelBounds.size.x || null,
+          dimensions_y_mm: modelBounds.size.y || null,
+          dimensions_z_mm: modelBounds.size.z || null,
+        };
+
+        const response = await fetch(API_BASE_URL + "upload-history.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(uploadData),
+        });
+
+        const data = await response.json();
+
+        console.log("Upload History Response:", response.status, data);
+
+        if (data.success) {
+          console.log("Upload history recorded:", data.id);
+        } else {
+          console.warn("Upload history rejected:", data.error);
+        }
+      } catch (error) {
+        console.warn("Failed to record upload history:", error);
       }
     }
 
@@ -1663,6 +2117,9 @@ Kunjungi: ${window.location.href}`;
       if (objWorkflowActive) {
         if (objBaseMaterials.size === 0) captureObjBaseMaterials();
         restoreObjBaseMaterials();
+        // The Pattern Studio shader replaces the custom texture; the base MTL
+        // maps stay alive in the pristine cache.
+        disposeObjAppliedTexture();
         if (objTextureImage && typeof objTextureImage.dispose === "function") objTextureImage.dispose();
         objTextureImage = null;
         objTextureFileName = null;
@@ -1786,20 +2243,33 @@ Kunjungi: ${window.location.href}`;
       const file = event.target.files && event.target.files[0];
       if (!file) return;
 
+      console.log('[CustomTexture] File selected:', file.name, file.size, 'bytes');
+
       const reader = new FileReader();
       reader.onload = (evt) => {
         const img = new Image();
         img.onload = () => {
+          console.log('[CustomTexture] Image loaded:', img.width, 'x', img.height);
+          
           // Check if OBJ workflow is active
           if (objWorkflowActive) {
             // Apply PNG to OBJ materials using UV coordinates
             const texture = new THREE.Texture(img);
-            texture.needsUpdate = true;
+            
+            // CRITICAL: Force texture properties BEFORE needsUpdate
             texture.colorSpace = THREE.SRGBColorSpace;
+            texture.encoding = THREE.sRGBEncoding;
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.wrapT = THREE.RepeatWrapping;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            texture.generateMipmaps = true;
+            texture.needsUpdate = true;
 
             // Store image for smoothing controls
             activeMapImage = img;
 
+            console.log('[CustomTexture] Applying to OBJ materials...');
             applyPNGToOBJMaterials(texture, file.name, true);
 
             if (customSwatchImg)
@@ -1808,11 +2278,8 @@ Kunjungi: ${window.location.href}`;
             if (customPreviewRow) customPreviewRow.style.display = "flex";
 
             $$(".preset-swatch").forEach((s) => s.classList.remove("active"));
-            showToast(
-              "success",
-              "Texture PNG",
-              `Tekstur kustom <strong>${file.name}</strong> aktif untuk OBJ.`,
-            );
+            
+            console.log('[CustomTexture] ✓ Custom texture applied successfully');
           } else {
             // Pattern Studio workflow
             customTextureImage = img;
@@ -1828,12 +2295,24 @@ Kunjungi: ${window.location.href}`;
             showToast(
               "success",
               "Custom Map",
-              `Tekstur kustom <strong>${file.name}</strong> aktif.`,
+              `Tekstur kustom <strong>${escapeHtml(file.name)}</strong> aktif.`,
             );
           }
         };
+        
+        img.onerror = (e) => {
+          console.error('[CustomTexture] Failed to load image:', e);
+          showToast("error", "Image Error", "Gagal memuat image: " + escapeHtml(file.name), 4000);
+        };
+        
         img.src = evt.target.result;
       };
+      
+      reader.onerror = (e) => {
+        console.error('[CustomTexture] Failed to read file:', e);
+        showToast("error", "File Error", "Gagal membaca file: " + escapeHtml(file.name), 4000);
+      };
+      
       reader.readAsDataURL(file);
     });
 
@@ -2075,6 +2554,23 @@ Kunjungi: ${window.location.href}`;
       else if (objWorkflowActive) updateObjMaterialTexture();
     });
     on(chkDispPreview, "change", updateMaterialUniforms);
+    
+    on(chkScanMode, "change", () => {
+      // The transform is rebuilt from scratch, so the texture has to be
+      // re-applied for the new mode to take effect.
+      if (objWorkflowActive) updateObjMaterialTexture();
+
+      const scanModeEnabled = readBool(chkScanMode);
+
+      showToast(
+        "info",
+        "3D Scan Mode",
+        scanModeEnabled
+          ? "Mode 3D Scan aktif - UV dipakai 1:1 tanpa pengulangan texture"
+          : "Mode 3D Scan nonaktif - pengulangan texture mengikuti Scale U/V",
+        4000,
+      );
+    });
 
     on(chkWireframe, "change", () => {
       if (activeShaderMaterial)
@@ -2097,6 +2593,177 @@ Kunjungi: ${window.location.href}`;
       camera.updateProjectionMatrix();
     });
 
+    // --- MODEL TRANSFORM (rotation + world-axis flip) ---
+    // Flips are world-space mirrors applied through the model's own bounding-box
+    // centre, so the model keeps its size and stays where it is. The result is
+    // decomposed back into a plain TRS (negative scale), which means geometry,
+    // UVs and materials are never modified.
+    let txOriginalPosition = null;
+    let txOriginalRotation = null;
+    let txOriginalScale = null;
+    let txRotationX = 0;
+    let txRotationY = 0;
+    const txFlipState = { x: false, y: false, z: false };
+
+    function storeOriginalTransform() {
+      if (!currentGroup) return;
+      txOriginalPosition = currentGroup.position.clone();
+      txOriginalRotation = currentGroup.rotation.clone();
+      txOriginalScale = currentGroup.scale.clone();
+    }
+
+    function clearTxState() {
+      txRotationX = 0;
+      txRotationY = 0;
+      txFlipState.x = false;
+      txFlipState.y = false;
+      txFlipState.z = false;
+
+      if (txRotationXSlider) txRotationXSlider.value = "0";
+      if (txRotationYSlider) txRotationYSlider.value = "0";
+      if (txRotationXValue) txRotationXValue.textContent = "0°";
+      if (txRotationYValue) txRotationYValue.textContent = "0°";
+
+      ["x", "y", "z"].forEach((axis) => {
+        const btn = txFlipButtons[axis];
+        if (btn) btn.classList.remove("active");
+      });
+    }
+
+    function updateTxControlsState() {
+      const enabled = currentGroup !== null;
+      [
+        txRotationXSlider,
+        txRotationYSlider,
+        txFlipButtons.x,
+        txFlipButtons.y,
+        txFlipButtons.z,
+      ].forEach((el) => {
+        if (el) el.disabled = !enabled;
+      });
+    }
+
+    function applyModelTransform() {
+      if (!currentGroup) return;
+
+      if (!txOriginalPosition || !txOriginalRotation || !txOriginalScale) {
+        storeOriginalTransform();
+      }
+      if (!txOriginalPosition || !txOriginalRotation || !txOriginalScale) return;
+
+      currentGroup.scale.copy(txOriginalScale);
+      currentGroup.position.copy(txOriginalPosition);
+      currentGroup.rotation.copy(txOriginalRotation);
+      currentGroup.rotateX((txRotationX * Math.PI) / 180);
+      currentGroup.rotateY((txRotationY * Math.PI) / 180);
+      currentGroup.updateMatrixWorld(true);
+
+      const activeAxes = ["x", "y", "z"].filter((axis) => txFlipState[axis]);
+      if (!activeAxes.length) return;
+
+      const center = new THREE.Box3()
+        .setFromObject(currentGroup)
+        .getCenter(new THREE.Vector3());
+      const result = new THREE.Matrix4().copy(currentGroup.matrix);
+
+      activeAxes.forEach((axis) => {
+        const mirror = new THREE.Matrix4()
+          .makeTranslation(center.x, center.y, center.z)
+          .multiply(
+            new THREE.Matrix4().makeScale(
+              axis === "x" ? -1 : 1,
+              axis === "y" ? -1 : 1,
+              axis === "z" ? -1 : 1,
+            ),
+          )
+          .multiply(
+            new THREE.Matrix4().makeTranslation(-center.x, -center.y, -center.z),
+          );
+        // Premultiplied so the mirror happens in world space, not in the model's
+        // own rotated frame.
+        result.premultiply(mirror);
+      });
+
+      result.decompose(
+        currentGroup.position,
+        currentGroup.quaternion,
+        currentGroup.scale,
+      );
+      currentGroup.updateMatrixWorld(true);
+    }
+
+    function setTxRotation(axis, degrees) {
+      if (axis === "x") {
+        txRotationX = degrees;
+        if (txRotationXValue) txRotationXValue.textContent = degrees + "°";
+      } else {
+        txRotationY = degrees;
+        if (txRotationYValue) txRotationYValue.textContent = degrees + "°";
+      }
+      applyModelTransform();
+    }
+
+    function txFlipModel(axis) {
+      if (!currentGroup) {
+        showToast(
+          "warning",
+          "Flip " + axis.toUpperCase(),
+          "Buka model terlebih dahulu.",
+          3000,
+        );
+        return;
+      }
+
+      txFlipState[axis] = !txFlipState[axis];
+
+      const btn = txFlipButtons[axis];
+      if (btn) btn.classList.toggle("active", txFlipState[axis]);
+
+      applyModelTransform();
+
+      showToast(
+        "success",
+        "Flip " + axis.toUpperCase(),
+        txFlipState[axis]
+          ? `Model dicerminkan pada sumbu ${axis.toUpperCase()}.`
+          : `Pencerminan sumbu ${axis.toUpperCase()} dibatalkan.`,
+        2500,
+      );
+    }
+
+    function resetModelTransform() {
+      if (!currentGroup) {
+        showToast(
+          "warning",
+          "Reset Transform",
+          "Buka model terlebih dahulu.",
+          3000,
+        );
+        return;
+      }
+
+      clearTxState();
+      applyModelTransform();
+
+      showToast(
+        "info",
+        "Reset Transform",
+        "Rotasi dan pencerminan model dikembalikan ke posisi awal.",
+        2500,
+      );
+    }
+
+    on(txRotationXSlider, "input", (e) =>
+      setTxRotation("x", parseFloat(e.target.value) || 0),
+    );
+    on(txRotationYSlider, "input", (e) =>
+      setTxRotation("y", parseFloat(e.target.value) || 0),
+    );
+    on(txFlipButtons.x, "click", () => txFlipModel("x"));
+    on(txFlipButtons.y, "click", () => txFlipModel("y"));
+    on(txFlipButtons.z, "click", () => txFlipModel("z"));
+    on(txResetButton, "click", resetModelTransform);
+
     function finalizeLoadedModel(group, fileName) {
       if (!group) return;
 
@@ -2118,6 +2785,11 @@ Kunjungi: ${window.location.href}`;
       currentGroup = group;
       scene.add(currentGroup);
 
+      // Fresh model: drop any previous rotation/flip and re-enable the controls.
+      clearTxState();
+      storeOriginalTransform();
+      updateTxControlsState();
+
       if (objWorkflowActive) captureObjBaseMaterials();
 
       const maxDim = Math.max(
@@ -2132,11 +2804,23 @@ Kunjungi: ${window.location.href}`;
       gridHelper.position.y = modelBounds.min.y;
       scene.add(gridHelper);
 
-      const defaultTile = Math.max(5, Math.round(maxDim * 0.25));
-      if (rngScaleU) rngScaleU.value = defaultTile;
-      if (numScaleU) numScaleU.value = defaultTile;
-      if (rngScaleV) rngScaleV.value = defaultTile;
-      if (numScaleV) numScaleV.value = defaultTile;
+      // For OBJ models, use more conservative default scaling
+      // that respects existing UV coordinates better
+      if (objWorkflowActive) {
+        // Use smaller default values for OBJ to preserve UV mapping
+        const defaultScale = 25; // 25mm scale for OBJ models
+        if (rngScaleU) rngScaleU.value = defaultScale;
+        if (numScaleU) numScaleU.value = defaultScale;
+        if (rngScaleV) rngScaleV.value = defaultScale;
+        if (numScaleV) numScaleV.value = defaultScale;
+      } else {
+        // For CAD models without UV, use size-based calculation
+        const defaultTile = Math.max(5, Math.round(maxDim * 0.25));
+        if (rngScaleU) rngScaleU.value = defaultTile;
+        if (numScaleU) numScaleU.value = defaultTile;
+        if (rngScaleV) rngScaleV.value = defaultTile;
+        if (numScaleV) numScaleV.value = defaultTile;
+      }
       updateScaleDisplays();
 
       // Reset OBJ workflow flag for non-OBJ files
@@ -2161,7 +2845,7 @@ Kunjungi: ${window.location.href}`;
       showToast(
         "success",
         "Model Dimuat",
-        `File <strong>${fileName}</strong> berhasil dibuka.`,
+        `File <strong>${escapeHtml(fileName)}</strong> berhasil dibuka.`,
       );
     }
 
@@ -2194,13 +2878,7 @@ Kunjungi: ${window.location.href}`;
       mtlSourceText = null;
       mtlSourceFileName = null;
       objMaterialsCreator = null;
-      objTextureFileName = null;
-      if (objTextureImage && typeof objTextureImage.dispose === 'function') {
-        objTextureImage.dispose();
-      }
-      objTextureImage = null;
-      originalObjMaterials.clear();
-      objBaseMaterials.clear();
+      releaseObjTextureSession();
 
       const occt = await initOcct();
       if (!occt) throw new Error("WebAssembly engine belum siap.");
@@ -2287,13 +2965,7 @@ Kunjungi: ${window.location.href}`;
       mtlSourceText = null;
       mtlSourceFileName = null;
       objMaterialsCreator = null;
-      objTextureFileName = null;
-      if (objTextureImage && typeof objTextureImage.dispose === 'function') {
-        objTextureImage.dispose();
-      }
-      objTextureImage = null;
-      originalObjMaterials.clear();
-      objBaseMaterials.clear();
+      releaseObjTextureSession();
 
       if (!THREE.STLLoader) throw new Error("STLLoader belum termuat.");
 
@@ -2324,19 +2996,33 @@ Kunjungi: ${window.location.href}`;
       finalizeLoadedModel(group, fileName);
     }
 
-    function loadOBJ(objText, mtlText, fileName) {
+    async function loadOBJ(objText, mtlText, fileName, assetFiles) {
       setLoading(true, "MEMUAT MODEL OBJ...");
 
       if (!THREE.OBJLoader) throw new Error("OBJLoader belum termuat.");
+
+      if (assetFiles && assetFiles.length)
+        objAssetFiles = Array.from(assetFiles);
 
       // A new OBJ begins a new material/texture session.
       if (objTextureImage && typeof objTextureImage.dispose === "function") {
         objTextureImage.dispose();
       }
+      // Only drop the shared image reference when it came from the previous OBJ
+      // texture; a Pattern Studio image must survive loading another model.
+      if (objTextureImage && activeMapImage === objTextureImage.image) {
+        activeMapImage = null;
+      }
+      disposeObjAppliedTexture();
       objTextureImage = null;
       objTextureFileName = null;
-      activeMapImage = null;
       objBaseMaterials.clear();
+      releaseObjTextureUrls(activeObjTextureUrls);
+      activeObjTextureUrls = [];
+      nativeObjTextureKeys = [];
+
+      let unresolvedTextures = new Set();
+      let texturesReady = Promise.resolve();
 
       // Store OBJ content for sequential workflow
       objSourceText = objText;
@@ -2346,15 +3032,62 @@ Kunjungi: ${window.location.href}`;
 
       if (mtlText && THREE.MTLLoader) {
         try {
-          const mtlLoader = new THREE.MTLLoader();
-          materialsCreator = mtlLoader.parse(mtlText, "");
+          const objFileRef =
+            objAssetFiles.find((file) => file.name === fileName) || { name: fileName };
+          // MTL texture references are resolved against the selected files;
+          // the loader receives blob URLs instead of unreachable file paths.
+          const assets = buildObjAssetResolver(objAssetFiles, objFileRef);
+
+          const mtlLoader = new THREE.MTLLoader(assets.manager);
+          if (mtlLoader.setMaterialOptions) {
+            mtlLoader.setMaterialOptions({ side: THREE.DoubleSide });
+          }
+
+          const cleanedMtlText = normalizeMtlColorValues(
+            normalizeMtlTextureDeclarations(mtlText),
+          );
+          materialsCreator = mtlLoader.parse(cleanedMtlText, "");
           materialsCreator.preload();
+
+          activeObjTextureUrls = assets.objectUrls;
+          unresolvedTextures = assets.unresolved;
+
+          const textureRefs = parseMTLTextureReferences(mtlText);
+          nativeObjTextureKeys = Object.values(textureRefs)
+            .map((reference) => normalizeObjAssetKey(reference))
+            .filter(Boolean);
+          console.log('[OBJ] MTL texture references:', textureRefs);
 
           // Store MTL content for sequential workflow
           mtlSourceText = mtlText;
           mtlSourceFileName = fileName.replace(/\.[^/.]+$/, "") + ".mtl";
+
+          const hasTextureDeclarations = Object.values(
+            materialsCreator.materialsInfo || {},
+          ).some((info) =>
+            Object.keys(info).some(
+              (key) => key.startsWith("map_") || key === "bump" || key === "norm",
+            ),
+          );
+          if (hasTextureDeclarations) {
+            // Native scanner textures are still downloading; wait for them so
+            // the model never appears without its map_Kd textures.
+            texturesReady = new Promise((resolve) => {
+              let settled = false;
+              const finish = () => {
+                if (settled) return;
+                settled = true;
+                resolve();
+              };
+              assets.manager.onLoad = finish;
+              setTimeout(finish, 15000);
+            });
+          }
+
+          console.log('[OBJ] MTL materials created and preloaded');
         } catch (e) {
           console.warn("MTL parse warning:", e);
+          materialsCreator = null;
         }
       }
 
@@ -2365,21 +3098,59 @@ Kunjungi: ${window.location.href}`;
       if (materialsCreator) objLoader.setMaterials(materialsCreator);
 
       const group = objLoader.parse(objText);
-      const outlineMat = new THREE.LineBasicMaterial({ color: 0xfbc861 });
+
+      await texturesReady;
+
+      let totalTriangles = 0;
+      group.traverse((child) => {
+        if (child.isMesh && child.geometry)
+          totalTriangles += getTriangleCount(child.geometry);
+      });
       const showEdges = readBool(chkEdges);
+      const edgesAllowed = totalTriangles <= OBJ_EDGE_TRIANGLE_LIMIT;
+      const outlineMat = new THREE.LineBasicMaterial({ color: 0xfbc861 });
 
       group.traverse((child) => {
         if (child.isMesh && child.geometry) {
+          // Source normals are preserved; only meshes without them get a
+          // computed set.
           if (!child.geometry.attributes.normal)
             child.geometry.computeVertexNormals();
 
-          const edgesGeo = new THREE.EdgesGeometry(child.geometry, 30);
-          const edgesObj = new THREE.LineSegments(edgesGeo, outlineMat);
-          edgesObj.name = "cad_edge";
-          edgesObj.visible = showEdges;
-          child.add(edgesObj);
+          // usemtl -> newmtl -> material -> map_Kd: every mesh keeps the
+          // material (and therefore the texture) the MTL assigned to it.
+          const materials = Array.isArray(child.material)
+            ? child.material
+            : [child.material];
+          materials.filter(Boolean).forEach((material) => {
+            material.side = THREE.DoubleSide;
+            configureObjTexture(material.map, true);
+            configureObjTexture(material.emissiveMap, true);
+            configureObjTexture(material.specularMap, false);
+            configureObjTexture(material.normalMap, false);
+            configureObjTexture(material.bumpMap, false);
+            configureObjTexture(material.alphaMap, false);
+            material.needsUpdate = true;
+          });
+
+          if (showEdges && edgesAllowed) {
+            const edgesGeo = new THREE.EdgesGeometry(child.geometry, 30);
+            const edgesObj = new THREE.LineSegments(edgesGeo, outlineMat);
+            edgesObj.name = "cad_edge";
+            edgesObj.visible = true;
+            child.add(edgesObj);
+          }
         }
       });
+
+      if (!edgesAllowed && showEdges) {
+        showToast(
+          "info",
+          "Garis Tepi Dinonaktifkan untuk Model Besar",
+          `Model berisi ${totalTriangles.toLocaleString()} segitiga. Geometri dan UV asli tetap dipertahankan agar tekstur akurat.`,
+          7000,
+        );
+      }
 
       // Mark OBJ workflow as active
       objWorkflowActive = true;
@@ -2397,9 +3168,31 @@ Kunjungi: ${window.location.href}`;
       });
 
       finalizeLoadedModel(group, fileName);
+
+      if (unresolvedTextures.size) {
+        showToast(
+          "warning",
+          "Sebagian Tekstur Tidak Ditemukan",
+          `Pilih juga file tekstur berikut saat import: <strong>${escapeHtml([...unresolvedTextures].slice(0, 3).join(", "))}</strong>.`,
+          8000,
+        );
+      }
+      if (materialsCreator) {
+        const missingMtlMaterials = getObjUseMaterialNames(objText).filter(
+          (name) => !materialsCreator.materials[name],
+        );
+        if (missingMtlMaterials.length) {
+          showToast(
+            "warning",
+            "Material MTL Tidak Cocok",
+            `OBJ meminta material <strong>${escapeHtml(missingMtlMaterials.slice(0, 3).join(", "))}</strong>, tetapi nama tersebut tidak ada di MTL yang dipilih.`,
+            8000,
+          );
+        }
+      }
     }
 
-    function loadMTLForOBJ(mtlText, mtlFileName) {
+    async function loadMTLForOBJ(mtlText, mtlFileName) {
       if (!currentGroup || !objWorkflowActive) {
         showToast("warning", "MTL Upload", "Upload OBJ terlebih dahulu sebelum MTL.", 3000);
         return;
@@ -2415,20 +3208,22 @@ Kunjungi: ${window.location.href}`;
         // visual result of selecting OBJ + MTL together.
         const customImage = objTextureImage && objTextureImage.image;
         const customName = objTextureFileName;
-        loadOBJ(objSourceText, mtlText, objSourceFileName);
+        await loadOBJ(objSourceText, mtlText, objSourceFileName, objAssetFiles);
         mtlSourceFileName = mtlFileName;
 
-        if (customImage) {
+        // An image the new MTL itself references was mapped per material by the
+        // loader, so it must not be re-applied as a blanket override.
+        if (customImage && !isNativeObjTextureName(customName)) {
           const customTexture = new THREE.Texture(customImage);
-          customTexture.colorSpace = THREE.SRGBColorSpace;
+          customTexture.encoding = THREE.sRGBEncoding;
           customTexture.needsUpdate = true;
           applyPNGToOBJMaterials(customTexture, customName || "custom-texture");
         }
 
-        showToast("success", "MTL Diterapkan", `Material dari ${mtlFileName} berhasil diterapkan.`, 2500);
+        showToast("success", "MTL Diterapkan", `Material dari ${escapeHtml(mtlFileName)} berhasil diterapkan.`, 2500);
       } catch (e) {
         console.error("MTL apply error:", e);
-        showToast("error", "MTL Error", "Gagal menerapkan MTL: " + (e.message || String(e)), 4000);
+        showToast("error", "MTL Error", "Gagal menerapkan MTL: " + escapeHtml(e.message || String(e)), 4000);
       } finally {
         setLoading(false);
       }
@@ -2452,55 +3247,217 @@ Kunjungi: ${window.location.href}`;
         const baseMaterials = objBaseMaterials.get(child.uuid);
         if (!child.isMesh || !baseMaterials) return;
         const restored = baseMaterials.map((material) => material.clone());
-        child.material = Array.isArray(child.material) ? restored : restored[0];
+        // Pattern Studio replaces the whole material list with a single shader,
+        // so the restored shape comes from the captured materials.
+        child.material = baseMaterials.length > 1 ? restored : restored[0];
       });
     }
 
+    // Builds the texture the custom-image workflow binds to the OBJ materials.
+    // Only the texture transform (repeat/offset/rotation) is changed here; the
+    // UV attributes that came from the OBJ are never touched.
     function createAdjustedObjTexture(sourceImage) {
+      if (!sourceImage) return null;
       const smoothing = readNum(numSmoothing, 0);
       let image = sourceImage;
 
       if (smoothing > 0) {
         const canvas = document.createElement("canvas");
-        canvas.width = Math.min(sourceImage.width, 4096);
-        canvas.height = Math.min(sourceImage.height, 4096);
+        canvas.width = Math.min(image.width, 4096);
+        canvas.height = Math.min(image.height, 4096);
         const context = canvas.getContext("2d");
         context.filter = `blur(${smoothing}px)`;
-        context.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
         image = canvas;
       }
 
       const adjustedTexture = new THREE.Texture(image);
       adjustedTexture.wrapS = THREE.RepeatWrapping;
       adjustedTexture.wrapT = THREE.RepeatWrapping;
-      adjustedTexture.repeat.set(readNum(numScaleU, 1), readNum(numScaleV, 1));
+
+      // The slider is a physical size in millimetres, so 25 mm is the neutral
+      // 1:1 value. 3D Scan Mode pins the transform to exactly 1:1.
+      if (readBool(chkScanMode)) {
+        adjustedTexture.repeat.set(1, 1);
+      } else {
+        const scaleU = readNum(rngScaleU, 25);
+        const scaleV = readNum(rngScaleV, 25);
+        adjustedTexture.repeat.set(scaleU / 25, scaleV / 25);
+      }
       adjustedTexture.offset.set(readNum(numOffsetU, 0), readNum(numOffsetV, 0));
       adjustedTexture.rotation = (readNum(numRotation, 0) * Math.PI) / 180;
       adjustedTexture.center.set(0.5, 0.5);
-      adjustedTexture.colorSpace = THREE.SRGBColorSpace;
+
+      // OBJLoader (r128) stores vt without flipping V, so the default
+      // flipY = true is the orientation Blender and the Main Viewer show.
+      adjustedTexture.flipY = true;
+      // Diffuse maps are authored in sRGB; r128 exposes this as `encoding`.
       adjustedTexture.encoding = THREE.sRGBEncoding;
+      if (renderer && renderer.capabilities) {
+        adjustedTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
       adjustedTexture.needsUpdate = true;
+
       return adjustedTexture;
     }
 
-    function applyObjTextureEffects(material) {
-      if (!material || !material.map) return;
-      // Preserve the standard OBJ/MTL material while giving custom maps a
-      // visible depth response. This stays exportable as a normal texture map.
-      material.bumpMap = material.map;
-      material.bumpScale = (readBool(chkInvert) ? -1 : 1) * readNum(numAmplitude, 1.2) * 0.1;
-      material.needsUpdate = true;
+    // Called only after the texture has been dropped from every material or
+    // while a whole model session is being discarded, so the live-reference
+    // check is skipped on purpose.
+    function disposeObjAppliedTexture() {
+      if (objAppliedTexture && typeof objAppliedTexture.dispose === "function") {
+        objAppliedTexture.dispose();
+      }
+      objAppliedTexture = null;
+    }
+
+    function hasObjMeshUv(mesh) {
+      return Boolean(mesh && mesh.geometry && mesh.geometry.attributes.uv);
+    }
+
+    // Applies the user's custom image to every OBJ material that has UV data.
+    // Returns how many materials were textured and which ones had to be skipped.
+    function bindObjCustomTextureToMaterials(texture) {
+      const result = { applied: 0, skipped: 0 };
+      if (!currentGroup || !texture) return result;
+
+      // Swap every reference first, then dispose: a texture is still "in use"
+      // while a material points at it.
+      const staleTextures = new Set();
+      currentGroup.traverse((child) => {
+        if (!child.isMesh || !child.material) return;
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        materials.forEach((material) => {
+          if (!material) return;
+          if (!hasObjMeshUv(child)) {
+            result.skipped += 1;
+            return;
+          }
+          if (material.map && material.map !== texture) staleTextures.add(material.map);
+          material.map = texture;
+          if (material.color && material.color.getHex() === 0x000000) {
+            material.color.setHex(0xffffff);
+          }
+          material.needsUpdate = true;
+          result.applied += 1;
+        });
+      });
+
+      staleTextures.forEach((staleTexture) => disposeTextureSafely(staleTexture));
+      return result;
     }
 
     function clearObjCustomTexture() {
       restoreObjBaseMaterials();
-      if (objTextureImage && typeof objTextureImage.dispose === "function") {
-        objTextureImage.dispose();
-      }
+
+      // Drop the references before disposing; disposeTextureSafely keeps any
+      // texture that is still bound to a material alive.
+      const staleTexture = objTextureImage;
       objTextureImage = null;
       objTextureFileName = null;
       activeMapImage = null;
       objPatternActive = false;
+      disposeObjAppliedTexture();
+      disposeTextureSafely(staleTexture);
+    }
+
+    // Read-only diagnostics for a model whose texture does not appear. Not used
+    // by the UI; exposed on window.TextureStudioDebug.
+    function inspectUVGeometry(geometry) {
+      if (!geometry || !geometry.attributes) return { hasUV: false };
+      const uv = geometry.attributes.uv;
+      const report = {
+        hasUV: Boolean(uv),
+        uvCount: uv ? uv.count : 0,
+        hasNormal: Boolean(geometry.attributes.normal),
+        triangleCount: getTriangleCount(geometry),
+      };
+      if (uv) {
+        let minU = Infinity;
+        let minV = Infinity;
+        let maxU = -Infinity;
+        let maxV = -Infinity;
+        for (let index = 0; index < uv.count; index += 1) {
+          const u = uv.getX(index);
+          const v = uv.getY(index);
+          minU = Math.min(minU, u);
+          maxU = Math.max(maxU, u);
+          minV = Math.min(minV, v);
+          maxV = Math.max(maxV, v);
+        }
+        report.uvRange = { minU, minV, maxU, maxV };
+      }
+      return report;
+    }
+
+    function inspectTextureStudioMaterials(group) {
+      const target = group || currentGroup;
+      const meshes = [];
+      if (!target) return meshes;
+
+      target.traverse((child) => {
+        if (!child.isMesh) return;
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        meshes.push({
+          name: child.name || "(unnamed)",
+          materialType: materials.map((material) => material && material.type),
+          uv: inspectUVGeometry(child.geometry),
+          map: materials.map((material) =>
+            material && material.map
+              ? {
+                  name: material.map.name || "(unnamed)",
+                  size: material.map.image
+                    ? `${material.map.image.width}x${material.map.image.height}`
+                    : null,
+                  encoding: material.map.encoding,
+                  flipY: material.map.flipY,
+                  repeat: [material.map.repeat.x, material.map.repeat.y],
+                  offset: [material.map.offset.x, material.map.offset.y],
+                }
+              : null,
+          ),
+        });
+      });
+      return meshes;
+    }
+
+    window.TextureStudioDebug = {
+      inspectUVGeometry,
+      inspectTextureStudioMaterials,
+      getSession: () => ({
+        objWorkflowActive,
+        objSourceFileName,
+        mtlSourceFileName,
+        materialNames: objMaterialsCreator
+          ? Object.keys(objMaterialsCreator.materialsInfo || {})
+          : [],
+        nativeTextureKeys: [...nativeObjTextureKeys],
+        assetFileNames: objAssetFiles.map((file) => file.name),
+        customTextureFileName: objTextureFileName,
+        rendererOutputEncoding: renderer ? renderer.outputEncoding : null,
+      }),
+    };
+
+    // Decodes a user-selected image file into a texture. The decoded image is
+    // the source for the adjusted texture, so no colour grading or cropping is
+    // applied to a native scanner texture.
+    function loadImageFileTexture(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(`File texture gagal dibaca: ${file.name}`));
+        reader.onload = (evt) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error(`Gagal memuat gambar texture: ${file.name}`));
+          img.onload = () => {
+            const texture = new THREE.Texture(img);
+            texture.encoding = THREE.sRGBEncoding;
+            texture.needsUpdate = true;
+            resolve(texture);
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     function applyPNGToOBJMaterials(texture, textureFileName, resetTransform = false) {
@@ -2514,7 +3471,7 @@ Kunjungi: ${window.location.href}`;
       try {
         if (resetTransform) {
           [rngScaleU, numScaleU, rngScaleV, numScaleV].forEach((input) => {
-            if (input) input.value = "0.5";
+            if (input) input.value = "25";
           });
           updateScaleDisplays();
         }
@@ -2523,37 +3480,54 @@ Kunjungi: ${window.location.href}`;
           activeShaderMaterial = null;
           objPatternActive = false;
         }
-        // Store the source image; each material receives its own texture object.
-        // This prevents one material's smoothing/disposal from affecting another.
-        if (objTextureImage && objTextureImage !== texture && typeof objTextureImage.dispose === "function") {
-          objTextureImage.dispose();
+
+        if (objBaseMaterials.size === 0) captureObjBaseMaterials();
+
+        const adjustedTexture = createAdjustedObjTexture(texture.image);
+        if (!adjustedTexture) {
+          showToast("warning", "Texture", "Gambar texture tidak dapat dibaca.", 3000);
+          return;
         }
+
+        // Store the source image; the previous textures are released only after
+        // every material has been rebound to the new one.
+        const previousTexture = objTextureImage;
+        const previousAppliedTexture = objAppliedTexture;
         objTextureImage = texture;
         objTextureFileName = textureFileName;
         activeMapImage = texture.image;
+        objAppliedTexture = adjustedTexture;
 
-        // The base is captured before the custom texture is applied so that
-        // remove restores OBJ/MTL materials rather than blanking their maps.
-        if (objBaseMaterials.size === 0) captureObjBaseMaterials();
+        console.log(
+          "[Texture] Applying custom texture:",
+          textureFileName,
+          texture.image ? `${texture.image.width}x${texture.image.height}` : "(unknown size)",
+        );
 
-        // Apply texture to MTL materials
-        currentGroup.traverse((child) => {
-          if (child.isMesh && child.material) {
-            const materials = Array.isArray(child.material) ? child.material : [child.material];
+        const { applied, skipped } = bindObjCustomTextureToMaterials(adjustedTexture);
+        disposeTextureSafely(previousAppliedTexture);
+        disposeTextureSafely(previousTexture);
 
-            materials.forEach((material) => {
-              if (material) {
-                material.map = createAdjustedObjTexture(texture.image);
-                applyObjTextureEffects(material);
-              }
-            });
-          }
-        });
+        if (applied === 0) {
+          console.warn("[Texture] No OBJ material with UV data to apply the texture to.");
+          showToast("warning", "Texture", "Tidak ada material yang ditemukan untuk texture.", 3000);
+        } else {
+          renderer.render(scene, camera);
+          showToast("success", "Texture PNG", `Texture ${escapeHtml(textureFileName)} berhasil diterapkan!`, 2500);
+        }
 
-        showToast("success", "Texture PNG", `Texture ${textureFileName} berhasil diterapkan ke material OBJ.`, 2500);
+        if (skipped > 0) {
+          console.warn(`[Texture] ${skipped} material tanpa UV dilewati.`);
+          showToast(
+            "warning",
+            "UV Tidak Ditemukan",
+            `${skipped} material tidak memiliki UV sehingga texture dilewati. UV dari OBJ tidak diubah otomatis.`,
+            5000,
+          );
+        }
       } catch (e) {
-        console.error("PNG apply error:", e);
-        showToast("error", "Texture Error", "Gagal menerapkan texture PNG: " + (e.message || String(e)), 4000);
+        console.error("[Texture] PNG apply error:", e);
+        showToast("error", "Texture Error", "Gagal menerapkan texture: " + escapeHtml(e.message || String(e)), 4000);
       } finally {
         setLoading(false);
       }
@@ -2565,18 +3539,14 @@ Kunjungi: ${window.location.href}`;
       const sourceImage = objTextureImage.image;
       if (!currentGroup || !sourceImage) return;
 
-      currentGroup.traverse((child) => {
-        if (child.isMesh && child.material) {
-          const materials = Array.isArray(child.material) ? child.material : [child.material];
-          materials.forEach((material) => {
-            if (material) {
-              if (material.map && typeof material.map.dispose === "function") material.map.dispose();
-              material.map = createAdjustedObjTexture(sourceImage);
-              applyObjTextureEffects(material);
-            }
-          });
-        }
-      });
+      const adjustedTexture = createAdjustedObjTexture(sourceImage);
+      if (!adjustedTexture) return;
+
+      disposeObjAppliedTexture();
+      objAppliedTexture = adjustedTexture;
+      // Rebinding the texture must not dispose the base MTL maps kept in the
+      // pristine cache, so the shared helper handles the stale references.
+      bindObjCustomTextureToMaterials(adjustedTexture);
     }
 
     function loadSKPBuffer(arrayBuffer, fileName) {
@@ -2589,13 +3559,7 @@ Kunjungi: ${window.location.href}`;
       mtlSourceText = null;
       mtlSourceFileName = null;
       objMaterialsCreator = null;
-      objTextureFileName = null;
-      if (objTextureImage && typeof objTextureImage.dispose === 'function') {
-        objTextureImage.dispose();
-      }
-      objTextureImage = null;
-      originalObjMaterials.clear();
-      objBaseMaterials.clear();
+      releaseObjTextureSession();
 
       if (typeof OpenSKP === "undefined")
         throw new Error("Library OpenSKP belum termuat.");
@@ -2664,13 +3628,7 @@ Kunjungi: ${window.location.href}`;
       mtlSourceText = null;
       mtlSourceFileName = null;
       objMaterialsCreator = null;
-      objTextureFileName = null;
-      if (objTextureImage && typeof objTextureImage.dispose === 'function') {
-        objTextureImage.dispose();
-      }
-      objTextureImage = null;
-      originalObjMaterials.clear();
-      objBaseMaterials.clear();
+      releaseObjTextureSession();
 
       const LoaderCtor =
         THREE.TMFLoader || THREE.ThreeMFLoader || THREE["3MFLoader"];
@@ -2710,7 +3668,7 @@ Kunjungi: ${window.location.href}`;
       mtlSourceText = null;
       mtlSourceFileName = null;
       objMaterialsCreator = null;
-      objBaseMaterials.clear();
+      releaseObjTextureSession();
 
       const gltf = await new Promise((resolve, reject) => {
         new THREE.GLTFLoader().parse(arrayBuffer, "", resolve, reject);
@@ -2756,27 +3714,36 @@ Kunjungi: ${window.location.href}`;
         // Handle sequential MTL upload (OBJ already loaded)
         if (fileMtl && !fileObj && objWorkflowActive) {
           const mtlText = await fileMtl.text();
-          loadMTLForOBJ(mtlText, fileMtl.name);
+          // A texture selected together with the MTL must be resolvable too, so
+          // the loader can map every map_Kd reference it declares.
+          const additions = [fileMtl, filePng]
+            .filter(Boolean)
+            .filter((file) => !objAssetFiles.some((existing) => existing.name === file.name));
+          if (additions.length) objAssetFiles = objAssetFiles.concat(additions);
+          await loadMTLForOBJ(mtlText, fileMtl.name);
           return;
         }
 
-        // Handle sequential PNG upload (OBJ+MTL already loaded)
+        // Handle sequential texture upload (OBJ already loaded)
         if (filePng && !fileObj && !fileMtl && objWorkflowActive) {
-          const reader = new FileReader();
-          reader.onload = (evt) => {
-            const img = new Image();
-            img.onload = () => {
-              // Store image for smoothing controls
-              activeMapImage = img;
-
-              const texture = new THREE.Texture(img);
-              texture.needsUpdate = true;
-              texture.colorSpace = THREE.SRGBColorSpace;
-              applyPNGToOBJMaterials(texture, filePng.name, true);
-            };
-            img.src = evt.target.result;
-          };
-          reader.readAsDataURL(filePng);
+          if (isNativeObjTextureFile(filePng)) {
+            // This is the image the MTL already references, so it is mapped per
+            // material through map_Kd instead of overriding every material.
+            if (!objAssetFiles.some((file) => file.name === filePng.name)) {
+              objAssetFiles = objAssetFiles.concat([filePng]);
+            }
+            await loadOBJ(objSourceText, mtlSourceText, objSourceFileName, objAssetFiles);
+            showToast(
+              "success",
+              "Texture Bawaan",
+              `Texture <strong>${escapeHtml(filePng.name)}</strong> dipetakan sesuai UV dan map_Kd dari MTL.`,
+              5000,
+            );
+          } else {
+            const texture = await loadImageFileTexture(filePng);
+            activeMapImage = texture.image;
+            applyPNGToOBJMaterials(texture, filePng.name, true);
+          }
           return;
         }
 
@@ -2798,35 +3765,38 @@ Kunjungi: ${window.location.href}`;
         } else if (fileObj) {
           const objText = await fileObj.text();
           const mtlText = fileMtl ? await fileMtl.text() : null;
-          loadOBJ(objText, mtlText, fileObj.name);
+          // Every selected file is handed to the loader so the MTL texture
+          // references can be resolved against them.
+          await loadOBJ(objText, mtlText, fileObj.name, files);
 
-          // If PNG is also provided, load it after OBJ is loaded
           if (filePng) {
-            setTimeout(async () => {
-              try {
-                const reader = new FileReader();
-                reader.onload = (evt) => {
-                  const img = new Image();
-                  img.onload = () => {
-                    // Store image for smoothing controls
-                    activeMapImage = img;
-
-                    const texture = new THREE.Texture(img);
-                    texture.needsUpdate = true;
-                    texture.colorSpace = THREE.SRGBColorSpace;
-                    applyPNGToOBJMaterials(texture, filePng.name, true);
-                  };
-                  img.src = evt.target.result;
-                };
-                reader.readAsDataURL(filePng);
-              } catch (e) {
-                console.error("PNG load error:", e);
-              }
-            }, 500); // Small delay to ensure OBJ is loaded
+            if (isNativeObjTextureFile(filePng)) {
+              // Already mapped per material while the OBJ was parsed; replacing
+              // it here would discard the MTL's own texture assignment.
+              showToast(
+                "success",
+                "Texture Bawaan",
+                `Texture <strong>${escapeHtml(filePng.name)}</strong> dipetakan sesuai UV dan map_Kd dari MTL.`,
+                5000,
+              );
+            } else {
+              const texture = await loadImageFileTexture(filePng);
+              activeMapImage = texture.image;
+              applyPNGToOBJMaterials(texture, filePng.name, true);
+            }
           }
         } else {
           throw new Error(
             "Format file tidak didukung. Gunakan format STP, STEP, STL, OBJ, SKP, 3MF, atau GLB.",
+          );
+        }
+
+        const loadedFile =
+          fileGlb || file3mf || fileCad || fileStl || fileSkp || fileObj;
+        if (loadedFile) {
+          await recordUploadHistory(
+            loadedFile.name,
+            loadedFile.size / 1024 / 1024,
           );
         }
       } catch (err) {
@@ -2834,7 +3804,7 @@ Kunjungi: ${window.location.href}`;
         showToast(
           "error",
           "Gagal Membuka File",
-          (err && err.message) || String(err),
+          escapeHtml((err && err.message) || String(err)),
           7000,
         );
       } finally {
@@ -2881,12 +3851,14 @@ Kunjungi: ${window.location.href}`;
         } else {
           throw new Error("Format sample tidak dikenal.");
         }
+
+        await recordUploadHistory(name, buf.byteLength / 1024 / 1024);
       } catch (err) {
         console.error("Error loading sample:", err);
         showToast(
           "error",
           "Gagal Memuat Sample",
-          (err && err.message) || String(err),
+          escapeHtml((err && err.message) || String(err)),
         );
       } finally {
         setLoading(false);
@@ -2994,7 +3966,7 @@ Kunjungi: ${window.location.href}`;
       showToast(
         "success",
         "Export Sukses",
-        `File ${link.download} berhasil diunduh.`,
+        `File ${escapeHtml(link.download)} berhasil diunduh.`,
       );
     }
 
@@ -3185,7 +4157,7 @@ ${trianglesXml}        </triangles>
       showToast(
         "success",
         "Export Sukses",
-        `File 3MF ${link.download} siap digunakan di slicer 3D printer!`,
+        `File 3MF ${escapeHtml(link.download)} siap digunakan di slicer 3D printer!`,
       );
     }
 
@@ -3195,7 +4167,7 @@ ${trianglesXml}        </triangles>
         showToast(
           "error",
           "Export 3MF",
-          (err && err.message) || "Gagal membuat paket 3MF.",
+          escapeHtml((err && err.message) || "Gagal membuat paket 3MF."),
           7000,
         );
       });
@@ -3421,7 +4393,7 @@ ${trianglesXml}        </triangles>
     showToast(
       "success",
       "Export Sukses",
-      `File GLB <strong>${link.download}</strong> berhasil diunduh.`,
+      `File GLB <strong>${escapeHtml(link.download)}</strong> berhasil diunduh.`,
       3000
     );
   },
@@ -3432,7 +4404,7 @@ ${trianglesXml}        </triangles>
         showToast(
           "error",
           "Export GLB Gagal",
-          (error && error.message) || "Tidak dapat membuat file GLB. Pastikan model dan texture sudah termuat.",
+          escapeHtml((error && error.message) || "Tidak dapat membuat file GLB. Pastikan model dan texture sudah termuat."),
           7000,
         );
       },
@@ -3442,7 +4414,7 @@ ${trianglesXml}        </triangles>
     showToast(
       "error",
       "Export GLB Gagal",
-      (error && error.message) || "Tidak dapat memulai ekspor GLB.",
+      escapeHtml((error && error.message) || "Tidak dapat memulai ekspor GLB."),
       7000,
     );
   }

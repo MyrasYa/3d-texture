@@ -102,7 +102,8 @@ body.texture-page {
   gap: 12px;
   font-size: 12px;
   line-height: 1.4;
-  animation: toastSlideDown 0.25s ease-out;
+  /* app.css declares the slide-down here too; loaded after it, this wins */
+  animation: none;
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   color: #ffffff;
@@ -177,17 +178,6 @@ body.texture-page {
 
 .toast-close:hover {
   color: #ffffff;
-}
-
-@keyframes toastSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .app-header {
@@ -476,9 +466,7 @@ html[data-theme="light"] .theme-icon-moon {
   flex-direction: column;
   border-radius: 8px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
-  transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.3s ease;
+  transition: none;
   opacity: 0;
   pointer-events: none;
 }
@@ -813,29 +801,11 @@ html[data-theme="light"] .theme-icon-moon {
   color: var(--accent-yellow);
   font-family: "JetBrains Mono", "Courier New", monospace;
   display: inline-block;
-  transition:
-    transform 0.25s ease,
-    color 0.25s ease;
+  transition: none;
 }
 
 .stl-counter-value.counter-pop {
-  animation: counterPulse 0.6s ease-out;
-}
-
-@keyframes counterPulse {
-  0% {
-    transform: scale(1);
-    color: var(--accent-yellow);
-  }
-  50% {
-    transform: scale(1.2);
-    color: #ffffff;
-    text-shadow: 0 0 8px rgba(251, 200, 97, 0.8);
-  }
-  100% {
-    transform: scale(1);
-    color: var(--accent-yellow);
-  }
+  animation: none;
 }
 
 .section-box {
@@ -1438,7 +1408,7 @@ html[data-theme="light"] .theme-icon-moon {
   font-size: 11px;
   color: var(--text-muted);
   line-height: 1.35;
-  transition: opacity 0.4s ease-in-out;
+  transition: none;
   text-align: center;
 }
 
@@ -2175,9 +2145,7 @@ html[data-theme="light"] .loading-text {
 
   transform: translateX(-400px);
 
-  transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.3s ease;
+  transition: none;
 }
 
 .texture-page #openfile-panel.active {
@@ -2898,14 +2866,11 @@ html[data-theme="light"] .texture-page #openfile-panel .stl-counter-value {
   flex-direction: column !important;
   gap: 7px !important;
 
-  /* tetap mempertahankan animasi Texture Studio */
   opacity: 0;
   pointer-events: none;
 
   transform: translateX(-400px);
-  transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.3s ease;
+  transition: none;
 }
 
 .texture-page #openfile-panel.active {
@@ -3362,4 +3327,293 @@ html[data-theme="light"] .texture-page #openfile-panel .stl-counter-box {
 
     width: calc(100vw - 10px) !important;
   }
+}
+
+/* =========================================================
+   PLAIN MODE — no decorative hover effects (Texture Studio)
+   Every rule restates the element's base (non-hover) value with
+   !important, so nothing changes color / lifts / scales on hover.
+   Kept on purpose: .dragover, tooltips, :focus rings, disabled
+   cursors and scrollbar thumbs — those are functional feedback.
+   This block sits last on purpose: it must out-rank the scoped
+   hover rules defined higher up in this file and in app.css.
+   ========================================================= */
+
+/* --- Panels ------------------------------------------------- */
+
+.panel-close-btn:hover {
+  color: var(--text-muted) !important;
+}
+
+.texture-page #openfile-panel .btn-upload:hover {
+  background: linear-gradient(135deg, #fbc861, #e5ab37) !important;
+
+  box-shadow: 0 2px 8px rgba(251, 200, 97, 0.25) !important;
+
+  transform: none !important;
+}
+
+.texture-page #openfile-panel .btn-sample:hover,
+.texture-page #openfile-panel .btn-sample-file:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+
+  border-color: var(--accent-yellow) !important;
+
+  color: var(--accent-yellow) !important;
+}
+
+.texture-page #openfile-panel .social-link:hover {
+  border-color: transparent !important;
+
+  color: var(--text-white) !important;
+
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+.texture-page #openfile-panel .social-link.wa-comm:hover {
+  border: 1px dashed #25d366 !important;
+
+  color: #25d366 !important;
+
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+.preset-swatch:hover {
+  transform: none !important;
+
+  z-index: auto !important;
+}
+
+.preset-swatch:hover:not(.active) {
+  border-color: transparent !important;
+}
+
+.btn-remove-custom:hover {
+  color: var(--error-red) !important;
+}
+
+.btn-export:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05) !important;
+
+  border-color: var(--border-color) !important;
+
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .btn-export:hover:not(:disabled) {
+  background: #ffffff !important;
+
+  border-color: #d8dce3 !important;
+
+  color: #17181b !important;
+}
+
+/* --- Page chrome -------------------------------------------- */
+
+.header-logo-container:hover {
+  opacity: 1 !important;
+
+  transform: none !important;
+}
+
+.lang-switch-btn:not(.active):hover {
+  background: transparent !important;
+
+  border-color: transparent !important;
+
+  color: var(--text-muted) !important;
+}
+
+.header-control-btn:hover,
+.theme-toggle:hover {
+  background: var(--control-bg) !important;
+
+  border-color: var(--border-color) !important;
+
+  color: var(--text-white) !important;
+}
+
+html[data-theme="light"] .header-control-btn:hover,
+html[data-theme="light"] .theme-toggle:hover {
+  background: #ffffff !important;
+
+  border-color: #d8dce3 !important;
+
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05) !important;
+
+  color: #17181b !important;
+}
+
+.btn-top-action:hover {
+  background: var(--panel-bg) !important;
+
+  border-color: var(--accent-yellow) !important;
+
+  color: var(--accent-yellow) !important;
+}
+
+.btn-reset-action:hover {
+  background: var(--control-bg) !important;
+
+  border-color: var(--border-color) !important;
+
+  color: var(--text-white) !important;
+}
+
+#btn-reset-view:hover {
+  transform: translateX(29px) !important;
+}
+
+.icon-btn:hover {
+  transform: none !important;
+}
+
+html[data-theme="light"] .icon-btn:hover {
+  background: #ffffff !important;
+
+  border-color: #d8dce3 !important;
+
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05) !important;
+
+  color: #17181b !important;
+}
+
+html[data-theme="light"] .app-footer .wa-btn:hover,
+html[data-theme="light"] .app-footer .burger-btn:hover {
+  background: transparent !important;
+
+  border: none !important;
+
+  box-shadow: none !important;
+}
+
+.version-btn:hover {
+  background: var(--control-bg) !important;
+
+  border-color: var(--border-color) !important;
+
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .version-btn:hover {
+  background: #ffffff !important;
+
+  border-color: #d8dce3 !important;
+
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05) !important;
+
+  color: #17181b !important;
+}
+
+.share-popover-item:hover {
+  background: transparent !important;
+
+  color: var(--text-white) !important;
+}
+
+.ticker-subcat a:hover,
+.modal-list-item a:hover {
+  color: var(--text-white) !important;
+
+  text-decoration: none !important;
+}
+
+.close-modal:hover,
+.toast-close:hover {
+  color: var(--text-muted) !important;
+}
+
+/* --- TRANSFORM MODEL (right panel) ------------------------------------------
+   The box markup is shared with the Main Viewer, but here it lives inside
+   .sidebar-panel, whose range-input rules would otherwise repaint the sliders
+   with the thin pattern tracks. Keep the Main Viewer look. */
+.sidebar-panel .transform-controls-box {
+  max-width: 100%;
+}
+
+.sidebar-panel input[type="range"].transform-slider {
+  flex: none;
+  width: 100%;
+  height: 22px;
+  border-radius: 0;
+  background: transparent;
+  accent-color: var(--accent-yellow);
+  -webkit-appearance: auto;
+  appearance: auto;
+  cursor: pointer;
+}
+
+.sidebar-panel input[type="range"].transform-slider::-webkit-slider-thumb {
+  -webkit-appearance: auto;
+  appearance: auto;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+}
+
+.sidebar-panel input[type="range"].transform-slider::-moz-range-thumb {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+}
+
+html[data-theme="light"] .sidebar-panel .transform-controls-box {
+  background: #ffffff;
+  border-color: #d8dce3;
+  box-shadow: inset 0 0 0 2px rgba(17, 24, 39, 0.025);
+}
+
+html[data-theme="light"] .sidebar-panel .btn-flip-axis:not(.active) {
+  background: rgba(17, 24, 39, 0.04);
+}
+
+html[data-theme="light"] .sidebar-panel .btn-reset-transform {
+  background: rgba(214, 166, 63, 0.08);
+}
+
+html[data-theme="light"] .sidebar-panel input[type="range"].transform-slider {
+  background: transparent;
+  accent-color: #c79a3b;
+}
+
+html[data-theme="light"]
+  .sidebar-panel
+  input[type="range"].transform-slider::-webkit-slider-thumb {
+  background: transparent;
+}
+
+html[data-theme="light"]
+  .sidebar-panel
+  input[type="range"].transform-slider::-moz-range-thumb {
+  background: transparent;
+}
+
+/* app.css styles .btn-flip-axis / .btn-reset-transform globally (not .ui-panel
+   scoped), so its hover highlight would light up the buttons in the right panel
+   too. Restate the resting values to keep hover inert here as well. */
+.sidebar-panel .btn-flip-axis:hover:not(:disabled):not(.active) {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: var(--border-color) !important;
+  color: var(--accent-yellow) !important;
+}
+
+html[data-theme="light"]
+  .sidebar-panel
+  .btn-flip-axis:hover:not(:disabled):not(.active) {
+  background: rgba(17, 24, 39, 0.04) !important;
+}
+
+.sidebar-panel .btn-reset-transform:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--accent-yellow) !important;
+}
+
+html[data-theme="light"]
+  .sidebar-panel
+  .btn-reset-transform:hover:not(:disabled) {
+  background: rgba(214, 166, 63, 0.08) !important;
 }

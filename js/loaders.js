@@ -86,6 +86,13 @@
       /* --- FINALIZING LOADED MODEL INTO SCENE --- */
       function finalizeLoadedModel(group, totalVolMm3, fileName, partCount, yUp = false) {
         clearPreviousData();
+        // Blob URLs back local OBJ textures. They must stay alive while their
+        // model is displayed, but can be released once a different format
+        // replaces it.
+        if (currentFileType !== "obj" && activeObjTextureUrls.length) {
+          releaseObjectUrls(activeObjTextureUrls);
+          activeObjTextureUrls = [];
+        }
 
         // Measure collective bounding box before rotation
         const rawBox = new THREE.Box3().setFromObject(group);
@@ -136,6 +143,31 @@
 
         isFileLoaded = true;
 
+        // Reset flip state
+        currentFlipState = { x: false, y: false, z: false };
+
+        // Store original transform state for reset functionality
+        storeOriginalTransform();
+        
+        // Reset rotation tracking variables
+        currentRotationX = 0;
+        currentRotationY = 0;
+        
+        // Initialize transform controls
+        if (window.rotationXSlider) {
+          window.rotationXSlider.value = "0";
+          window.rotationXValue.textContent = "0°";
+        }
+        if (window.rotationYSlider) {
+          window.rotationYSlider.value = "0";
+          window.rotationYValue.textContent = "0°";
+        }
+
+        // Enable transform controls when file is loaded
+        if (typeof updateTransformControlsState === 'function') {
+          updateTransformControlsState();
+        }
+
         // Auto-detect support complexity
         analyzeModelSupportComplexity(group);
 
@@ -166,7 +198,7 @@
         showToast(
           "success",
           "File Berhasil Dibuka!",
-          `Model: <strong>${fileName}</strong><br>Format: <strong>${currentFileType.toUpperCase()}</strong> (${partCount} part)<br>Dimensi: ${sizeX.toFixed(1)} x ${sizeY.toFixed(1)} x ${sizeZ.toFixed(1)} mm<br>Volume: ${modelVolumeCm3.toFixed(2)} cm³<br>Support: <strong>${currentSupportComplexity || "Medium"}</strong> complexity`,
+          `Model: <strong>${escapeHtml(fileName)}</strong><br>Format: <strong>${escapeHtml(currentFileType.toUpperCase())}</strong> (${partCount} part)<br>Dimensi: ${sizeX.toFixed(1)} x ${sizeY.toFixed(1)} x ${sizeZ.toFixed(1)} mm<br>Volume: ${modelVolumeCm3.toFixed(2)} cm³<br>Support: <strong>${escapeHtml(currentSupportComplexity || "Medium")}</strong> complexity`,
           6000,
         );
 
@@ -462,14 +494,10 @@
           currentFileSizeMB > 50,
         );
 
-        // Simulate progress for OBJ processing
-        let progress = 0;
-        const progressInterval = setInterval(() => {
-          if (progress < 80) {
-            progress += Math.random() * 15;
-            updateLoadingProgress(progress);
-          }
-        }, 200);
+        // OBJ parsing is synchronous in this Three.js version, so use explicit
+        // stages instead of simulated percentage changes that can mislead a
+        // user waiting on a 200 MB+ scan.
+        let progressInterval = null;
 
         let objText = "";
         if (typeof objTextOrBuffer === "string") {
@@ -481,126 +509,208 @@
         } else {
           throw new Error("Data file OBJ tidak dikenali.");
         }
+        const sourceAttributes = inspectObjSourceAttributes(objText);
+        const sourceMaterialNames = getObjUseMaterialNames(objText);
 
-        let manager = undefined;
-        if (fileList && fileList.length > 0) {
-          const fileMap = new Map();
-          for (const file of fileList) {
-            const blobUrl = URL.createObjectURL(file);
-            fileMap.set(file.name.toLowerCase(), blobUrl);
-            const baseName = file.name.replace(/^.*[\\\/]/, "").toLowerCase();
-            fileMap.set(baseName, blobUrl);
-          }
-
-          manager = new THREE.LoadingManager();
-          manager.setURLModifier((url) => {
-            const clean = url.replace(/^.*[\\\/]/, "").toLowerCase();
-            if (fileMap.has(clean)) {
-              return fileMap.get(clean);
-            }
-            return url;
-          });
-        }
-
-        let materialsCreator = null;
-        if (mtlText) {
-          try {
-            const mtlLoader = new THREE.MTLLoader(manager);
-            materialsCreator = mtlLoader.parse(mtlText, "");
-            materialsCreator.preload();
-          } catch (mtlErr) {
-            console.warn("Peringatan parsing MTL:", mtlErr);
-            showToast(
-              "warning",
-              "Peringatan Material MTL",
-              "Sebagian atribut material MTL tidak terbaca, menggunakan material default CAD.",
-              5000,
-            );
-          }
-        }
-
-        const objLoader = new THREE.OBJLoader(manager);
-        if (materialsCreator) {
-          objLoader.setMaterials(materialsCreator);
-        }
-
-        const group = objLoader.parse(objText);
-
-        clearInterval(progressInterval);
-        updateLoadingProgress(90);
-
-        const outlineMat = new THREE.LineBasicMaterial({
-          color: CONFIG.colors.cadEdgeColor,
+        const objFile = (fileList || []).find((file) =>
+          file && file.name && file.name.toLowerCase() === String(fileName).toLowerCase(),
+        );
+        const assets = buildObjAssetResolver(fileList, objFile);
+        let textureLoadResolve;
+        const textureLoadComplete = new Promise((resolve) => {
+          textureLoadResolve = resolve;
         });
-        let totalVolumeMm3 = 0;
-        let partCount = 0;
+        const textureLoadErrors = [];
+        assets.manager.onLoad = () => textureLoadResolve();
+        assets.manager.onError = (url) => textureLoadErrors.push(url);
 
-        group.traverse((child) => {
-          if (child.isMesh && child.geometry) {
-            partCount++;
-
-            // Apply geometry simplification for large files
-            if (shouldOptimizeFile(currentFileSizeMB)) {
-              child.geometry = simplifyGeometry(child.geometry, 0.25); // Reduce to 75% for OBJ
+        try {
+          let materialsCreator = null;
+          if (mtlText) {
+            try {
+              const cleanedMtlText = normalizeMtlColorValues(
+                normalizeMtlTextureDeclarations(mtlText),
+              );
+              const mtlLoader = new THREE.MTLLoader(assets.manager);
+              mtlLoader.setMaterialOptions({
+                side: THREE.DoubleSide,
+              });
+              if (loadingOverlayText) loadingOverlayText.innerText = "MEMBACA MATERIAL MTL...";
+              updateLoadingProgress(18);
+              materialsCreator = mtlLoader.parse(cleanedMtlText, "");
+              materialsCreator.preload();
+            } catch (mtlErr) {
+              console.warn("Peringatan parsing MTL:", mtlErr);
+              showToast(
+                "warning",
+                "Peringatan Material MTL",
+                "Sebagian atribut material MTL tidak terbaca, menggunakan material default CAD.",
+                5000,
+              );
             }
+          }
 
-            if (!child.geometry.attributes.normal) {
-              child.geometry.computeVertexNormals();
+          const objLoader = new THREE.OBJLoader(assets.manager);
+          if (materialsCreator) objLoader.setMaterials(materialsCreator);
+          // Give the browser one frame to paint the loading overlay before the
+          // synchronous OBJ parser starts working through a very large file.
+          if (loadingOverlayText) loadingOverlayText.innerText = "MEMBACA GEOMETRI OBJ...";
+          updateLoadingProgress(35);
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          const group = objLoader.parse(objText);
+
+          clearInterval(progressInterval);
+          if (loadingOverlayText) loadingOverlayText.innerText = "MEMERIKSA GEOMETRI, NORMAL, DAN UV...";
+          updateLoadingProgress(72);
+
+          const meshes = [];
+          let totalTriangles = 0;
+          group.traverse((child) => {
+            if (!child.isMesh || !child.geometry) return;
+            meshes.push(child);
+            totalTriangles += getTriangleCount(child.geometry);
+          });
+
+          if (meshes.length === 0) {
+            throw new Error("File OBJ tidak memuat geometri mesh 3D yang valid.");
+          }
+
+          // Never use the old vertex-skipping simplifier for OBJ: it removes
+          // UVs, indices and material groups, which corrupts texture mapping.
+          // For large models, retaining source geometry is both safer and more
+          // visually accurate; expensive generated edge lines are omitted.
+          const createEdges =
+            toggleEdgesInput.checked && totalTriangles <= OBJ_EDGE_TRIANGLE_LIMIT;
+          const calculateVolume = totalTriangles <= OBJ_VOLUME_TRIANGLE_LIMIT;
+          const outlineMat = createEdges
+            ? new THREE.LineBasicMaterial({ color: CONFIG.colors.cadEdgeColor })
+            : null;
+          let totalVolumeMm3 = 0;
+
+          if (loadingOverlayText) loadingOverlayText.innerText = "MENYIAPKAN MATERIAL SOURCE...";
+          meshes.forEach((child) => {
+            const geometry = child.geometry;
+            if (!geometry.attributes.normal) geometry.computeVertexNormals();
+            Object.keys(geometry.attributes).forEach((name) => {
+              geometry.attributes[name].setUsage(THREE.StaticDrawUsage);
+            });
+            if (geometry.index) geometry.index.setUsage(THREE.StaticDrawUsage);
+            geometry.computeBoundingSphere();
+            child.frustumCulled = true;
+
+            if (calculateVolume) {
+              const meshVol = calculateGeometryVolume(geometry);
+              if (!isNaN(meshVol)) totalVolumeMm3 += Math.abs(meshVol);
+            } else {
+              totalVolumeMm3 = NaN;
             }
-
-            const meshVol = calculateGeometryVolume(child.geometry);
-            if (!isNaN(meshVol)) {
-              totalVolumeMm3 += Math.abs(meshVol);
-            }
-
-            // Setup mesh material
-            const defaultColor = new THREE.Color(0x3a88e9);
-            const applyMatSettings = (mat) => {
-              mat.side = THREE.DoubleSide;
-              if (
-                !materialsCreator &&
-                (!mat.color ||
-                  mat.color.getHex() === 0xffffff ||
-                  mat.color.getHex() === 0xcccccc)
-              ) {
-                mat.color = defaultColor.clone();
-              }
-              mat.specular = new THREE.Color(CONFIG.material.specular);
-              mat.shininess = CONFIG.material.shininess;
-            };
 
             if (!child.material) {
               child.material = new THREE.MeshPhongMaterial({
-                color: defaultColor,
+                color: 0x3a88e9,
                 specular: CONFIG.material.specular,
                 shininess: CONFIG.material.shininess,
                 side: THREE.DoubleSide,
               });
-            } else if (Array.isArray(child.material)) {
-              child.material.forEach(applyMatSettings);
-            } else {
-              applyMatSettings(child.material);
             }
+            const materials = Array.isArray(child.material)
+              ? child.material
+              : [child.material];
+            materials.forEach((material) => configureObjMaterial(material, !!materialsCreator));
 
-            // CAD outline contour edges
-            const edgesGeo = new THREE.EdgesGeometry(child.geometry, 35);
-            const edgesObj = new THREE.LineSegments(edgesGeo, outlineMat);
-            edgesObj.name = "cad_edge";
-            edgesObj.visible = toggleEdgesInput.checked;
-            child.add(edgesObj);
+            if (createEdges) {
+              const edgesObj = new THREE.LineSegments(
+                new THREE.EdgesGeometry(geometry, 35),
+                outlineMat,
+              );
+              edgesObj.name = "cad_edge";
+              edgesObj.visible = true;
+              child.add(edgesObj);
+            }
+          });
+
+          const textureCount = new Set();
+          group.traverse((child) => {
+            const materials = child.isMesh
+              ? Array.isArray(child.material)
+                ? child.material
+                : [child.material]
+              : [];
+            materials.filter(Boolean).forEach((material) => {
+              ["map", "emissiveMap", "specularMap", "normalMap", "bumpMap", "alphaMap"].forEach((key) => {
+                if (material[key]) textureCount.add(material[key]);
+              });
+            });
+          });
+
+          if (textureCount.size) {
+            updateLoadingProgress(92);
+            if (loadingOverlayText) loadingOverlayText.innerText = "MEMUAT TEKSTUR MATERIAL...";
+            await Promise.race([
+              textureLoadComplete,
+              new Promise((resolve) => setTimeout(resolve, 30000)),
+            ]);
           }
-        });
 
-        if (partCount === 0) {
-          throw new Error("File OBJ tidak memuat geometri mesh 3D yang valid.");
-        }
+          const objProfile = collectObjProfile(
+            group,
+            totalTriangles,
+            sourceAttributes,
+            sourceMaterialNames,
+            materialsCreator,
+          );
+          console.info("[OBJ import profile]", objProfile);
+          if (objProfile.missingMtlMaterials.length) {
+            showToast(
+              "warning",
+              "Material MTL Tidak Cocok",
+              `OBJ meminta material <strong>${escapeHtml(objProfile.missingMtlMaterials.slice(0, 3).join(", "))}</strong>, tetapi nama tersebut tidak ada di MTL yang dipilih.`,
+              8000,
+            );
+          }
 
-        updateLoadingProgress(100);
+          if (assets.unresolved.size || textureLoadErrors.length) {
+            const unavailable = [...assets.unresolved].slice(0, 3).join(", ");
+            showToast(
+              "warning",
+              "Sebagian Tekstur Tidak Ditemukan",
+              unavailable
+                ? `Pilih juga file tekstur berikut saat import: <strong>${escapeHtml(unavailable)}</strong>.`
+                : "Satu atau lebih file tekstur tidak dapat dibaca oleh browser.",
+              8000,
+            );
+          }
+          if (!createEdges && toggleEdgesInput.checked) {
+            showToast(
+              "info",
+              "Garis Tepi Dinonaktifkan untuk Model Besar",
+              `Model berisi ${totalTriangles.toLocaleString()} segitiga. Geometri dan UV asli tetap dipertahankan agar tekstur akurat.`,
+              7000,
+            );
+          }
+          if (!calculateVolume) {
+            showToast(
+              "info",
+              "Perhitungan Volume Dilewati",
+              "Estimasi berat dinonaktifkan untuk model yang sangat padat agar viewer tetap responsif.",
+              7000,
+            );
+          }
 
-        setTimeout(() => {
+          updateLoadingProgress(100);
+          if (loadingOverlayText) loadingOverlayText.innerText = "MENAMBAHKAN MODEL KE VIEWER...";
+          await new Promise((resolve) => requestAnimationFrame(resolve));
           hideLoading();
-          finalizeLoadedModel(group, totalVolumeMm3, fileName, partCount);
-        }, 200);
+          // OBJ does not impose a universal up-axis. Preserve its source
+          // orientation and only translate it for centering/floor placement.
+          finalizeLoadedModel(group, totalVolumeMm3, fileName, meshes.length, true);
+          releaseObjectUrls(activeObjTextureUrls);
+          activeObjTextureUrls = assets.objectUrls;
+        } catch (error) {
+          clearInterval(progressInterval);
+          releaseObjectUrls(assets.objectUrls);
+          throw error;
+        }
       }
 
       /* --- SKP (SKETCHUP) PARSER (OPENSKP) --- */
@@ -736,6 +846,290 @@
         }, 200);
       }
 
+      /* --- OBJ / MTL ASSET RESOLUTION --- */
+      // OBJ packages often arrive as a folder containing an OBJ, one or more
+      // MTL files, and a textures subfolder. File.name only exposes the last
+      // path segment in many browsers, so resolve both full relative paths and
+      // basenames, case-insensitively.
+      let activeObjTextureUrls = [];
+      const OBJ_EDGE_TRIANGLE_LIMIT = 300000;
+      const OBJ_VOLUME_TRIANGLE_LIMIT = 2500000;
+
+      function releaseObjectUrls(urls) {
+        (urls || []).forEach((url) => URL.revokeObjectURL(url));
+      }
+
+      function normalizeObjAssetKey(reference) {
+        let key = String(reference || "").trim().replace(/^['"]|['"]$/g, "");
+        try {
+          key = decodeURIComponent(key);
+        } catch (_) {
+          // Exporters sometimes leave a literal '%' in their filenames.
+        }
+        key = key.replace(/^file:\/+/i, "").split(/[?#]/, 1)[0];
+        const parts = key.replace(/\\/g, "/").split("/");
+        const cleanParts = [];
+        parts.forEach((part) => {
+          if (!part || part === ".") return;
+          if (part === "..") {
+            cleanParts.pop();
+            return;
+          }
+          cleanParts.push(part);
+        });
+        return cleanParts.join("/").toLowerCase();
+      }
+
+      function basenameForObjAsset(reference) {
+        const key = normalizeObjAssetKey(reference);
+        return key.slice(key.lastIndexOf("/") + 1);
+      }
+
+      function getObjFileKeys(file) {
+        const keys = new Set();
+        [file && file.name, file && file.webkitRelativePath].forEach((name) => {
+          const key = normalizeObjAssetKey(name);
+          if (!key) return;
+          keys.add(key);
+          keys.add(basenameForObjAsset(key));
+        });
+        return keys;
+      }
+
+      function getObjDirectory(file) {
+        const relativePath = normalizeObjAssetKey(
+          (file && file.webkitRelativePath) || "",
+        );
+        const slash = relativePath.lastIndexOf("/");
+        return slash > -1 ? relativePath.slice(0, slash) : "";
+      }
+
+      function getObjMtlReferences(objText) {
+        const libraries = [];
+        String(objText || "").split(/\r?\n/).forEach((line) => {
+          const match = line.match(/^\s*mtllib\s+(.+?)\s*$/i);
+          if (!match) return;
+          const quoted = [...match[1].matchAll(/["']([^"']+)["']/g)].map(
+            (item) => item[1],
+          );
+          libraries.push(...(quoted.length ? quoted : [match[1]]));
+        });
+        return [...new Set(libraries.map(normalizeObjAssetKey).filter(Boolean))];
+      }
+
+      function inspectObjSourceAttributes(objText) {
+        return {
+          hasSourceNormals: /^\s*vn\s+/im.test(objText),
+          hasSourceUV: /^\s*vt\s+/im.test(objText),
+        };
+      }
+
+      function getObjUseMaterialNames(objText) {
+        const names = new Set();
+        String(objText || "").split(/\r?\n/).forEach((line) => {
+          const match = line.match(/^\s*usemtl\s+(.+?)\s*$/i);
+          if (match) names.add(match[1]);
+        });
+        return [...names];
+      }
+
+      function findMtlForObj(objText, objFile, files) {
+        const mtlFiles = (files || []).filter((file) => /\.mtl$/i.test(file.name));
+        const references = getObjMtlReferences(objText);
+        const objDirectory = getObjDirectory(objFile);
+
+        for (const reference of references) {
+          const candidates = new Set([reference, basenameForObjAsset(reference)]);
+          if (objDirectory) candidates.add(`${objDirectory}/${reference}`);
+          const match = mtlFiles.find((file) => {
+            const fileKeys = getObjFileKeys(file);
+            return [...candidates].some((candidate) => fileKeys.has(candidate));
+          });
+          if (match) return { file: match, references };
+        }
+
+        // A package with exactly one MTL has an unambiguous, useful fallback.
+        return { file: mtlFiles.length === 1 ? mtlFiles[0] : null, references };
+      }
+
+      function buildObjAssetResolver(files, objFile) {
+        const fileByKey = new Map();
+        const objectUrlByFile = new Map();
+        const objectUrls = [];
+        const unresolved = new Set();
+        const objDirectory = getObjDirectory(objFile);
+
+        (files || []).forEach((file) => {
+          getObjFileKeys(file).forEach((key) => {
+            if (!fileByKey.has(key)) fileByKey.set(key, file);
+          });
+        });
+
+        const resolveFile = (url) => {
+          const key = normalizeObjAssetKey(url);
+          const candidates = [key, basenameForObjAsset(key)];
+          if (objDirectory && key) candidates.push(`${objDirectory}/${key}`);
+          for (const candidate of candidates) {
+            if (fileByKey.has(candidate)) return fileByKey.get(candidate);
+          }
+          return null;
+        };
+
+        const manager = new THREE.LoadingManager();
+        manager.setURLModifier((url) => {
+          if (/^(blob:|data:|https?:)/i.test(url)) return url;
+          const file = resolveFile(url);
+          if (!file) {
+            unresolved.add(normalizeObjAssetKey(url) || String(url));
+            return url;
+          }
+          if (!objectUrlByFile.has(file)) {
+            const objectUrl = URL.createObjectURL(file);
+            objectUrlByFile.set(file, objectUrl);
+            objectUrls.push(objectUrl);
+          }
+          return objectUrlByFile.get(file);
+        });
+
+        return { manager, objectUrls, unresolved };
+      }
+
+      // Older MTLLoader versions treat unsupported map flags as part of the
+      // filename. Remove those flags without touching -s, -o, and -bm, which
+      // this bundled loader understands and applies to the UV transform.
+      function normalizeMtlTextureDeclarations(mtlText) {
+        const textureLine = /^(\s*(?:map_ka|map_kd|map_ks|map_ke|map_d|map_bump|bump|norm)\s+)(.+)$/i;
+        return String(mtlText || "")
+          .split(/\r?\n/)
+          .map((line) => {
+            const match = line.match(textureLine);
+            if (!match) return line;
+            let value = match[2]
+              .replace(/(^|\s)-(?:blendu|blendv|cc|clamp)\s+(?:on|off)(?=\s|$)/gi, " ")
+              .replace(/(^|\s)-(?:texres|imfchan|type|boost)\s+\S+/gi, " ")
+              .replace(/(^|\s)-mm\s+\S+\s+\S+/gi, " ")
+              .replace(/(^|\s)-t\s+\S+\s+\S+(?:\s+\S+)?/gi, " ")
+              .replace(/\s{2,}/g, " ")
+              .trim();
+            // The bundled r128 MTLLoader expects all three scale/offset
+            // components, while several CAD exporters emit just one or two.
+            // Fill the optional components before handing it to that loader.
+            const number = "[-+]?\\d*\\.?\\d+(?:e[-+]?\\d+)?";
+            const scale = new RegExp(`(^|\\s)-s\\s+(${number})(?:\\s+(${number}))?(?:\\s+(${number}))?`, "i");
+            const offset = new RegExp(`(^|\\s)-o\\s+(${number})(?:\\s+(${number}))?(?:\\s+(${number}))?`, "i");
+            value = value.replace(scale, (_, prefix, x, y, z) =>
+              `${prefix}-s ${x} ${y === undefined ? x : y} ${z === undefined ? "1" : z}`,
+            );
+            value = value.replace(offset, (_, prefix, x, y, z) =>
+              `${prefix}-o ${x} ${y === undefined ? "0" : y} ${z === undefined ? "0" : z}`,
+            );
+            return match[1] + value;
+          })
+          .join("\n");
+      }
+
+      function normalizeMtlColorValues(mtlText) {
+        return String(mtlText || "").split(/\r?\n/).map((line) => {
+          const match = line.match(/^(\s*k(?:a|d|s|e)\s+)([^\s]+)\s+([^\s]+)\s+([^\s]+)(.*)$/i);
+          if (!match) return line;
+          const values = match.slice(2, 5).map(Number);
+          // Some CAD exporters write 8-bit MTL colours. Normalize only that
+          // individual declaration; normalizing the entire MTL made valid
+          // 0..1 colours in other materials nearly black.
+          if (!values.every(Number.isFinite) || Math.max(...values) <= 1.0001) {
+            return line;
+          }
+          return `${match[1]}${values.map((value) => value / 255).join(" ")}${match[5]}`;
+        }).join("\n");
+      }
+
+      function getTriangleCount(geometry) {
+        if (!geometry || !geometry.attributes || !geometry.attributes.position) return 0;
+        return Math.floor((geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3);
+      }
+
+      function configureObjTexture(texture, isColorTexture) {
+        if (!texture) return;
+        if (isColorTexture) texture.encoding = THREE.sRGBEncoding;
+        if (renderer && renderer.capabilities) {
+          texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        }
+        texture.needsUpdate = true;
+      }
+
+      function configureObjMaterial(material, hasMtl) {
+        if (!material) return;
+        material.side = THREE.DoubleSide;
+        configureObjTexture(material.map, true);
+        configureObjTexture(material.emissiveMap, true);
+        configureObjTexture(material.specularMap, false);
+        configureObjTexture(material.normalMap, false);
+        configureObjTexture(material.bumpMap, false);
+        configureObjTexture(material.alphaMap, false);
+
+        if (!hasMtl && (!material.color || material.color.getHex() === 0xffffff)) {
+          material.color = new THREE.Color(0x3a88e9);
+        }
+        material.needsUpdate = true;
+      }
+
+      function collectObjProfile(
+        group,
+        triangles,
+        sourceAttributes,
+        sourceMaterialNames,
+        materialsCreator,
+      ) {
+        const meshes = [];
+        const materials = new Set();
+        const textures = new Set();
+        let vertices = 0;
+        let meshesWithNormals = 0;
+        let meshesWithUv = 0;
+
+        group.traverse((child) => {
+          if (!child.isMesh || !child.geometry) return;
+          meshes.push(child);
+          const attributes = child.geometry.attributes;
+          vertices += attributes.position ? attributes.position.count : 0;
+          if (attributes.normal) meshesWithNormals += 1;
+          if (attributes.uv) meshesWithUv += 1;
+          const meshMaterials = Array.isArray(child.material)
+            ? child.material
+            : [child.material];
+          meshMaterials.filter(Boolean).forEach((material) => {
+            materials.add(material);
+            ["map", "emissiveMap", "specularMap", "normalMap", "bumpMap", "alphaMap"].forEach((key) => {
+              if (material[key]) textures.add(material[key]);
+            });
+          });
+        });
+
+        return {
+          fileSizeMB: Number(currentFileSizeMB.toFixed(2)),
+          meshes: meshes.length,
+          vertices,
+          triangles,
+          sourceHasNormals: sourceAttributes.hasSourceNormals,
+          sourceHasUV: sourceAttributes.hasSourceUV,
+          meshesWithNormalAttribute: meshesWithNormals,
+          meshesWithUVAttribute: meshesWithUv,
+          materials: materials.size,
+          requestedMaterialNames: sourceMaterialNames,
+          missingMtlMaterials: sourceMaterialNames.filter(
+            (name) => materialsCreator && !materialsCreator.materials[name],
+          ),
+          textures: [...textures].map((texture) => ({
+            name: texture.name || "(unnamed)",
+            width: texture.image && texture.image.width,
+            height: texture.image && texture.image.height,
+          })),
+          renderer: renderer && renderer.info && renderer.info.memory
+            ? { ...renderer.info.memory }
+            : null,
+        };
+      }
+
       function getImportedGroupVolume(group) {
         group.updateMatrixWorld(true);
         let volume = 0;
@@ -820,7 +1214,7 @@
           showToast(
             "info",
             "Sedang Memproses File...",
-            `Membaca SKP: <strong>${skpFile.name}</strong> (${fileSizeMb}). Harap tunggu sebentar...`,
+            `Membaca SKP: <strong>${escapeHtml(skpFile.name)}</strong> (${fileSizeMb}). Harap tunggu sebentar...`,
             3000,
           );
 
@@ -838,7 +1232,7 @@
         const objFile = fileList.find((f) =>
           f.name.toLowerCase().endsWith(".obj"),
         );
-        const mtlFile = fileList.find((f) =>
+        const mtlFiles = fileList.filter((f) =>
           f.name.toLowerCase().endsWith(".mtl"),
         );
 
@@ -860,21 +1254,29 @@
             currentFileSizeMB = 0;
           }
           const fileSizeMb = currentFileSizeMB.toFixed(2) + " MB";
-          const mtlMsg = mtlFile
-            ? ` + MTL: <strong>${mtlFile.name}</strong>`
-            : "";
-          showToast(
-            "info",
-            "Sedang Memproses File...",
-            `Membaca OBJ: <strong>${objFile.name}</strong> (${fileSizeMb})${mtlMsg}. Harap tunggu sebentar...`,
-            3000,
-          );
-
           try {
             const objText = await objFile.text();
+            const selectedMtl = findMtlForObj(objText, objFile, fileList);
+            const mtlFile = selectedMtl.file;
+            const mtlMsg = mtlFile
+              ? ` + MTL: <strong>${escapeHtml(mtlFile.name)}</strong>`
+              : "";
+            showToast(
+              "info",
+              "Sedang Memproses File...",
+              `Membaca OBJ: <strong>${escapeHtml(objFile.name)}</strong> (${fileSizeMb})${mtlMsg}. Harap tunggu sebentar...`,
+              3000,
+            );
             let mtlText = null;
             if (mtlFile) {
               mtlText = await mtlFile.text();
+            } else if (selectedMtl.references.length) {
+              showToast(
+                "warning",
+                "File MTL Pasangan Belum Dipilih",
+                `OBJ ini meminta <strong>${escapeHtml(selectedMtl.references.join(", "))}</strong>. Pilih OBJ, MTL, dan semua tekstur secara bersamaan.`,
+                8000,
+              );
             }
             await loadOBJBuffer(objText, mtlText, objFile.name, fileList);
           } catch (err) {
@@ -885,7 +1287,7 @@
           return;
         }
 
-        if (mtlFile && !objFile) {
+        if (mtlFiles.length && !objFile) {
           showToast(
             "warning",
             "File Material (.MTL) Terdeteksi",
@@ -998,7 +1400,7 @@
         showToast(
           "info",
           "Sedang Memproses File...",
-          `Membaca: <strong>${fileName}</strong> ${fileSizeMb ? "(" + fileSizeMb + ")" : ""}. Harap tunggu sebentar...`,
+          `Membaca: <strong>${escapeHtml(fileName)}</strong> ${fileSizeMb ? "(" + fileSizeMb + ")" : ""}. Harap tunggu sebentar...`,
           3000,
         );
 
@@ -1111,7 +1513,7 @@
         showToast(
           "error",
           "Gagal Membuka File!",
-          `File: <strong>${fileName}</strong><br><strong>Alasan:</strong> ${explanation}`,
+          `File: <strong>${escapeHtml(fileName)}</strong><br><strong>Alasan:</strong> ${escapeHtml(explanation)}`,
           10000,
         );
       }
@@ -1164,7 +1566,7 @@
             "error",
             "Gagal Memuat Contoh CAD",
             "Penyebab: " +
-              (err.message || err) +
+              escapeHtml(err.message || err) +
               ". Pastikan website dibuka via server lokal (run_viewer.bat atau http://localhost:8080).",
             8000,
           );
@@ -1189,7 +1591,7 @@
             "error",
             "Gagal Memuat Contoh STL",
             "Penyebab: " +
-              (err.message || err) +
+              escapeHtml(err.message || err) +
               ". Pastikan website dibuka via server lokal (run_viewer.bat atau http://localhost:8080).",
             8000,
           );

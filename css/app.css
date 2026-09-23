@@ -495,7 +495,8 @@ html[data-theme="light"] .theme-icon-moon {
   position: absolute;
   top: 114px;
   left: 15px;
-  z-index: 20;
+  /* Above header/footer/bottom bar, below modal (100) and toast (9999) */
+  z-index: 35;
   max-height: calc(100vh - 110px);
   max-height: calc(100dvh - 110px);
   display: flex;
@@ -508,7 +509,7 @@ html[data-theme="light"] .theme-icon-moon {
   position: absolute;
   top: 114px;
   right: 15px;
-  z-index: 20;
+  z-index: 35;
   max-height: calc(100vh - 110px);
   max-height: calc(100dvh - 110px);
   display: flex;
@@ -525,7 +526,6 @@ html[data-theme="light"] .theme-icon-moon {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   width: 290px;
   max-width: calc(100vw - 30px);
-  max-height: calc(100vh - 115px);
   max-height: calc(100dvh - 115px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -554,6 +554,44 @@ html[data-theme="light"] .theme-icon-moon {
 .ui-panel.active {
   display: flex;
   pointer-events: auto;
+}
+
+/* --- PANEL HEADER (judul + tombol tutup untuk setiap panel aktif) --- */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+  order: -2; /* header must stay above .transform-controls-box (order: -1) */
+}
+
+.panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--accent-yellow);
+}
+
+.panel-close-btn {
+  background: transparent;
+  border: none;
+  padding: 0 2px;
+  color: var(--text-muted);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.est-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .security-disclaimer {
@@ -914,6 +952,172 @@ html[data-theme="light"] .theme-icon-moon {
   font-weight: bold;
 }
 
+/* --- TRANSFORM CONTROLS --- */
+.transform-controls-box {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-color);
+  padding: 6px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+  z-index: 10; /* Reduced from 100 to avoid covering other panels */
+  order: -1; /* Show first inside flex container */
+  max-width: 240px;
+}
+
+@media (max-width: 700px) {
+  .transform-controls-box {
+    order: -1;
+    max-width: 220px;
+  }
+}
+
+/* Sama seperti Texture Studio: section Transform Model penuh ke samping panel. */
+#control-panel .transform-controls-box {
+  max-width: 100%;
+}
+
+@media (max-height: 450px) {
+  .transform-controls-box {
+    padding: 4px;
+    gap: 3px;
+  }
+  
+  .transform-label {
+    font-size: 8px;
+  }
+  
+  .transform-slider {
+    height: 20px;
+  }
+  
+  .transform-value {
+    font-size: 9px;
+  }
+  
+  .btn-flip-axis {
+    padding: 6px 4px;
+    font-size: 10px;
+  }
+  
+  .btn-reset-transform {
+    padding: 6px;
+    font-size: 9px;
+    gap: 4px;
+  }
+  
+  .btn-reset-transform svg {
+    width: 14px;
+    height: 14px;
+  }
+  
+  /* Reduce UI panel height on small viewports */
+  .ui-panel {
+    max-height: calc(100vh - 80px) !important;
+    max-height: calc(100dvh - 80px) !important;
+    padding: 8px !important;
+    gap: 7px !important;
+  }
+}
+
+.transform-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.transform-label {
+  font-size: 8px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.transform-slider {
+  width: 100%;
+  accent-color: var(--accent-yellow);
+  cursor: pointer;
+  height: 22px;
+}
+
+.transform-value {
+  font-size: 9px;
+  color: var(--accent-yellow);
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  text-align: right;
+}
+
+.flip-buttons-row {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-flip-axis {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  color: var(--accent-yellow);
+  padding: 6px 4px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-flip-axis:hover:not(:disabled) {
+  background: var(--accent-yellow);
+  color: #0a0a0c;
+  border-color: var(--accent-yellow);
+}
+
+.btn-flip-axis:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-flip-axis.active:not(:disabled) {
+  background: var(--accent-yellow);
+  color: #0a0a0c;
+  border-color: var(--accent-yellow);
+  font-weight: bold;
+}
+
+.btn-flip-axis:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.btn-reset-transform {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--accent-yellow);
+  color: var(--accent-yellow);
+  padding: 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.2s;
+}
+
+.btn-reset-transform:hover:not(:disabled) {
+  background: var(--accent-yellow);
+  color: #0a0a0c;
+}
+
+.btn-reset-transform:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
 /* --- BOTTOM TOOLBAR --- */
 .bottom-action-bar {
   position: absolute;
@@ -974,7 +1178,7 @@ html[data-theme="light"] .theme-icon-moon {
   flex-direction: column;
   gap: 10px;
   width: 280px;
-  z-index: 20;
+  z-index: 35;
 }
 
 .floating-popup-panel.active {
@@ -1664,10 +1868,15 @@ html[data-theme="light"] .theme-icon-moon {
   }
   .floating-popup-panel {
     width: calc(100vw - 30px);
+    max-height: calc(100dvh - 226px);
+    overflow-y: auto;
   }
   .ui-panel {
     width: calc(100vw - 30px);
-    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 226px);
+  }
+  .panel-top-left {
+    transform: none;
   }
   .panel-top-right {
     right: 15px;
@@ -2089,6 +2298,20 @@ html[data-theme="light"] .ui-panel .dimension-box {
   box-shadow: inset 0 0 0 2px rgba(17, 24, 39, 0.025);
 }
 
+html[data-theme="light"] .ui-panel .transform-controls-box {
+  background: #ffffff;
+  border-color: #d8dce3;
+  box-shadow: inset 0 0 0 2px rgba(17, 24, 39, 0.025);
+}
+
+html[data-theme="light"] .ui-panel .btn-flip-axis:not(.active) {
+  background: rgba(17, 24, 39, 0.04);
+}
+
+html[data-theme="light"] .ui-panel .btn-reset-transform {
+  background: rgba(214, 166, 63, 0.08);
+}
+
 /* Footer icons / Version / Share / Categories:
    match the light, restrained Texture Studio treatment. */
 html[data-theme="light"] .icon-btn,
@@ -2124,11 +2347,6 @@ html[data-theme="light"] .version-btn:hover {
 
 html[data-theme="light"] .wa-btn {
   color: #25d366;
-}
-
-html[data-theme="light"] .share-btn,
-html[data-theme="light"] .burger-btn {
-  color: #c79a3b;
 }
 
 html[data-theme="light"] .header-version {
@@ -2343,11 +2561,6 @@ html[data-theme="light"] .version-btn {
   border-color: #d8dce3;
 }
 
-html[data-theme="light"] .share-btn,
-html[data-theme="light"] .burger-btn {
-  color: #c79a3b;
-}
-
 /* The viewer canvas itself follows the selected theme. */
 html[data-theme="light"] #viewer-container,
 html[data-theme="light"] .viewer-container {
@@ -2510,9 +2723,7 @@ html[data-theme="light"] .icon-btn {
 }
 
 html[data-theme="light"] .header-control-btn svg,
-html[data-theme="light"] .theme-toggle svg,
-html[data-theme="light"] .share-btn,
-html[data-theme="light"] .burger-btn {
+html[data-theme="light"] .theme-toggle svg {
   color: #c79a3b;
   stroke: #c79a3b;
 }
@@ -2794,6 +3005,32 @@ html[data-theme="light"] .language-control::after {
     gap: 3px !important;
   }
 
+  /* Top action bar mepet sama seperti Texture Studio mulai 600px. */
+  .top-action-bar {
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+
+  .top-action-center {
+    gap: 9px;
+  }
+
+  .btn-top-action,
+  .btn-reset-action {
+    font-size: 9px;
+    padding: 6px 8px;
+    gap: 4px;
+    letter-spacing: 0.25px;
+    white-space: nowrap;
+  }
+
+  .btn-top-action svg,
+  .btn-reset-action svg {
+    width: 13px;
+    height: 13px;
+  }
+
   #btn-reset-view {
     transform: translateX(15px) !important;
   }
@@ -2880,6 +3117,36 @@ html[data-theme="light"] .language-control::after {
 
   #btn-reset-view:hover {
     transform: translateX(5px) translateY(-1px) !important;
+  }
+}
+
+/* =========================================================
+   EXTRA SMALL — sekitar 375px
+   Panel aktif memakai gutter kecil, tinggi dibatasi supaya
+   bottom action bar dan footer tetap terlihat.
+   ========================================================= */
+
+@media (max-width: 420px) {
+  .panel-top-left {
+    left: 8px;
+  }
+
+  .panel-top-right {
+    right: 8px;
+  }
+
+  .ui-panel,
+  .floating-popup-panel {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 226px);
+  }
+
+  #section-cut-panel {
+    left: 8px;
+  }
+
+  #estimation-panel {
+    right: 8px;
   }
 }
 
@@ -3066,13 +3333,41 @@ html[data-theme="light"] .lang-switch-btn.active {
   fill: currentColor;
 }
 
-/* Burger tetap mengikuti warna theme */
+/* Burger tetap kuning seperti Texture Studio */
 .app-footer .burger-btn {
   color: var(--accent-yellow) !important;
 }
 
 .app-footer .burger-btn svg {
   background: transparent !important;
+}
+
+/* Toggle kategori (burger) & Share: kuning di 3D Viewer dan Texture Studio,
+   di kedua theme — mengalahkan .icon-btn netral milik texture.css. */
+html[data-theme="dark"] .icon-btn.burger-btn,
+html[data-theme="dark"] .icon-btn.share-btn {
+  color: var(--accent-yellow) !important;
+}
+
+html[data-theme="light"] .icon-btn.burger-btn,
+html[data-theme="light"] .icon-btn.share-btn {
+  color: #c79a3b !important;
+}
+
+html[data-theme="dark"] .icon-btn.burger-btn:hover,
+html[data-theme="dark"] .icon-btn.share-btn:hover {
+  color: var(--accent-yellow) !important;
+}
+
+html[data-theme="light"] .icon-btn.burger-btn:hover,
+html[data-theme="light"] .icon-btn.share-btn:hover {
+  color: #c79a3b !important;
+}
+
+/* WhatsApp tetap hijau di kedua theme, termasuk di Texture Studio. */
+html[data-theme="dark"] .icon-btn.wa-btn,
+html[data-theme="light"] .icon-btn.wa-btn {
+  color: #25d366 !important;
 }
 
 /* =========================================================
@@ -3354,4 +3649,79 @@ html[data-theme="light"] .lang-switch-btn.active {
 /* Info */
 .toast-item.info .toast-icon {
   color: #3b82f6 !important;
+}
+
+/* =========================================================
+   PLAIN PANELS — no decorative hover effects
+   Controls inside the active panels stay static on hover.
+   Each rule restates the element base (non-hover) style with
+   !important so the color/transform swaps disappear.
+   Kept on purpose: .drop-zone.dragover, tooltips, :focus rings,
+   disabled cursors, scrollbar thumbs.
+   ========================================================= */
+
+/* Upload (open file panel) */
+.ui-panel .btn-upload:hover {
+  background: linear-gradient(135deg, #fbc861, #e5ab37) !important;
+  box-shadow: 0 2px 8px rgba(251, 200, 97, 0.25) !important;
+  transform: none !important;
+}
+
+/* Sample buttons */
+.ui-panel .btn-sample:hover,
+.ui-panel .btn-sample-file:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: var(--accent-yellow) !important;
+  color: var(--accent-yellow) !important;
+}
+
+/* Follow us links */
+.ui-panel .social-link:hover {
+  color: var(--text-white) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+.ui-panel .social-link:hover:not(.wa-comm) {
+  border-color: transparent !important;
+}
+
+.ui-panel .social-link.wa-comm:hover {
+  color: #25d366 !important;
+}
+
+/* Dimension reset (FOV box) */
+.ui-panel .btn-reset-dim:hover {
+  background: transparent !important;
+  border-color: var(--border-color) !important;
+  color: var(--accent-yellow) !important;
+}
+
+/* Flip X / Y / Z */
+.ui-panel .btn-flip-axis:hover:not(:disabled):not(.active) {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: var(--border-color) !important;
+  color: var(--accent-yellow) !important;
+}
+
+html[data-theme="light"] .ui-panel .btn-flip-axis:hover:not(:disabled):not(.active) {
+  background: rgba(17, 24, 39, 0.04) !important;
+}
+
+/* Reset transform */
+.ui-panel .btn-reset-transform:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--accent-yellow) !important;
+}
+
+html[data-theme="light"] .ui-panel .btn-reset-transform:hover:not(:disabled) {
+  background: rgba(214, 166, 63, 0.08) !important;
+}
+
+/* Unit / decimals dropdowns */
+.ui-panel .dim-select-group select:hover {
+  border-color: #3a3c43 !important;
+}
+
+html[data-theme="light"] .ui-panel .dim-select-group select:hover {
+  border-color: #d8dce3 !important;
 }

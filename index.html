@@ -240,6 +240,19 @@
     <!-- Panel Open File (Atas Kiri) -->
     <div class="panel-top-left">
       <div class="ui-panel" id="openfile-panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="openFile">Buka File</span>
+          <button
+            class="panel-close-btn"
+            type="button"
+            data-panel-close
+            data-i18n-title="closePanel"
+            aria-label="Tutup panel"
+          >
+            &times;
+          </button>
+        </div>
+
         <div class="upload-btn-wrapper">
           <button class="btn-upload">
             <svg
@@ -261,7 +274,7 @@
           <input
             type="file"
             id="cad-file-input"
-            accept=".stl,.step,.stp,.iges,.igs,.obj,.mtl,.skp,.glb,.3mf"
+            accept=".stl,.step,.stp,.iges,.igs,.obj,.mtl,.skp,.glb,.3mf,image/*"
             multiple
           />
         </div>
@@ -285,7 +298,7 @@
             <span data-i18n="securityTitle">Jaminan Keamanan Data</span>
           </div>
           <div id="disclaimer-text">
-            File STP, STEP, STL, OBJ/MTL, dan SKP diproses penuh secara lokal di
+            File STP, STEP, STL, OBJ/MTL, GLB dan SKP diproses penuh secara lokal di
             browser Anda. Tidak ada data yang di-upload ke server.
           </div>
           <div class="format-badge-row">
@@ -294,6 +307,7 @@
             <span class="format-badge">.STL</span>
             <span class="format-badge">.OBJ</span>
             <span class="format-badge">.MTL</span>
+            <span class="format-badge">.GLB</span>
             <span class="format-badge">.SKP</span>
             <span class="format-badge">.IGS</span>
           </div>
@@ -504,6 +518,19 @@
     <!-- Panel Control Panel (Atas Kanan) -->
     <div class="panel-top-right">
       <div class="ui-panel" id="control-panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="controlPanel">Panel Kontrol</span>
+          <button
+            class="panel-close-btn"
+            type="button"
+            data-panel-close
+            data-i18n-title="closePanel"
+            aria-label="Tutup panel"
+          >
+            &times;
+          </button>
+        </div>
+
         <div class="controls-group">
           <label class="toggle-container">
             <input type="checkbox" id="toggle-grid" checked />
@@ -580,6 +607,47 @@
             <span class="dimension-value" id="dim-z">0 mm</span>
           </div>
         </div>
+
+        <!-- Transform Controls -->
+        <div class="transform-controls-box">
+          <div class="dimension-header-row">
+            <div class="dimension-title">// <span data-i18n="transformControls">Transform Model</span></div>
+          </div>
+
+          <!-- Rotation Controls -->
+          <div class="transform-control-group">
+            <label class="transform-label">Rotation X (°)</label>
+            <input type="range" id="rotation-x-slider" min="-180" max="180" value="0" step="1" class="transform-slider" disabled />
+            <span class="transform-value" id="rotation-x-value">0°</span>
+          </div>
+
+          <div class="transform-control-group">
+            <label class="transform-label">Rotation Y (°)</label>
+            <input type="range" id="rotation-y-slider" min="-180" max="180" value="0" step="1" class="transform-slider" disabled />
+            <span class="transform-value" id="rotation-y-value">0°</span>
+          </div>
+
+          <!-- Flip Controls -->
+          <div class="transform-control-group">
+            <label class="transform-label">Flip Axes</label>
+            <div class="flip-buttons-row">
+              <button type="button" id="btn-flip-x" class="btn-flip-axis" disabled>X</button>
+              <button type="button" id="btn-flip-y" class="btn-flip-axis" disabled>Y</button>
+              <button type="button" id="btn-flip-z" class="btn-flip-axis" disabled>Z</button>
+            </div>
+          </div>
+
+          <!-- Reset Transform Button -->
+          <div class="transform-control-group transform-reset-group">
+            <button type="button" id="btn-reset-transform" class="btn-reset-transform">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              <span>Reset Transform ↺</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -588,6 +656,19 @@
 
     <!-- Floating Popups (Bawah) -->
     <div class="floating-popup-panel" id="section-cut-panel">
+      <div class="panel-header">
+        <span class="panel-title" data-i18n="sectionCut">Potong Bagian</span>
+        <button
+          class="panel-close-btn"
+          type="button"
+          data-panel-close
+          data-i18n-title="closePanel"
+          aria-label="Tutup panel"
+        >
+          &times;
+        </button>
+      </div>
+
       <div class="cut-controls-row">
         <label class="toggle-container">
           <input type="checkbox" id="toggle-cut-active" />
@@ -627,7 +708,18 @@
     <div class="floating-popup-panel" id="estimation-panel">
       <div class="est-header-row">
         <span class="est-title" data-i18n="weightEstTitle">Estimasi Berat</span>
-        <button class="btn-reset-est" id="btn-reset-est">Reset ↺</button>
+        <div class="est-header-actions">
+          <button class="btn-reset-est" id="btn-reset-est">Reset ↺</button>
+          <button
+            class="panel-close-btn"
+            type="button"
+            data-panel-close
+            data-i18n-title="closePanel"
+            aria-label="Tutup panel"
+          >
+            &times;
+          </button>
+        </div>
       </div>
 
       <div class="est-row">
@@ -849,10 +941,13 @@
           <div class="version-dropdown" id="version-dropdown">
             <div class="version-item current" style="cursor: default">
               <div class="version-number">v1.7 (Current)</div>
-              <div class="version-title">Texture Studio Foundation</div>
+              <div class="version-title">
+                Texture Studio &amp; Transform Model
+              </div>
               <div class="version-desc">
-                EVO navigation shell, theme support, language selector, and
-                Texture Studio entry point
+                Texture Studio (OBJ + MTL + scanner texture), transform model
+                (rotate &amp; flip X/Y/Z), light/dark theme, responsive
+                panels, and GLB export
               </div>
             </div>
             <div class="version-item" style="cursor: default">

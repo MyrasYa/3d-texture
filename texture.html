@@ -277,6 +277,23 @@
     <!-- Panel Open File (Atas Kiri) -->
     <div class="panel-top-left">
       <div class="ui-panel" id="openfile-panel">
+        <div class="panel-header">
+          <span
+            class="panel-title"
+            id="lbl-panel-file-title"
+            data-i18n="panelFileTitle"
+            >Buka File 3D Lokal</span
+          >
+          <button
+            class="panel-close-btn"
+            id="btn-close-openfile"
+            type="button"
+            aria-label="Tutup panel"
+          >
+            &times;
+          </button>
+        </div>
+
         <div class="upload-btn-wrapper">
           <button class="btn-upload" id="btn-upload-local">
             <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -416,6 +433,105 @@
       </div>
 
       <div class="panel-body">
+        <!-- Transform Model — same design as the Main Viewer -->
+        <div class="transform-controls-box">
+          <div class="dimension-header-row">
+            <div class="dimension-title">
+              // <span data-i18n="transformModel">Transform Model</span>
+            </div>
+          </div>
+
+          <!-- Rotation Controls -->
+          <div class="transform-control-group">
+            <label class="transform-label" for="tx-rotation-x-slider"
+              >Rotation X (°)</label
+            >
+            <input
+              type="range"
+              id="tx-rotation-x-slider"
+              min="-180"
+              max="180"
+              value="0"
+              step="1"
+              class="transform-slider"
+              disabled
+            />
+            <span class="transform-value" id="tx-rotation-x-value">0°</span>
+          </div>
+
+          <div class="transform-control-group">
+            <label class="transform-label" for="tx-rotation-y-slider"
+              >Rotation Y (°)</label
+            >
+            <input
+              type="range"
+              id="tx-rotation-y-slider"
+              min="-180"
+              max="180"
+              value="0"
+              step="1"
+              class="transform-slider"
+              disabled
+            />
+            <span class="transform-value" id="tx-rotation-y-value">0°</span>
+          </div>
+
+          <!-- Flip Controls -->
+          <div class="transform-control-group">
+            <label class="transform-label">Flip Axes</label>
+            <div class="flip-buttons-row">
+              <button
+                type="button"
+                id="tx-flip-x"
+                class="btn-flip-axis"
+                disabled
+              >
+                X
+              </button>
+              <button
+                type="button"
+                id="tx-flip-y"
+                class="btn-flip-axis"
+                disabled
+              >
+                Y
+              </button>
+              <button
+                type="button"
+                id="tx-flip-z"
+                class="btn-flip-axis"
+                disabled
+              >
+                Z
+              </button>
+            </div>
+          </div>
+
+          <!-- Reset Transform Button -->
+          <div class="transform-control-group transform-reset-group">
+            <button
+              type="button"
+              id="tx-reset-transform"
+              class="btn-reset-transform"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Reset Transform ↺</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Ekspor Model -->
         <div class="section-box">
           <div
@@ -804,7 +920,7 @@
                 min="0.5"
                 max="200"
                 step="0.1"
-                value="0.5"
+                value="25"
               />
               <input
                 type="number"
@@ -812,7 +928,7 @@
                 min="0.5"
                 max="1000"
                 step="0.1"
-                value="0.5"
+                value="25"
               />
             </div>
           </div>
@@ -830,7 +946,7 @@
                 min="0.5"
                 max="200"
                 step="0.1"
-                value="0.5"
+                value="25"
               />
               <input
                 type="number"
@@ -838,7 +954,7 @@
                 min="0.5"
                 max="1000"
                 step="0.1"
-                value="0.5"
+                value="25"
               />
             </div>
           </div>
@@ -898,6 +1014,25 @@
                 step="1"
                 value="0"
               />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Scan Mode -->
+        <div class="section-box">
+          <div class="section-box-title">
+            <span id="lbl-sec-scan-mode" data-i18n="scanMode">// MODE 3D SCAN (WAJAH/ORGANIK)</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chk-scan-mode" />
+              <span id="lbl-scan-mode" data-i18n="scanMode">Mode 3D Scan (Optimal untuk model hasil scan wajah/organik)</span>
+            </label>
+            <div style="font-size: 9px; color: var(--text-muted); line-height: 1.3; margin-left: 20px;">
+              <span id="lbl-scan-mode-desc" data-i18n="scanModeDesc">
+                Mengoptimalkan texture mapping dan warna untuk model hasil 3D scanning. 
+                Gunakan untuk wajah, tubuh, atau objek organik yang sudah memiliki tekstur.
+              </span>
             </div>
           </div>
         </div>
@@ -1029,10 +1164,13 @@
           <div class="version-dropdown" id="version-dropdown">
             <div class="version-item current" style="cursor: default">
               <div class="version-number">v1.7 (Current)</div>
-              <div class="version-title">Texture Studio Foundation</div>
+              <div class="version-title">
+                Texture Studio &amp; Transform Model
+              </div>
               <div class="version-desc">
-                EVO navigation shell, theme support, language selector, and
-                Texture Studio entry point
+                Texture Studio (OBJ + MTL + scanner texture), transform model
+                (rotate &amp; flip X/Y/Z), light/dark theme, responsive
+                panels, and GLB export
               </div>
             </div>
             <div class="version-item" style="cursor: default">

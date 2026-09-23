@@ -63,6 +63,10 @@ function initScene() {
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // OBJ/MTL colour maps are normally authored in sRGB. Three r128 defaults
+    // to a linear output, which makes imported textures look noticeably darker
+    // and can make their colour differ from the source application.
+    renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.localClippingEnabled = true;
     container.appendChild(renderer.domElement);
 
@@ -118,7 +122,7 @@ function initScene() {
     showToast(
       "error",
       "Inisialisasi 3D Gagal",
-      err.message || String(err),
+      escapeHtml(err.message || String(err)),
       10000,
     );
   }
@@ -161,6 +165,60 @@ const btnAutoFlipModel = document.getElementById("btn-auto-flip-model");
 let modelDragMode = false;
 let modelDragPointer = null;
 let modelDragLast = { x: 0, y: 0 };
+
+// Store original transform state for reset functionality
+let originalModelRotation = null;
+let originalModelPosition = null;
+
+function storeOriginalTransform() {
+  if (!currentGroup) return;
+  originalModelRotation = currentGroup.rotation.clone();
+  originalModelPosition = currentGroup.position.clone();
+}
+
+function resetModelTransform() {
+  if (!currentGroup || !originalModelRotation || !originalModelPosition) return;
+  
+  console.log('[Transform] Resetting model transform');
+  
+  // Reset rotation and position, but keep clipping planes active
+  currentGroup.rotation.copy(originalModelRotation);
+  currentGroup.position.copy(originalModelPosition);
+  
+  // Reset scale (unflip)
+  currentGroup.scale.set(1, 1, 1);
+  
+  // Reset cumulative rotation angles
+  currentRotationX = 0;
+  currentRotationY = 0;
+  
+  // Reset all sliders
+  if (window.rotationXSlider) window.rotationXSlider.value = 0;
+  if (window.rotationYSlider) window.rotationYSlider.value = 0;
+  
+  // Reset rotation values display
+  document.getElementById('rotation-x-value').textContent = '0°';
+  document.getElementById('rotation-y-value').textContent = '0°';
+  
+  // Reset flip state
+  currentFlipState = { x: false, y: false, z: false };
+  
+  // Reset buttons state
+  if (window.btnFlipX) window.btnFlipX.classList.remove('active');
+  if (window.btnFlipY) window.btnFlipY.classList.remove('active');
+  if (window.btnFlipZ) window.btnFlipZ.classList.remove('active');
+  
+  // Update bounding box after reset
+  if (dashedBoundingBox) {
+    scene.remove(dashedBoundingBox);
+    dashedBoundingBox = createDashedBoundingBox(currentGroup);
+    dashedBoundingBox.visible = toggleBboxInput.checked;
+    scene.add(dashedBoundingBox);
+  }
+  
+  updateDimensionsDisplay();
+  updateTransformControlsState();
+}
 
 function placeModelOnBed() {
   if (!currentGroup) return;
@@ -247,6 +305,133 @@ if (btnAutoFlipModel) {
   });
 }
 
+// ==================== ROTATION CONTROLS ====================
+// Track cumulative rotation angles (in degrees for UI, converted to radians for rotation)
+let currentRotationX = 0;
+let currentRotationY = 0;
+
+// Rebuilds the whole model transform in a fixed order: base orientation, both
+// slider rotations, then one world-space mirror per active flip axis. Mirrors
+// pass through the model's own bounding-box centre so the model stays where it
+// is (and on the bed) instead of jumping to the group origin.
+function applyModelTransform() {
+  if (!currentGroup) return;
+
+  // Store original transform if not yet stored
+  if (!originalModelRotation || !originalModelPosition) {
+    storeOriginalTransform();
+  }
+  if (!originalModelRotation || !originalModelPosition) return;
+
+  currentGroup.scale.set(1, 1, 1);
+  currentGroup.position.copy(originalModelPosition);
+  currentGroup.rotation.copy(originalModelRotation);
+  currentGroup.rotateX((currentRotationX * Math.PI) / 180);
+  currentGroup.rotateY((currentRotationY * Math.PI) / 180);
+  currentGroup.updateMatrixWorld(true);
+
+  const activeAxes = ["x", "y", "z"].filter((axis) => currentFlipState[axis]);
+  if (!activeAxes.length) return;
+
+  const center = new THREE.Box3()
+    .setFromObject(currentGroup)
+    .getCenter(new THREE.Vector3());
+  const result = new THREE.Matrix4().copy(currentGroup.matrix);
+
+  activeAxes.forEach((axis) => {
+    const mirror = new THREE.Matrix4()
+      .makeTranslation(center.x, center.y, center.z)
+      .multiply(
+        new THREE.Matrix4().makeScale(
+          axis === "x" ? -1 : 1,
+          axis === "y" ? -1 : 1,
+          axis === "z" ? -1 : 1,
+        ),
+      )
+      .multiply(new THREE.Matrix4().makeTranslation(-center.x, -center.y, -center.z));
+    // Premultiply so the mirror is applied in world space, not the model's own
+    // rotated frame; decompose keeps the result a plain negative-scale TRS.
+    result.premultiply(mirror);
+  });
+
+  result.decompose(currentGroup.position, currentGroup.quaternion, currentGroup.scale);
+  currentGroup.updateMatrixWorld(true);
+}
+
+function refreshBoundingBox() {
+  if (!dashedBoundingBox || !currentGroup) return;
+  scene.remove(dashedBoundingBox);
+  dashedBoundingBox = createDashedBoundingBox(currentGroup);
+  dashedBoundingBox.visible = toggleBboxInput.checked;
+  scene.add(dashedBoundingBox);
+}
+
+function rotateModel(axis, angleDegrees) {
+  if (!currentGroup) return;
+
+  // Update cumulative rotation tracking
+  if (axis === 'x') {
+    currentRotationX = angleDegrees;
+  } else if (axis === 'y') {
+    currentRotationY = angleDegrees;
+  }
+
+  applyModelTransform();
+  refreshBoundingBox();
+  updateDimensionsDisplay();
+  console.log(`[Transform] Rotated: X=${currentRotationX}°, Y=${currentRotationY}°`);
+}
+
+// Rotation slider handlers
+function handleRotationX(value) {
+  const angleDegrees = parseFloat(value);
+  rotateModel('x', angleDegrees);
+  document.getElementById('rotation-x-value').textContent = angleDegrees + '°';
+}
+
+function handleRotationY(value) {
+  const angleDegrees = parseFloat(value);
+  rotateModel('y', angleDegrees);
+  document.getElementById('rotation-y-value').textContent = angleDegrees + '°';
+}
+
+// ==================== FLIP CONTROLS ====================
+// Track current flip state for each axis
+let currentFlipState = { x: false, y: false, z: false };
+
+function flipModel(axis) {
+  if (!currentGroup) {
+    showToast("warning", "Flip " + axis.toUpperCase(), "Buka model terlebih dahulu.", 3000);
+    return;
+  }
+
+  currentFlipState[axis] = !currentFlipState[axis];
+
+  // Update button appearance based on flip state
+  if (axis === 'x' && window.btnFlipX) {
+    window.btnFlipX.classList.toggle('active', currentFlipState.x);
+  } else if (axis === 'y' && window.btnFlipY) {
+    window.btnFlipY.classList.toggle('active', currentFlipState.y);
+  } else if (axis === 'z' && window.btnFlipZ) {
+    window.btnFlipZ.classList.toggle('active', currentFlipState.z);
+  }
+
+  // Slider rotations are kept, only the mirror state changes
+  applyModelTransform();
+  refreshBoundingBox();
+  updateDimensionsDisplay();
+
+  const label = axis.toUpperCase();
+  showToast(
+    "success",
+    "Flip " + label,
+    currentFlipState[axis]
+      ? `Model dicerminkan pada sumbu ${label}.`
+      : `Pencerminan sumbu ${label} dibatalkan.`,
+    2500,
+  );
+}
+
 function createDashedBoundingBox(group) {
   const box = new THREE.Box3().setFromObject(group);
   const sizeX = Math.abs(box.max.x - box.min.x);
@@ -320,6 +505,145 @@ btnResetDim.addEventListener("click", () => {
   selectUnit.value = "mm";
   selectDecimals.value = "0";
   updateDimensionsDisplay();
+});
+
+// ==================== TRANSFORM CONTROL EVENT HANDLERS ====================
+function updateTransformControlsState() {
+  console.log('[Transform] updateTransformControlsState called, isFileLoaded:', isFileLoaded, 'currentGroup:', currentGroup);
+  const isEnabled = isFileLoaded && currentGroup !== null;
+  console.log('[Transform] Controls enabled:', isEnabled);
+  
+  if (window.rotationXSlider) {
+    window.rotationXSlider.disabled = !isEnabled;
+    console.log('[Transform] rotationXSlider disabled:', window.rotationXSlider.disabled);
+  }
+  if (window.rotationYSlider) {
+    window.rotationYSlider.disabled = !isEnabled;
+    console.log('[Transform] rotationYSlider disabled:', window.rotationYSlider.disabled);
+  }
+  if (window.btnFlipX) {
+    window.btnFlipX.disabled = !isEnabled;
+    console.log('[Transform] btnFlipX disabled:', window.btnFlipX.disabled);
+  }
+  if (window.btnFlipY) {
+    window.btnFlipY.disabled = !isEnabled;
+    console.log('[Transform] btnFlipY disabled:', window.btnFlipY.disabled);
+  }
+  if (window.btnFlipZ) {
+    window.btnFlipZ.disabled = !isEnabled;
+    console.log('[Transform] btnFlipZ disabled:', window.btnFlipZ.disabled);
+  }
+  if (window.btnResetTransform) {
+    window.btnResetTransform.disabled = !isEnabled;
+    console.log('[Transform] btnResetTransform disabled:', window.btnResetTransform.disabled);
+  }
+}
+
+// Wait for DOM to be fully loaded before attaching event listeners
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('[Transform] DOM Content Loaded - initializing transform controls');
+  
+  // Re-initialize window variables in case they weren't set earlier
+  window.rotationXSlider = document.getElementById("rotation-x-slider");
+  window.rotationYSlider = document.getElementById("rotation-y-slider");
+  window.rotationXValue = document.getElementById("rotation-x-value");
+  window.rotationYValue = document.getElementById("rotation-y-value");
+  window.btnFlipX = document.getElementById("btn-flip-x");
+  window.btnFlipY = document.getElementById("btn-flip-y");
+  window.btnFlipZ = document.getElementById("btn-flip-z");
+  window.btnResetTransform = document.getElementById("btn-reset-transform");
+  
+  console.log('[Transform] Elements found:', {
+    rotationXSlider: !!window.rotationXSlider,
+    rotationYSlider: !!window.rotationYSlider,
+    btnFlipX: !!window.btnFlipX,
+    btnFlipY: !!window.btnFlipY,
+    btnFlipZ: !!window.btnFlipZ,
+    btnResetTransform: !!window.btnResetTransform
+  });
+
+  // Rotation slider handlers
+  if (window.rotationXSlider) {
+    console.log('[Transform] Attaching input listener to rotationXSlider');
+    window.rotationXSlider.addEventListener("input", (e) => {
+      const value = e.target.value;
+      window.rotationXValue.textContent = value + "°";
+      console.log('[Transform] Rotation X changed to:', value);
+      handleRotationX(value);
+    });
+  } else {
+    console.log('[Transform] rotationXSlider is NULL or undefined');
+  }
+
+  if (window.rotationYSlider) {
+    console.log('[Transform] Attaching input listener to rotationYSlider');
+    window.rotationYSlider.addEventListener("input", (e) => {
+      const value = e.target.value;
+      window.rotationYValue.textContent = value + "°";
+      console.log('[Transform] Rotation Y changed to:', value);
+      handleRotationY(value);
+    });
+  } else {
+    console.log('[Transform] rotationYSlider is NULL or undefined');
+  }
+
+  // Flip axis handlers
+  if (window.btnFlipX) {
+    console.log('[Transform] Attaching click listener to btnFlipX');
+    window.btnFlipX.addEventListener("click", () => {
+      console.log('[Transform] Flip X clicked');
+      flipModel('x');
+    });
+  } else {
+    console.log('[Transform] btnFlipX is NULL or undefined');
+  }
+
+  if (window.btnFlipY) {
+    console.log('[Transform] Attaching click listener to btnFlipY');
+    window.btnFlipY.addEventListener("click", () => {
+      console.log('[Transform] Flip Y clicked');
+      flipModel('y');
+    });
+  } else {
+    console.log('[Transform] btnFlipY is NULL or undefined');
+  }
+
+  if (window.btnFlipZ) {
+    console.log('[Transform] Attaching click listener to btnFlipZ');
+    window.btnFlipZ.addEventListener("click", () => {
+      console.log('[Transform] Flip Z clicked');
+      flipModel('z');
+    });
+  } else {
+    console.log('[Transform] btnFlipZ is NULL or undefined');
+  }
+
+  // Reset transform handler
+  if (window.btnResetTransform) {
+    console.log('[Transform] Attaching click listener to btnResetTransform');
+    window.btnResetTransform.addEventListener("click", () => {
+      console.log('[Transform] Reset Transform clicked');
+      resetModelTransform();
+      
+      // Reset rotation sliders
+      if (window.rotationXSlider) {
+        window.rotationXSlider.value = "0";
+        window.rotationXValue.textContent = "0°";
+      }
+      if (window.rotationYSlider) {
+        window.rotationYSlider.value = "0";
+        window.rotationYValue.textContent = "0°";
+      }
+      
+      showToast("success", "Transform Reset", "Model transform has been reset.", 2000);
+    });
+  } else {
+    console.log('[Transform] btnResetTransform is NULL or undefined');
+  }
+
+  // Initialize transform controls state
+  console.log('[Transform] Initial state - calling updateTransformControlsState()');
+  updateTransformControlsState();
 });
 
 function createTextSprite(typeOrText, valueWithUnit = "") {

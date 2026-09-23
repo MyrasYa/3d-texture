@@ -1,3 +1,19 @@
+/* --- HTML ESCAPING FOR UNTRUSTED TEXT --- */
+/*
+ * Dipakai untuk nilai yang berasal dari luar aplikasi
+ * (nama file, isi OBJ/MTL, pesan error) sebelum dimasukkan
+ * ke string HTML. Markup sengaja TIDAK di-escape, hanya value.
+ */
+function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /* --- TOAST NOTIFICATION SYSTEM --- */
 function showToast(type, title, message = "", duration = 5000) {
   const container = document.getElementById("toast-container");
@@ -68,11 +84,13 @@ const dictionary = {
     sectionCut: "Potong Bagian",
     weightEst: "Estimasi Berat",
     weightEstTitle: "Estimasi Berat",
+    transformControls: "Transform Model",
     estWeightLabel: "Estimasi Berat:",
     estDisclaimerText:
       "*Angka yang ditampilkan adalah berat estimasi berdasarkan perhitungan matematis. Hasil gramasi aktual dari slicer dapat mengalami perbedaan.",
     allCategories: "Semua Subkategori",
     versionHistory: "Versi",
+    closePanel: "Tutup panel",
   },
   en: {
     openFile: "Open File",
@@ -101,11 +119,13 @@ const dictionary = {
     sectionCut: "Section Cut",
     weightEst: "Weight Estimation",
     weightEstTitle: "Weight Estimation",
+    transformControls: "Transform Model",
     estWeightLabel: "Est. Weight:",
     estDisclaimerText:
       "*The displayed figure is an estimated weight based on mathematical calculations. Actual slicer weight may vary.",
     allCategories: "All Subcategories",
     versionHistory: "Version",
+    closePanel: "Close panel",
   },
 };
 
@@ -142,6 +162,14 @@ function setLanguage(lang) {
 
     if (key && dictionary[lang][key] !== undefined) {
       el.textContent = dictionary[lang][key];
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-title");
+
+    if (key && dictionary[lang][key] !== undefined) {
+      el.title = dictionary[lang][key];
     }
   });
 

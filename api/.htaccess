@@ -1,50 +1,52 @@
 # ============================================================
-
 # EVO Web 3D Viewer - API Security
-
 # ============================================================
 
 Options -Indexes
 
 # ============================================================
-
 # Allow API PHP files to execute
-
-# DO NOT block \*.php here because these files are API endpoints.
-
+# DO NOT block *.php here because these files are API endpoints.
 # ============================================================
 
 # ============================================================
-
-# Block SQLite database
-
+# Block SQLite database files
 # ============================================================
 
-<FilesMatch "\.sqlite$">
-Order Allow,Deny
-Deny from all
+<FilesMatch "\.(sqlite|sqlite3|sqlite-journal|sqlite-wal|sqlite-shm|db)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule mod_access_compat.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
 
 # ============================================================
-
-# Block sensitive files
-
+# Block sensitive / backup / log files
 # ============================================================
 
-<FilesMatch "\.(txt|md|log|sql|env|json|lock)$">
-Order Allow,Deny
-Deny from all
+<FilesMatch "\.(txt|md|log|sql|env|ini|conf|cnf|yml|yaml|json|lock|bak|old|orig|save|swp|swo|sh|bat|cmd|pid)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule mod_access_compat.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
 
 # ============================================================
-
-# Development only
-
-# Remove test-db.php from production when no longer needed.
-
+# Block hidden files (.env, .git, .htaccess, editor config)
 # ============================================================
 
-<Files "test-db.php">
-Order Allow,Deny
-Allow from all
-</Files>
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule mod_access_compat.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

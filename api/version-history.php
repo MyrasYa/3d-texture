@@ -2,7 +2,7 @@
 
 /**
  * API Endpoint: Version History
- * EVO Web 3D Viewer v1.6
+ * EVO Web 3D Viewer v1.7
  */
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -44,8 +44,27 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 $version_history = [
 
     [
-        'version' => '1.6',
+        'version' => '1.7',
         'title' => 'Current Version',
+        'description' =>
+        'Texture Studio, hardened API security, and responsive UI improvements',
+        'features' => [
+            'Texture Studio for OBJ/MTL/scanner texture workflows',
+            'Custom texture with repeat/offset/rotation adjustment',
+            'Pattern Studio for procedural materials',
+            'Transform Model with live numeric rotation labels',
+            'GLB import and export',
+            'API security hardening with request rate limiting',
+            'Escaped output for untrusted file names and metadata',
+            'Responsive panels for mobile (375px) and desktop'
+        ],
+        'path' => '../index.html',
+        'is_current' => true
+    ],
+
+    [
+        'version' => '1.6',
+        'title' => 'Database Integration',
         'description' =>
         'Latest version with database integration and enhanced features',
         'features' => [
@@ -58,7 +77,7 @@ $version_history = [
             'Version history selector'
         ],
         'path' => '../index.html',
-        'is_current' => true
+        'is_current' => false
     ],
 
     [

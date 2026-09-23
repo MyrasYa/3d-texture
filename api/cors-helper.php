@@ -2,7 +2,7 @@
 
 /**
  * CORS Security Helper
- * EVO Web 3D Viewer v1.6
+ * EVO Web 3D Viewer v1.7
  *
  * Panggil fungsi `evo_apply_secure_cors()` di awal setiap endpoint PHP.
  *
@@ -10,7 +10,20 @@
  * - Jika di WordPress: tidak ada CORS sama sekali (internal call, aman by default)
  * - Jika standalone (non-WP): hanya izinkan request dari domain yang sama (HTTP_HOST)
  * - Tolak semua origin asing
+ *
+ * Catatan: file ini adalah library, bukan endpoint.
+ * Hanya boleh di-include lewat require_once dari endpoint lain.
  */
+
+// Blokir akses langsung dari browser.
+if (
+    isset($_SERVER['SCRIPT_FILENAME']) &&
+    realpath($_SERVER['SCRIPT_FILENAME']) === realpath(__FILE__)
+) {
+    http_response_code(403);
+    exit;
+}
+
 
 function evo_apply_secure_cors() {
 
@@ -34,11 +47,11 @@ function evo_apply_secure_cors() {
         header('Access-Control-Allow-Origin: ' . $allowed_origin);
         header('Vary: Origin');
     }
-    // Jika akses dari localhost (dev environment), izinkan
-    elseif ($request_origin && (
-        strpos($request_origin, 'http://localhost') === 0 ||
-        strpos($request_origin, 'http://127.0.0.1') === 0
-    )) {
+    // Jika akses dari localhost (dev environment), izinkan.
+    // Host dicocokkan persis (localhost / 127.0.0.1 / ::1),
+    // bukan sekadar awalan string, agar origin seperti
+    // "http://localhost.evil.com" tidak lolos.
+    elseif ($request_origin && evo_is_local_origin($request_origin)) {
         header('Access-Control-Allow-Origin: ' . $request_origin);
         header('Vary: Origin');
     }
@@ -47,6 +60,18 @@ function evo_apply_secure_cors() {
     header('Access-Control-Allow-Methods: POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type');
     header('X-Content-Type-Options: nosniff');
+}
+
+function evo_is_local_origin(string $origin): bool {
+    $parts = parse_url($origin);
+    if (!$parts || empty($parts['scheme']) || empty($parts['host'])) {
+        return false;
+    }
+    if (!in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+        return false;
+    }
+    $host = strtolower($parts['host']);
+    return in_array($host, ['localhost', '127.0.0.1', '::1', '[::1]'], true);
 }
 
 /**

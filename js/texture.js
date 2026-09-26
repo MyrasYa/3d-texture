@@ -1206,6 +1206,8 @@ Kunjungi: ${window.location.href}`;
     controls.minPolarAngle = 0;
     controls.maxPolarAngle = Math.PI;
 
+    renderer.domElement.style.touchAction = 'none';
+
     // =========================
     // LIGHTING - EVO THEME YELLOW/CYAN SETUP
     // =========================
@@ -1247,20 +1249,9 @@ Kunjungi: ${window.location.href}`;
     gridHelper.position.y = 0;
     // GridHelper not added to scene in Texture Studio (removed per PRD)
 
-    // Initialize touch marker (declare before calling initTouchMarker)
-    let touchMarker = null;
-    let touchMarkerParent = null;
-    let pointer = new THREE.Vector3();
-    
-    // Initialize new interaction systems
-    initTouchMarker();
+    // Initialize interaction systems
     setupRotationControls();
     setupDesktopControls();
-    
-    // Setup touch event listeners
-    renderer.domElement.addEventListener('touchstart', handleTouchStart, { passive: false });
-    renderer.domElement.addEventListener('touchmove', handleTouchMove, { passive: false });
-    renderer.domElement.addEventListener('touchend', handleTouchEnd, { passive: false });
 
     let currentGroup = null;
     let currentFileName = "model";
@@ -1337,230 +1328,6 @@ Kunjungi: ${window.location.href}`;
     }
 
     // ==========================================
-    // TOUCH GESTURE SYSTEM (MOBILE/TABLET)
-    // ==========================================
-    let touchMode = "idle"; // idle, tap, pan, orbit, pinch
-    let touchStartDistance = 0;
-    let touchStartCenter = { x: 0, y: 0 };
-    let touchStartTime = 0;
-    let touchStartPositions = [];
-    const TAP_THRESHOLD = 10; // pixels
-    const TAP_TIME_THRESHOLD = 300; // ms
-
-    function updateInteractionIndicator(mode) {
-      const panEl = document.getElementById('indicator-pan');
-      const rotateEl = document.getElementById('indicator-rotate');
-      if (!panEl || !rotateEl) return;
-
-      if (mode === 'pan' || mode === 'tap') {
-        panEl.classList.add('visible');
-        rotateEl.classList.remove('visible');
-      } else if (mode === 'orbit' || mode === 'pinch') {
-        panEl.classList.remove('visible');
-        rotateEl.classList.add('visible');
-      } else {
-        panEl.classList.remove('visible');
-        rotateEl.classList.remove('visible');
-      }
-    }
-
-    function initTouchMarker() {
-      // Use existing touchMarker from global scope
-      if (!touchMarker) {
-        const markerGeo = new THREE.SphereGeometry(0.5, 32, 32);
-        const markerMat = new THREE.MeshBasicMaterial({ 
-          color: 0xff0000, 
-          depthTest: false,
-          transparent: true,
-          opacity: 0.9
-        });
-        touchMarker = new THREE.Mesh(markerGeo, markerMat);
-        touchMarker.visible = false;
-        touchMarker.renderOrder = 10;
-        scene.add(touchMarker);
-        
-        console.log('[Touch System] Touch marker initialized');
-      }
-    }
-
-    function getTouchDistance(touch1, touch2) {
-      return Math.hypot(touch2.clientX - touch1.clientX, touch2.clientY - touch1.clientY);
-    }
-
-    function getTouchCenter(touches) {
-      let x = 0, y = 0;
-      touches.forEach(t => {
-        x += t.clientX;
-        y += t.clientY;
-      });
-      return { x: x / touches.length, y: y / touches.length };
-    }
-
-    function handleTouchStart(event) {
-      event.preventDefault();
-      
-      const touches = event.touches;
-      const touchCount = touches.length;
-      
-      touchStartTime = Date.now();
-      touchStartPositions = Array.from(touches).map(t => ({ x: t.clientX, y: t.clientY }));
-      
-      if (touchCount === 1) {
-        touchMode = "tap";
-        console.log('[Touch System] 1 finger - tap mode');
-        updateInteractionIndicator('tap');
-        
-        // Show marker at touch position
-        showTouchMarker(touches[0]);
-      } else if (touchCount === 2) {
-        touchMode = "orbit";
-        touchStartDistance = getTouchDistance(touches[0], touches[1]);
-        touchStartCenter = getTouchCenter(touches);
-        console.log('[Touch System] 2 fingers - orbit mode');
-        updateInteractionIndicator('orbit');
-        
-        // Show marker at center of two fingers
-        const centerTouch = {
-          clientX: touchStartCenter.x,
-          clientY: touchStartCenter.y
-        };
-        showTouchMarker(centerTouch);
-      } else {
-        touchMode = "idle";
-        updateInteractionIndicator('idle');
-      }
-    }
-
-    function handleTouchMove(event) {
-      event.preventDefault();
-      
-      const touches = event.touches;
-      const touchCount = touches.length;
-      
-      if (touchCount === 1) {
-        // 1 finger - Check if it's still a tap or became pan
-        const currentPos = { x: touches[0].clientX, y: touches[0].clientY };
-        const distance = Math.hypot(
-          currentPos.x - touchStartPositions[0].x,
-          currentPos.y - touchStartPositions[0].y
-        );
-        
-        if (distance > TAP_THRESHOLD) {
-          touchMode = "pan";
-          console.log('[Touch System] 1 finger - pan mode');
-          updateInteractionIndicator('pan');
-          
-          // Implement pan logic
-          const deltaX = currentPos.x - touchStartPositions[0].x;
-          const deltaY = currentPos.y - touchStartPositions[0].y;
-          
-          // Pan the model (move position)
-          const panSpeed = 0.01;
-          currentGroup.position.x -= deltaX * panSpeed;
-          currentGroup.position.y += deltaY * panSpeed;
-          
-          // Update controls target
-          controls.target.copy(currentGroup.position);
-          controls.update();
-          
-          touchStartPositions[0] = currentPos;
-        }
-      } else if (touchCount === 2) {
-        // 2 fingers - Check if orbit or pinch
-        const currentDistance = getTouchDistance(touches[0], touches[1]);
-        const currentCenter = getTouchCenter(touches);
-        
-        const distanceDelta = currentDistance - touchStartDistance;
-        
-        if (Math.abs(distanceDelta) > 5) {
-          // Pinch - zoom
-          touchMode = "pinch";
-          console.log('[Touch System] 2 fingers - pinch mode');
-          updateInteractionIndicator('pinch');
-          
-          const zoomSpeed = 0.002;
-          const zoomFactor = 1 + distanceDelta * zoomSpeed;
-          
-          // Zoom in/out
-          const vector = new THREE.Vector3();
-          camera.getWorldDirection(vector);
-          camera.position.addScaledVector(vector, distanceDelta * zoomSpeed);
-          controls.update();
-          
-          touchStartDistance = currentDistance;
-        } else {
-          // Orbit - rotate
-          touchMode = "orbit";
-          console.log('[Touch System] 2 fingers - orbit mode');
-          updateInteractionIndicator('orbit');
-          
-          const deltaX = currentCenter.x - touchStartCenter.x;
-          const deltaY = currentCenter.y - touchStartCenter.y;
-          
-          // Rotate around target
-          const rotateSpeed = 0.005;
-          
-          // Horizontal drag = Y rotation
-          currentGroup.rotation.y += deltaX * rotateSpeed;
-          
-          // Vertical drag = X rotation (with limits)
-          currentGroup.rotation.x += deltaY * rotateSpeed;
-          
-          touchStartCenter = currentCenter;
-        }
-      }
-    }
-
-    function handleTouchEnd(event) {
-      event.preventDefault();
-      
-      const touchDuration = Date.now() - touchStartTime;
-      
-      if (touchMode === "tap" && touchDuration < TAP_TIME_THRESHOLD) {
-        // It was a tap - keep marker visible
-        console.log('[Touch System] Tap detected - marker stays visible');
-      }
-      
-      // Hide marker when touch ends
-      if (touchMarker) {
-        touchMarker.visible = false;
-      }
-      
-      touchMode = "idle";
-      updateInteractionIndicator('idle');
-      console.log('[Touch System] Touch ended - idle mode, marker hidden');
-    }
-
-    function showTouchMarker(touch) {
-      if (!currentGroup || !touchMarker) return;
-      
-      const rect = renderer.domElement.getBoundingClientRect();
-      const mouse = new THREE.Vector2(
-        ((touch.clientX - rect.left) / rect.width) * 2 - 1,
-        -((touch.clientY - rect.top) / rect.height) * 2 + 1
-      );
-      
-      raycaster.setFromCamera(mouse, camera);
-      const intersects = raycaster.intersectObjects(currentGroup.children, true);
-      
-      if (intersects.length > 0) {
-        const point = intersects[0].point;
-        touchMarker.position.copy(point);
-        touchMarker.visible = true;
-        
-        console.log('[Touch System] Marker placed at:', point);
-        
-        // Update marker info if visible
-        const markerInfo = document.getElementById('touch-marker-info');
-        const markerPos = document.getElementById('marker-pos');
-        if (markerInfo && markerPos) {
-          markerInfo.style.display = 'block';
-          markerPos.textContent = `(${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)})`;
-        }
-      }
-    }
-
-    // ==========================================
     // ROTATION CONTROL SYSTEM
     // ==========================================
     let rotationValues = { x: 0, y: 0, z: 0 };
@@ -1605,6 +1372,9 @@ Kunjungi: ${window.location.href}`;
         slider.addEventListener('touchend', onSliderEnd);
       });
       document.addEventListener('mouseup', () => {
+        if (sliderAdjusting) onSliderEnd();
+      });
+      document.addEventListener('touchend', () => {
         if (sliderAdjusting) onSliderEnd();
       });
       
@@ -1672,6 +1442,9 @@ Kunjungi: ${window.location.href}`;
         dockToggle.addEventListener('click', () => {
           dock.classList.toggle('dock-open');
         });
+      }
+      if (dock && window.innerWidth <= 600) {
+        dock.classList.remove('dock-open');
       }
       
       console.log('[Rotation Controls] Setup complete');
@@ -2422,8 +2195,6 @@ Kunjungi: ${window.location.href}`;
         camera.position.set(250, 200, 300);
         controls.target.set(0, 50, 0);
         controls.update();
-        // Also remove touch marker
-        removeTouchMarker();
         return;
       }
 
@@ -2447,9 +2218,6 @@ Kunjungi: ${window.location.href}`;
       camera.updateProjectionMatrix();
       controls.update();
 
-      // Remove touch marker on view reset
-      removeTouchMarker();
-
       showToast(
         "info",
         "View Reset",
@@ -2459,166 +2227,8 @@ Kunjungi: ${window.location.href}`;
     }
 
     // =========================
-    // TOUCH POINT / SURFACE MARKER
+    // TOUCH POINT / SURFACE MARKER (removed — OrbitControls handles touch natively)
     // =========================
-
-    function createTouchMarker(parentMesh) {
-      if (!currentGroup || !parentMesh) return null;
-
-      // Remove existing marker if any
-      removeTouchMarker();
-
-      // Calculate marker size based on model bounds
-      const box = new THREE.Box3().setFromObject(currentGroup);
-      const size = new THREE.Vector3();
-      box.getSize(size);
-      const maxDim = Math.max(size.x, size.y, size.z);
-      const markerSize = maxDim * 0.015; // ~1.5% of max dimension
-
-      // Create sphere geometry for the marker
-      const geometry = new THREE.SphereGeometry(markerSize, 16, 16);
-      const material = new THREE.MeshBasicMaterial({
-        color: 0xef4444,
-        depthTest: true,
-        depthWrite: true,
-        transparent: false,
-      });
-
-      touchMarker = new THREE.Mesh(geometry, material);
-      touchMarker.name = "touchMarker";
-      touchMarker.renderOrder = 1; // Render on top
-
-      // Add marker as child of the intersected mesh so it follows transformations
-      parentMesh.add(touchMarker);
-      touchMarkerParent = parentMesh;
-
-      return touchMarker;
-    }
-
-    function removeTouchMarker() {
-      if (touchMarker) {
-        // Remove from parent (could be scene or a mesh)
-        if (touchMarker.parent) {
-          touchMarker.parent.remove(touchMarker);
-        }
-        if (touchMarker.geometry) touchMarker.geometry.dispose();
-        if (touchMarker.material) touchMarker.material.dispose();
-        touchMarker = null;
-        touchMarkerParent = null;
-      }
-    }
-
-    function updateTouchMarker(intersection) {
-      if (!intersection) return;
-
-      const parentMesh = intersection.object;
-      if (!parentMesh || !parentMesh.isMesh) return;
-
-      // Create marker if needed, attached to the intersected mesh
-      if (!touchMarker) {
-        createTouchMarker(parentMesh);
-      } else if (touchMarkerParent !== parentMesh) {
-        // Marker attached to different mesh - recreate on new mesh
-        createTouchMarker(parentMesh);
-      }
-      if (!touchMarker) return;
-
-      // Convert world intersection point to parent mesh's local space
-      const localPoint = new THREE.Vector3().copy(intersection.point);
-      parentMesh.worldToLocal(localPoint);
-
-      // Small offset along normal in local space to prevent z-fighting
-      const offset = 0.001;
-      const normal = intersection.face?.normal ? intersection.face.normal.clone() : new THREE.Vector3(0, 1, 0);
-      // Transform normal to local space
-      parentMesh.worldToLocal(normal.add(intersection.point));
-      normal.sub(localPoint).normalize();
-
-      touchMarker.position.copy(localPoint);
-      touchMarker.position.addScaledVector(normal, offset);
-    }
-
-    function getPointerCoordinates(event) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    }
-
-    function handlePointerDown(event) {
-      // Show interaction indicator based on mouse button
-      // Left click (0) = orbit/rotate, Right click (2) = pan
-      if (event.button === 0) {
-        updateInteractionIndicator('orbit');
-      } else if (event.button === 2) {
-        updateInteractionIndicator('pan');
-      }
-
-      // Only handle primary pointer (left click / single touch) for raycasting
-      if (event.button !== undefined && event.button !== 0) return;
-
-      // Ignore if click is on UI elements
-      const target = event.target;
-      if (target !== renderer.domElement) {
-        // Check if click is on any UI overlay
-        const isUI = target.closest('.sidebar-panel, .app-header, .app-footer, .top-action-bar, .bottom-controls-wrap, .toast-container, .loading-overlay, .modal, .share-popover, .version-dropdown, .panel-header');
-        if (isUI) return;
-      }
-
-      getPointerCoordinates(event);
-      
-      // Set up raycaster from camera through pointer
-      raycaster.setFromCamera(pointer, camera);
-      
-      // Collect all meshes from currentGroup (excluding helper meshes like cad_edge)
-      const meshes = [];
-      if (currentGroup) {
-        currentGroup.traverse((child) => {
-          if (child.isMesh && child.name !== "cad_edge") {
-            meshes.push(child);
-          }
-        });
-      }
-
-      if (meshes.length === 0) return;
-
-      // Perform raycasting
-      const intersects = raycaster.intersectObjects(meshes, true);
-
-      if (intersects.length > 0) {
-        // First intersection is the closest hit
-        const intersection = intersects[0];
-        updateTouchMarker(intersection);
-      } else {
-        // No intersection - clicked on background, optionally remove marker
-        // For now, keep existing marker
-      }
-    }
-
-    function handlePointerUp(event) {
-      // Hide marker when pointer is released
-      if (touchMarker) {
-        touchMarker.visible = false;
-      }
-      // Hide interaction indicator
-      updateInteractionIndicator('idle');
-    }
-
-    // Add pointer event listeners
-    const canvas = renderer.domElement;
-    if (canvas) {
-      // Use pointerdown for both mouse and touch
-      canvas.addEventListener('pointerdown', handlePointerDown, { passive: false });
-      canvas.addEventListener('pointerup', handlePointerUp, { passive: true });
-      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-    }
-
-    // Also handle touch events specifically for mobile
-    if (canvas) {
-      canvas.addEventListener('touchstart', (event) => {
-        // Prevent touch from also triggering pointerdown twice
-        // handlePointerDown will be called by pointerdown
-      }, { passive: true });
-    }
 
     on(btnResetView, "click", resetView);
 
@@ -3642,9 +3252,6 @@ Kunjungi: ${window.location.href}`;
       clearTxState();
       applyModelTransform();
 
-      // Remove touch marker on transform reset
-      removeTouchMarker();
-
       showToast(
         "info",
         "Reset Transform",
@@ -3785,7 +3392,9 @@ Kunjungi: ${window.location.href}`;
       slider.addEventListener('touchend', () => { controls.enabled = true; });
     });
     document.addEventListener('mouseup', () => {
-      // Re-enable OrbitControls when mouse is released anywhere
+      if (!controls.enabled) controls.enabled = true;
+    });
+    document.addEventListener('touchend', () => {
       if (!controls.enabled) controls.enabled = true;
     });
     on(txFlipButtons.x, "click", () => txFlipModel("x"));

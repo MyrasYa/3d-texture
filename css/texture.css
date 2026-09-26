@@ -2086,6 +2086,7 @@ html[data-theme="light"] .loading-text {
   top: 114px;
   left: 16px;
   z-index: 30;
+  pointer-events: none;
 
   width: 380px;
   max-width: calc(100vw - 32px);
@@ -3670,10 +3671,22 @@ html[data-theme="light"]
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* Default: terbuka */
   max-height: 500px;
   overflow: visible;
-  transition: max-height 0.3s ease;
+  opacity: 1;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+}
+
+.rotation-control-dock:not(.dock-open) .dock-controls {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  padding: 0;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+}
+
+.rotation-control-dock.dock-open .dock-controls {
+  opacity: 1;
 }
 
 .rotation-control-dock .rotation-row {
@@ -3827,8 +3840,11 @@ html[data-theme="light"]
     width: auto;
   }
 
-  /* Mobile juga terbuka secara default */
   .rotation-control-dock .dock-controls {
+    overflow: hidden;
+  }
+
+  .rotation-control-dock.dock-open .dock-controls {
     max-height: 500px;
     overflow: visible;
   }
@@ -3858,6 +3874,59 @@ html[data-theme="light"]
 
 html[data-theme="light"] .sidebar-panel .btn-auto-orient:hover:not(:disabled) {
   background: rgba(47, 111, 208, 0.08) !important;
+}
+
+html[data-theme="light"] .rotation-control-dock {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #d8dce3;
+  box-shadow: 0 4px 24px rgba(17, 24, 39, 0.1);
+}
+
+html[data-theme="light"] .rotation-control-dock .dock-title {
+  color: #c79a3b;
+}
+
+html[data-theme="light"] .rotation-control-dock .dock-toggle {
+  color: #6b7280;
+}
+
+html[data-theme="light"] .rotation-control-dock .dock-toggle:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #374151;
+}
+
+html[data-theme="light"] .rotation-control-dock .rotation-slider {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="light"] .rotation-control-dock .rotation-value {
+  color: #374151;
+}
+
+html[data-theme="light"] .rotation-control-dock .dock-btn {
+  background: rgba(0, 0, 0, 0.05);
+  color: #374151;
+  border-color: #d8dce3;
+}
+
+html[data-theme="light"] .rotation-control-dock .dock-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="light"] .rotation-control-dock .axis-toggle {
+  background: rgba(0, 0, 0, 0.05);
+  color: #374151;
+  border-color: #d8dce3;
+}
+
+html[data-theme="light"] .rotation-control-dock .axis-toggle:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="light"] .rotation-control-dock .axis-toggle.active {
+  background: #c79a3b;
+  color: #fff;
+  border-color: #c79a3b;
 }
 
 /* ... (Keep existing CSS from previous version) ... */

@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+  console.log('[Texture Studio] Script loaded');
+
   const $ = (id) => document.getElementById(id);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
   const on = (el, ev, fn, opt) => {
@@ -70,8 +72,8 @@
       // =========================
       btnOpenLocal: "BUKA LOKAL 3D (STP/STEP/STL/OBJ/SKP)",
 
-      loadSampleText: "Muat Contoh CAD (sample_box.stp)",
-      loadSampleStlText: "Muat Contoh STL (sample_cube.stl)",
+      loadSampleText: "Muat Contoh CAD (sample_evolusi.zip)",
+      loadSampleStlText: "Muat Contoh STL (sample_logo_evolusi.stl)",
       openSkpText: "Buka File SKP (OpenSKP / SketchUp)",
 
       panelFileTitle: "Buka File 3D Lokal",
@@ -79,8 +81,8 @@
       dropSub: "atau klik untuk memilih dari komputer",
 
       demoTitle: "File Contoh Cepat",
-      sampleCad: "Muat Contoh CAD (sample_box.stp)",
-      sampleStl: "Muat Contoh STL (sample_cube.stl)",
+      sampleCad: "Muat Contoh CAD (sample_evolusi.zip)",
+      sampleStl: "Muat Contoh STL (sample_logo_evolusi.stl)",
 
       // =========================
       // SECURITY
@@ -91,7 +93,7 @@
         "File STP, STEP, STL, OBJ/MTL, dan SKP diproses penuh secara lokal di browser Anda. Tidak ada data yang di-unggah ke server.",
 
       securityDesc:
-        "File STP, STEP, STL, OBJ, SKP, dan 3MF diproses 100% lokal di browser Anda. Tidak ada data 3D yang dikirim ke server.",
+        "File STP, STEP, STL, OBJ, SKP, 3MF, GLB, dan ZIP diproses 100% lokal di browser Anda. Tidak ada data 3D yang dikirim ke server.",
 
       // =========================
       // COUNTER
@@ -142,9 +144,12 @@
       // =========================
       // TRANSFORM
       // =========================
-      transform: "// TRANSFORMASI POLA",
+      transform: "// TRANSFORMASI MODEL",
 
       transformModel: "Transform Model",
+
+      autoOrient: "Auto Orient",
+      autoOrientDesc: "Analisis orientasi model dan putar otomatis menghadap kamera",
 
       lockUv: "Lock U-V",
 
@@ -154,7 +159,7 @@
       offsetU: "Offset U",
       offsetV: "Offset V",
 
-      rotation: "Rotasi Pola (°)",
+      rotation: "Rotasi Model (°)",
 
       // =========================
       // 3D SCAN MODE  
@@ -235,8 +240,8 @@
       // =========================
       btnOpenLocal: "OPEN LOCAL 3D (STP/STEP/STL/OBJ/SKP)",
 
-      loadSampleText: "Load CAD Sample (sample_box.stp)",
-      loadSampleStlText: "Load STL Sample (sample_cube.stl)",
+      loadSampleText: "Load CAD Sample (sample_evolusi.zip)",
+      loadSampleStlText: "Load STL Sample (sample_logo_evolusi.stl)",
       openSkpText: "Open SKP File (OpenSKP / SketchUp)",
 
       panelFileTitle: "Open Local 3D File",
@@ -244,8 +249,8 @@
       dropSub: "or click to browse from computer",
 
       demoTitle: "Quick Demo Samples",
-      sampleCad: "Load CAD Sample (sample_box.stp)",
-      sampleStl: "Load STL Sample (sample_cube.stl)",
+      sampleCad: "Load CAD Sample (sample_evolusi.zip)",
+      sampleStl: "Load STL Sample (sample_logo_evolusi.stl)",
 
       // =========================
       // SECURITY
@@ -256,7 +261,7 @@
         "STP, STEP, STL, OBJ/MTL, and SKP files are processed completely locally in your browser. No data is uploaded to server.",
 
       securityDesc:
-        "STP, STEP, STL, OBJ, SKP, and 3MF files are processed 100% locally in your browser. No 3D data is ever sent to any server.",
+        "STP, STEP, STL, OBJ, SKP, 3MF, GLB, and ZIP files are processed 100% locally in your browser. No 3D data is ever sent to any server.",
 
       // =========================
       // COUNTER
@@ -307,9 +312,12 @@
       // =========================
       // TRANSFORM
       // =========================
-      transform: "// PATTERN TRANSFORM",
+      transform: "// MODEL TRANSFORM",
 
       transformModel: "Transform Model",
+
+      autoOrient: "Auto Orient",
+      autoOrientDesc: "Analyze model orientation and auto-rotate to face camera",
 
       lockUv: "Lock U-V",
 
@@ -319,7 +327,7 @@
       offsetU: "Offset U",
       offsetV: "Offset V",
 
-      rotation: "Pattern Rotation (°)",
+      rotation: "Model Rotation (°)",
 
       // =========================
       // 3D SCAN MODE
@@ -722,6 +730,8 @@
     text("lbl-invert", t.invert);
     text("lbl-disp-preview", t.dispPreview);
     text("lbl-sec-transform", t.transform);
+    text("lbl-auto-orient", t.autoOrient);
+    text("lbl-auto-orient-desc", t.autoOrientDesc);
     text("lbl-lock-uv", t.lockUv);
     text("lbl-scale-u", t.scaleU);
     text("lbl-scale-v", t.scaleV);
@@ -956,6 +966,61 @@ Kunjungi: ${window.location.href}`;
           versionToggleBtn.setAttribute("aria-expanded", "false");
         }
       });
+
+      loadVersionHistoryFromAPI(versionDropdown, versionToggleBtn);
+    }
+  }
+
+  async function loadVersionHistoryFromAPI(dropdown, btn) {
+    try {
+      const response = await fetch("./api/version-history.php");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const data = await response.json();
+      if (!data.success || !data.versions) return;
+
+      const versions = data.versions;
+      const currentVersion = versions.find(v => v.is_current);
+
+      if (currentVersion && btn) {
+        const versionSpan = btn.querySelector("span:first-child");
+        if (versionSpan) versionSpan.textContent = `v${currentVersion.version}`;
+      }
+
+      dropdown.innerHTML = "";
+
+      versions.forEach(v => {
+        const item = document.createElement("div");
+        item.className = "version-item" + (v.is_current ? " current" : "");
+
+        if (v.path && !v.is_current) {
+          item.style.cursor = "pointer";
+          item.onclick = () => openVersion(v.path);
+        } else {
+          item.style.cursor = "default";
+        }
+
+        const numberDiv = document.createElement("div");
+        numberDiv.className = "version-number";
+        numberDiv.textContent = `v${v.version}${v.is_current ? " (Current)" : ""}`;
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "version-title";
+        titleDiv.textContent = v.title || "";
+
+        const descDiv = document.createElement("div");
+        descDiv.className = "version-desc";
+        descDiv.textContent = v.description || "";
+
+        item.appendChild(numberDiv);
+        item.appendChild(titleDiv);
+        item.appendChild(descDiv);
+        dropdown.appendChild(item);
+      });
+
+      console.log("[Version History] Loaded", versions.length, "versions from API");
+    } catch (error) {
+      console.warn("[Version History] Failed to load from API:", error.message);
     }
   }
 
@@ -1122,16 +1187,34 @@ Kunjungi: ${window.location.href}`;
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.screenSpacePanning = true;
+    
+    // Natural rotation direction settings
+    controls.rotateSpeed = 1.0; // Normal rotation speed
+    controls.zoomSpeed = 1.0; // Normal zoom speed
+    controls.panSpeed = 1.0; // Normal pan speed
+    
+    // Ensure natural direction (no inversion)
+    controls.enablePan = true;
+    controls.enableZoom = true;
+    controls.enableRotate = true;
+    
+    // Min/max zoom limits
+    controls.minDistance = 0.1;
+    controls.maxDistance = 10000;
+    
+    // Min/max polar angle (vertical rotation limits)
+    controls.minPolarAngle = 0;
+    controls.maxPolarAngle = Math.PI;
 
     // =========================
-    // LIGHTING - ULTRA REALISTIC SETUP
+    // LIGHTING - EVO THEME YELLOW/CYAN SETUP
     // =========================
     // Ambient light untuk base illumination
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); // Increased from 0.45
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
 
-    // Main directional light dengan shadows
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.2); // Increased intensity
+    // Main directional light dengan cyan accent (EVO theme)
+    const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 1.5); // Cyan key light
     dirLight1.position.set(300, 400, 200);
     dirLight1.castShadow = true;
     
@@ -1144,13 +1227,13 @@ Kunjungi: ${window.location.href}`;
     
     scene.add(dirLight1);
 
-    // Fill light dari sisi berlawanan
-    const dirLight2 = new THREE.DirectionalLight(0xa0c8ff, 0.6); // Slightly blue fill
+    // Fill light dengan yellow accent (EVO theme)
+    const dirLight2 = new THREE.DirectionalLight(0xfbc861, 0.8); // Yellow fill light
     dirLight2.position.set(-200, 100, -300);
     scene.add(dirLight2);
     
-    // Rim light untuk depth
-    const rimLight = new THREE.DirectionalLight(0xffffff, 0.4);
+    // Rim light untuk depth dengan cyan
+    const rimLight = new THREE.DirectionalLight(0x00dce6, 0.6); // Cyan rim light
     rimLight.position.set(0, 200, -300);
     scene.add(rimLight);
     
@@ -1162,7 +1245,22 @@ Kunjungi: ${window.location.href}`;
 
     let gridHelper = new THREE.GridHelper(500, 50, 0xfbc861, 0x22222a);
     gridHelper.position.y = 0;
-    scene.add(gridHelper);
+    // GridHelper not added to scene in Texture Studio (removed per PRD)
+
+    // Initialize touch marker (declare before calling initTouchMarker)
+    let touchMarker = null;
+    let touchMarkerParent = null;
+    let pointer = new THREE.Vector3();
+    
+    // Initialize new interaction systems
+    initTouchMarker();
+    setupRotationControls();
+    setupDesktopControls();
+    
+    // Setup touch event listeners
+    renderer.domElement.addEventListener('touchstart', handleTouchStart, { passive: false });
+    renderer.domElement.addEventListener('touchmove', handleTouchMove, { passive: false });
+    renderer.domElement.addEventListener('touchend', handleTouchEnd, { passive: false });
 
     let currentGroup = null;
     let currentFileName = "model";
@@ -1213,6 +1311,469 @@ Kunjungi: ${window.location.href}`;
       center: new THREE.Vector3(),
     };
 
+    // Auto-center and auto-orient model using bounding box
+    function autoCenterModel() {
+      if (!currentGroup) return;
+      
+      currentGroup.updateMatrixWorld(true);
+      
+      const box = new THREE.Box3().setFromObject(currentGroup);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      
+      // Pindahkan ke ORIGIN MUTLAK (0,0,0)
+      currentGroup.position.sub(center);
+      
+      // Update bounds setelah reposition
+      const newBox = new THREE.Box3().setFromObject(currentGroup);
+      newBox.getSize(modelBounds.size);
+      newBox.getCenter(modelBounds.center);
+      modelBounds.min.copy(newBox.min);
+      modelBounds.max.copy(newBox.max);
+      
+      console.log('[Auto-Center] Model centered to origin (0,0,0)');
+      console.log('[Auto-Center] Final position:', currentGroup.position);
+      showToast("success", "Model Di-Center", "Model otomatis di-center ke origin (0,0,0).", 2000);
+    }
+
+    // ==========================================
+    // TOUCH GESTURE SYSTEM (MOBILE/TABLET)
+    // ==========================================
+    let touchMode = "idle"; // idle, tap, pan, orbit, pinch
+    let touchStartDistance = 0;
+    let touchStartCenter = { x: 0, y: 0 };
+    let touchStartTime = 0;
+    let touchStartPositions = [];
+    const TAP_THRESHOLD = 10; // pixels
+    const TAP_TIME_THRESHOLD = 300; // ms
+
+    function updateInteractionIndicator(mode) {
+      const panEl = document.getElementById('indicator-pan');
+      const rotateEl = document.getElementById('indicator-rotate');
+      if (!panEl || !rotateEl) return;
+
+      if (mode === 'pan' || mode === 'tap') {
+        panEl.classList.add('visible');
+        rotateEl.classList.remove('visible');
+      } else if (mode === 'orbit' || mode === 'pinch') {
+        panEl.classList.remove('visible');
+        rotateEl.classList.add('visible');
+      } else {
+        panEl.classList.remove('visible');
+        rotateEl.classList.remove('visible');
+      }
+    }
+
+    function initTouchMarker() {
+      // Use existing touchMarker from global scope
+      if (!touchMarker) {
+        const markerGeo = new THREE.SphereGeometry(0.5, 32, 32);
+        const markerMat = new THREE.MeshBasicMaterial({ 
+          color: 0xff0000, 
+          depthTest: false,
+          transparent: true,
+          opacity: 0.9
+        });
+        touchMarker = new THREE.Mesh(markerGeo, markerMat);
+        touchMarker.visible = false;
+        touchMarker.renderOrder = 10;
+        scene.add(touchMarker);
+        
+        console.log('[Touch System] Touch marker initialized');
+      }
+    }
+
+    function getTouchDistance(touch1, touch2) {
+      return Math.hypot(touch2.clientX - touch1.clientX, touch2.clientY - touch1.clientY);
+    }
+
+    function getTouchCenter(touches) {
+      let x = 0, y = 0;
+      touches.forEach(t => {
+        x += t.clientX;
+        y += t.clientY;
+      });
+      return { x: x / touches.length, y: y / touches.length };
+    }
+
+    function handleTouchStart(event) {
+      event.preventDefault();
+      
+      const touches = event.touches;
+      const touchCount = touches.length;
+      
+      touchStartTime = Date.now();
+      touchStartPositions = Array.from(touches).map(t => ({ x: t.clientX, y: t.clientY }));
+      
+      if (touchCount === 1) {
+        touchMode = "tap";
+        console.log('[Touch System] 1 finger - tap mode');
+        updateInteractionIndicator('tap');
+        
+        // Show marker at touch position
+        showTouchMarker(touches[0]);
+      } else if (touchCount === 2) {
+        touchMode = "orbit";
+        touchStartDistance = getTouchDistance(touches[0], touches[1]);
+        touchStartCenter = getTouchCenter(touches);
+        console.log('[Touch System] 2 fingers - orbit mode');
+        updateInteractionIndicator('orbit');
+        
+        // Show marker at center of two fingers
+        const centerTouch = {
+          clientX: touchStartCenter.x,
+          clientY: touchStartCenter.y
+        };
+        showTouchMarker(centerTouch);
+      } else {
+        touchMode = "idle";
+        updateInteractionIndicator('idle');
+      }
+    }
+
+    function handleTouchMove(event) {
+      event.preventDefault();
+      
+      const touches = event.touches;
+      const touchCount = touches.length;
+      
+      if (touchCount === 1) {
+        // 1 finger - Check if it's still a tap or became pan
+        const currentPos = { x: touches[0].clientX, y: touches[0].clientY };
+        const distance = Math.hypot(
+          currentPos.x - touchStartPositions[0].x,
+          currentPos.y - touchStartPositions[0].y
+        );
+        
+        if (distance > TAP_THRESHOLD) {
+          touchMode = "pan";
+          console.log('[Touch System] 1 finger - pan mode');
+          updateInteractionIndicator('pan');
+          
+          // Implement pan logic
+          const deltaX = currentPos.x - touchStartPositions[0].x;
+          const deltaY = currentPos.y - touchStartPositions[0].y;
+          
+          // Pan the model (move position)
+          const panSpeed = 0.01;
+          currentGroup.position.x -= deltaX * panSpeed;
+          currentGroup.position.y += deltaY * panSpeed;
+          
+          // Update controls target
+          controls.target.copy(currentGroup.position);
+          controls.update();
+          
+          touchStartPositions[0] = currentPos;
+        }
+      } else if (touchCount === 2) {
+        // 2 fingers - Check if orbit or pinch
+        const currentDistance = getTouchDistance(touches[0], touches[1]);
+        const currentCenter = getTouchCenter(touches);
+        
+        const distanceDelta = currentDistance - touchStartDistance;
+        
+        if (Math.abs(distanceDelta) > 5) {
+          // Pinch - zoom
+          touchMode = "pinch";
+          console.log('[Touch System] 2 fingers - pinch mode');
+          updateInteractionIndicator('pinch');
+          
+          const zoomSpeed = 0.002;
+          const zoomFactor = 1 + distanceDelta * zoomSpeed;
+          
+          // Zoom in/out
+          const vector = new THREE.Vector3();
+          camera.getWorldDirection(vector);
+          camera.position.addScaledVector(vector, distanceDelta * zoomSpeed);
+          controls.update();
+          
+          touchStartDistance = currentDistance;
+        } else {
+          // Orbit - rotate
+          touchMode = "orbit";
+          console.log('[Touch System] 2 fingers - orbit mode');
+          updateInteractionIndicator('orbit');
+          
+          const deltaX = currentCenter.x - touchStartCenter.x;
+          const deltaY = currentCenter.y - touchStartCenter.y;
+          
+          // Rotate around target
+          const rotateSpeed = 0.005;
+          
+          // Horizontal drag = Y rotation
+          currentGroup.rotation.y += deltaX * rotateSpeed;
+          
+          // Vertical drag = X rotation (with limits)
+          currentGroup.rotation.x += deltaY * rotateSpeed;
+          
+          touchStartCenter = currentCenter;
+        }
+      }
+    }
+
+    function handleTouchEnd(event) {
+      event.preventDefault();
+      
+      const touchDuration = Date.now() - touchStartTime;
+      
+      if (touchMode === "tap" && touchDuration < TAP_TIME_THRESHOLD) {
+        // It was a tap - keep marker visible
+        console.log('[Touch System] Tap detected - marker stays visible');
+      }
+      
+      // Hide marker when touch ends
+      if (touchMarker) {
+        touchMarker.visible = false;
+      }
+      
+      touchMode = "idle";
+      updateInteractionIndicator('idle');
+      console.log('[Touch System] Touch ended - idle mode, marker hidden');
+    }
+
+    function showTouchMarker(touch) {
+      if (!currentGroup || !touchMarker) return;
+      
+      const rect = renderer.domElement.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((touch.clientX - rect.left) / rect.width) * 2 - 1,
+        -((touch.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(currentGroup.children, true);
+      
+      if (intersects.length > 0) {
+        const point = intersects[0].point;
+        touchMarker.position.copy(point);
+        touchMarker.visible = true;
+        
+        console.log('[Touch System] Marker placed at:', point);
+        
+        // Update marker info if visible
+        const markerInfo = document.getElementById('touch-marker-info');
+        const markerPos = document.getElementById('marker-pos');
+        if (markerInfo && markerPos) {
+          markerInfo.style.display = 'block';
+          markerPos.textContent = `(${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)})`;
+        }
+      }
+    }
+
+    // ==========================================
+    // ROTATION CONTROL SYSTEM
+    // ==========================================
+    let rotationValues = { x: 0, y: 0, z: 0 };
+    let axisHelper = null;
+    let axisVisible = false;
+
+    function setupRotationControls() {
+      const xSlider = document.getElementById('rotation-x-slider');
+      const ySlider = document.getElementById('rotation-y-slider');
+      const zSlider = document.getElementById('rotation-z-slider');
+      const xValue = document.getElementById('rotation-x-value');
+      const yValue = document.getElementById('rotation-y-value');
+      const zValue = document.getElementById('rotation-z-value');
+
+      let sliderAdjusting = false;
+
+      function onSliderStart() {
+        sliderAdjusting = true;
+        controls.enabled = false;
+      }
+
+      function onSliderEnd() {
+        sliderAdjusting = false;
+        controls.enabled = true;
+      }
+
+      function applySliderRotation() {
+        if (currentGroup) {
+          currentGroup.rotation.x = (rotationValues.x * Math.PI) / 180;
+          currentGroup.rotation.y = (rotationValues.y * Math.PI) / 180;
+          currentGroup.rotation.z = (rotationValues.z * Math.PI) / 180;
+          currentGroup.updateMatrixWorld(true);
+        }
+      }
+
+      const sliders = [xSlider, ySlider, zSlider];
+      sliders.forEach((slider) => {
+        if (!slider) return;
+        slider.addEventListener('mousedown', onSliderStart);
+        slider.addEventListener('touchstart', onSliderStart, { passive: true });
+        slider.addEventListener('mouseup', onSliderEnd);
+        slider.addEventListener('touchend', onSliderEnd);
+      });
+      document.addEventListener('mouseup', () => {
+        if (sliderAdjusting) onSliderEnd();
+      });
+      
+      if (xSlider) {
+        xSlider.addEventListener('input', (e) => {
+          rotationValues.x = parseFloat(e.target.value);
+          applySliderRotation();
+          if (xValue) xValue.textContent = `${rotationValues.x}°`;
+        });
+      }
+      
+      if (ySlider) {
+        ySlider.addEventListener('input', (e) => {
+          rotationValues.y = parseFloat(e.target.value);
+          applySliderRotation();
+          if (yValue) yValue.textContent = `${rotationValues.y}°`;
+        });
+      }
+      
+      if (zSlider) {
+        zSlider.addEventListener('input', (e) => {
+          rotationValues.z = parseFloat(e.target.value);
+          applySliderRotation();
+          if (zValue) zValue.textContent = `${rotationValues.z}°`;
+        });
+      }
+      
+      // Auto orient button
+      const btnAutoOrient = document.getElementById('btn-auto-orient');
+      if (btnAutoOrient) {
+        btnAutoOrient.addEventListener('click', () => {
+          if (currentGroup) {
+            autoOrientTextureModel();
+            updateRotationSliders();
+            showToast("success", "Auto Orient", "Model orientasi otomatis diterapkan.", 2000);
+          }
+        });
+      }
+      
+      // Reset rotation button
+      const btnReset = document.getElementById('btn-reset-rotation');
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          rotationValues = { x: 0, y: 0, z: 0 };
+          if (currentGroup) {
+            currentGroup.rotation.set(0, 0, 0);
+          }
+          updateRotationSliders();
+          showToast("success", "Reset Rotation", "Rotasi di-reset ke 0°.", 2000);
+        });
+      }
+      
+      // Axis toggle
+      const btnAxis = document.getElementById('btn-toggle-axis');
+      if (btnAxis) {
+        btnAxis.addEventListener('click', () => {
+          toggleAxisHelper();
+        });
+      }
+      
+      // Dock toggle (mobile)
+      const dockToggle = document.getElementById('dock-toggle');
+      const dock = document.getElementById('rotation-control-dock');
+      if (dockToggle && dock) {
+        dockToggle.addEventListener('click', () => {
+          dock.classList.toggle('dock-open');
+        });
+      }
+      
+      console.log('[Rotation Controls] Setup complete');
+    }
+
+    function updateRotationSliders() {
+      if (!currentGroup) return;
+      
+      // Get current rotation in degrees
+      rotationValues.x = Math.round((currentGroup.rotation.x * 180) / Math.PI);
+      rotationValues.y = Math.round((currentGroup.rotation.y * 180) / Math.PI);
+      rotationValues.z = Math.round((currentGroup.rotation.z * 180) / Math.PI);
+      
+      // Update sliders
+      const xSlider = document.getElementById('rotation-x-slider');
+      const ySlider = document.getElementById('rotation-y-slider');
+      const zSlider = document.getElementById('rotation-z-slider');
+      const xValue = document.getElementById('rotation-x-value');
+      const yValue = document.getElementById('rotation-y-value');
+      const zValue = document.getElementById('rotation-z-value');
+      
+      if (xSlider) xSlider.value = rotationValues.x;
+      if (ySlider) ySlider.value = rotationValues.y;
+      if (zSlider) zSlider.value = rotationValues.z;
+      if (xValue) xValue.textContent = `${rotationValues.x}°`;
+      if (yValue) yValue.textContent = `${rotationValues.y}°`;
+      if (zValue) zValue.textContent = `${rotationValues.z}°`;
+    }
+
+    function toggleAxisHelper() {
+      if (!axisHelper) {
+        // Create axis helper
+        axisHelper = new THREE.AxesHelper(10);
+        axisHelper.visible = false;
+        scene.add(axisHelper);
+      }
+      
+      axisVisible = !axisVisible;
+      axisHelper.visible = axisVisible;
+      
+      const btnAxis = document.getElementById('btn-toggle-axis');
+      if (btnAxis) {
+        btnAxis.classList.toggle('active', axisVisible);
+      }
+      
+      console.log('[Axis Helper] Visible:', axisVisible);
+    }
+
+    // ==========================================
+    // DESKTOP MOUSE CONTROLS
+    // ==========================================
+    function setupDesktopControls() {
+      // OrbitControls already handles:
+      // - Left drag = orbit
+      // - Right/Middle drag = pan
+      // - Wheel = zoom
+      
+      // Add keyboard support for fine adjustment
+      document.addEventListener('keydown', (e) => {
+        if (!currentGroup) return;
+        
+        const step = 1; // 1 degree
+        
+        switch(e.key) {
+          case 'ArrowLeft':
+            rotationValues.y -= step;
+            break;
+          case 'ArrowRight':
+            rotationValues.y += step;
+            break;
+          case 'ArrowUp':
+            rotationValues.x -= step;
+            break;
+          case 'ArrowDown':
+            rotationValues.x += step;
+            break;
+          case 'r':
+          case 'R':
+            rotationValues = { x: 0, y: 0, z: 0 };
+            break;
+          default:
+            return;
+        }
+        
+        // Clamp values
+        rotationValues.x = Math.max(-180, Math.min(180, rotationValues.x));
+        rotationValues.y = Math.max(-180, Math.min(180, rotationValues.y));
+        rotationValues.z = Math.max(-180, Math.min(180, rotationValues.z));
+        
+        // Apply rotation
+        currentGroup.rotation.x = (rotationValues.x * Math.PI) / 180;
+        currentGroup.rotation.y = (rotationValues.y * Math.PI) / 180;
+        currentGroup.rotation.z = (rotationValues.z * Math.PI) / 180;
+        
+        updateRotationSliders();
+      });
+      
+      console.log('[Desktop Controls] Setup complete');
+    }
+
+
+
     const openfilePanel = $("openfile-panel");
     const patternPanel = $("pattern-panel");
     const btnToggleOpenfile = $("btn-toggle-openfile");
@@ -1220,6 +1781,12 @@ Kunjungi: ${window.location.href}`;
     const btnCloseOpenfile = $("btn-close-openfile");
     const btnClosePattern = $("btn-close-pattern");
     const btnResetView = $("btn-reset-view");
+
+    console.log('[Panel Toggle] Elements initialized');
+    console.log('[Panel Toggle] openfilePanel:', openfilePanel);
+    console.log('[Panel Toggle] patternPanel:', patternPanel);
+    console.log('[Panel Toggle] btnToggleOpenfile:', btnToggleOpenfile);
+    console.log('[Panel Toggle] btnToggleUi:', btnToggleUi);
 
     const dropZone = $("drop-zone");
     const cadFileInput = $("cad-file-input");
@@ -1285,12 +1852,15 @@ Kunjungi: ${window.location.href}`;
     const txRotationXValue = $("tx-rotation-x-value");
     const txRotationYSlider = $("tx-rotation-y-slider");
     const txRotationYValue = $("tx-rotation-y-value");
+    const txRotationZSlider = $("tx-rotation-z-slider");
+    const txRotationZValue = $("tx-rotation-z-value");
     const txFlipButtons = {
       x: $("tx-flip-x"),
       y: $("tx-flip-y"),
       z: $("tx-flip-z"),
     };
     const txResetButton = $("tx-reset-transform");
+    const txAutoOrientButton = $("tx-auto-orient");
 
     const loadingOverlay = $("loading-overlay");
     const loadingOverlayText = $("loading-overlay-text");
@@ -1377,12 +1947,13 @@ Kunjungi: ${window.location.href}`;
       if (!file) return keys;
       addKey(file.name);
       if (file.webkitRelativePath) addKey(file.webkitRelativePath);
+      if (file._zipPath) addKey(file._zipPath);
       return keys;
     }
 
     function getObjDirectory(file) {
       const key = normalizeObjAssetKey(
-        file && (file.webkitRelativePath || file.name),
+        file && (file.webkitRelativePath || file._zipPath || file.name),
       );
       return key.includes("/") ? key.slice(0, key.lastIndexOf("/")) : "";
     }
@@ -1415,29 +1986,66 @@ Kunjungi: ${window.location.href}`;
       const objectUrls = [];
       const unresolved = new Set();
 
+      console.log('[Asset Resolver] Building resolver for files:', files?.length);
+      console.log('[Asset Resolver] OBJ file:', objFile?.name);
+
       Array.from(files || []).forEach((file) => {
-        const preferred = normalizeObjAssetKey(
-          file.webkitRelativePath || file.name,
-        );
-        if (preferred && !fileByKey.has(preferred)) fileByKey.set(preferred, file);
+        // Try multiple path variants for better ZIP resolution
+        const paths = [
+          file.webkitRelativePath,
+          file._zipPath,
+          file._zipDir ? file._zipDir + '/' + file.name : null,
+          file.name
+        ].filter(Boolean);
+
+        paths.forEach(path => {
+          const normalized = normalizeObjAssetKey(path);
+          if (normalized && !fileByKey.has(normalized)) {
+            fileByKey.set(normalized, file);
+            console.log('[Asset Resolver] Registered:', normalized, '->', file.name);
+          }
+        });
+
+        // Also register basename-only version
+        const baseName = file.name;
+        if (!fileByKey.has(baseName)) {
+          fileByKey.set(baseName, file);
+        }
+
         getObjFileKeys(file).forEach((key) => {
           if (!fileByKey.has(key)) fileByKey.set(key, file);
         });
       });
 
       const objDirectory = getObjDirectory(objFile);
+      console.log('[Asset Resolver] OBJ directory:', objDirectory);
 
       const resolveFile = (url) => {
         const key = normalizeObjAssetKey(url);
         if (!key) return null;
         const base = basenameForObjAsset(key);
-        const candidates = [key, base];
-        if (objDirectory) candidates.push(objDirectory + "/" + key);
-        if (objDirectory && base) candidates.push(objDirectory + "/" + base);
+        
+        // Try multiple resolution strategies
+        const candidates = [
+          key,                           // Full path as-is
+          base,                          // Just filename
+          objDirectory + "/" + key,     // Relative to OBJ directory
+          objDirectory + "/" + base,    // Filename relative to OBJ directory
+          "./" + key,                    // Current directory
+          "./" + base,                   // Current directory with basename
+        ];
+
         for (const candidate of candidates) {
           const found = fileByKey.get(candidate);
-          if (found) return found;
+          if (found) {
+            console.log('[Asset Resolver] ✅ OK:', url, '->', candidate, '->', found.name);
+            return found;
+          }
         }
+        
+        console.warn('[Asset Resolver] ❌ FAILED:', url);
+        console.warn('[Asset Resolver] Tried candidates:', candidates);
+        console.warn('[Asset Resolver] Available keys:', [...fileByKey.keys()]);
         return null;
       };
 
@@ -1447,12 +2055,14 @@ Kunjungi: ${window.location.href}`;
         const file = resolveFile(url);
         if (!file) {
           unresolved.add(url);
+          console.warn('[Asset Resolver] Unresolved texture:', url);
           return url;
         }
         if (!objectUrlByFile.has(file)) {
           const objectUrl = URL.createObjectURL(file);
           objectUrlByFile.set(file, objectUrl);
           objectUrls.push(objectUrl);
+          console.log('[Asset Resolver] Created blob URL for:', file.name);
         }
         return objectUrlByFile.get(file);
       });
@@ -1633,21 +2243,44 @@ Kunjungi: ${window.location.href}`;
 
     function togglePanel(panel) {
       if (!panel) return;
+      console.log('[Panel Toggle] Toggling panel:', panel.id);
       const isActive = panel.classList.contains("active");
+      console.log('[Panel Toggle] Current active state:', isActive);
       if (openfilePanel) openfilePanel.classList.remove("active");
       if (patternPanel) patternPanel.classList.remove("active");
-      if (!isActive) panel.classList.add("active");
+      if (!isActive) {
+        panel.classList.add("active");
+        console.log('[Panel Toggle] Panel activated:', panel.id);
+      }
     }
 
-    on(btnToggleOpenfile, "click", (event) => {
-      event.stopPropagation();
-      togglePanel(openfilePanel);
-    });
+    // Debug: check if elements exist
+    console.log('[Panel Toggle] Checking elements...');
+    console.log('[Panel Toggle] btnToggleOpenfile:', btnToggleOpenfile);
+    console.log('[Panel Toggle] openfilePanel:', openfilePanel);
+    console.log('[Panel Toggle] patternPanel:', patternPanel);
 
-    on(btnToggleUi, "click", (event) => {
-      event.stopPropagation();
-      togglePanel(patternPanel);
-    });
+    if (btnToggleOpenfile) {
+      on(btnToggleOpenfile, "click", (event) => {
+        console.log('[Panel Toggle] Button clicked: btn-toggle-openfile');
+        event.stopPropagation();
+        togglePanel(openfilePanel);
+      });
+      console.log('[Panel Toggle] Event listener attached to btn-toggle-openfile');
+    } else {
+      console.error('[Panel Toggle] btnToggleOpenfile not found!');
+    }
+
+    if (btnToggleUi) {
+      on(btnToggleUi, "click", (event) => {
+        console.log('[Panel Toggle] Button clicked: btn-toggle-ui');
+        event.stopPropagation();
+        togglePanel(patternPanel);
+      });
+      console.log('[Panel Toggle] Event listener attached to btn-toggle-ui');
+    } else {
+      console.error('[Panel Toggle] btnToggleUi not found!');
+    }
 
     on(btnCloseOpenfile, "click", () => {
       if (openfilePanel) openfilePanel.classList.remove("active");
@@ -1789,6 +2422,8 @@ Kunjungi: ${window.location.href}`;
         camera.position.set(250, 200, 300);
         controls.target.set(0, 50, 0);
         controls.update();
+        // Also remove touch marker
+        removeTouchMarker();
         return;
       }
 
@@ -1812,12 +2447,177 @@ Kunjungi: ${window.location.href}`;
       camera.updateProjectionMatrix();
       controls.update();
 
+      // Remove touch marker on view reset
+      removeTouchMarker();
+
       showToast(
         "info",
         "View Reset",
         "Kamera dikembalikan ke posisi fokus model.",
         2000,
       );
+    }
+
+    // =========================
+    // TOUCH POINT / SURFACE MARKER
+    // =========================
+
+    function createTouchMarker(parentMesh) {
+      if (!currentGroup || !parentMesh) return null;
+
+      // Remove existing marker if any
+      removeTouchMarker();
+
+      // Calculate marker size based on model bounds
+      const box = new THREE.Box3().setFromObject(currentGroup);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const markerSize = maxDim * 0.015; // ~1.5% of max dimension
+
+      // Create sphere geometry for the marker
+      const geometry = new THREE.SphereGeometry(markerSize, 16, 16);
+      const material = new THREE.MeshBasicMaterial({
+        color: 0xef4444,
+        depthTest: true,
+        depthWrite: true,
+        transparent: false,
+      });
+
+      touchMarker = new THREE.Mesh(geometry, material);
+      touchMarker.name = "touchMarker";
+      touchMarker.renderOrder = 1; // Render on top
+
+      // Add marker as child of the intersected mesh so it follows transformations
+      parentMesh.add(touchMarker);
+      touchMarkerParent = parentMesh;
+
+      return touchMarker;
+    }
+
+    function removeTouchMarker() {
+      if (touchMarker) {
+        // Remove from parent (could be scene or a mesh)
+        if (touchMarker.parent) {
+          touchMarker.parent.remove(touchMarker);
+        }
+        if (touchMarker.geometry) touchMarker.geometry.dispose();
+        if (touchMarker.material) touchMarker.material.dispose();
+        touchMarker = null;
+        touchMarkerParent = null;
+      }
+    }
+
+    function updateTouchMarker(intersection) {
+      if (!intersection) return;
+
+      const parentMesh = intersection.object;
+      if (!parentMesh || !parentMesh.isMesh) return;
+
+      // Create marker if needed, attached to the intersected mesh
+      if (!touchMarker) {
+        createTouchMarker(parentMesh);
+      } else if (touchMarkerParent !== parentMesh) {
+        // Marker attached to different mesh - recreate on new mesh
+        createTouchMarker(parentMesh);
+      }
+      if (!touchMarker) return;
+
+      // Convert world intersection point to parent mesh's local space
+      const localPoint = new THREE.Vector3().copy(intersection.point);
+      parentMesh.worldToLocal(localPoint);
+
+      // Small offset along normal in local space to prevent z-fighting
+      const offset = 0.001;
+      const normal = intersection.face?.normal ? intersection.face.normal.clone() : new THREE.Vector3(0, 1, 0);
+      // Transform normal to local space
+      parentMesh.worldToLocal(normal.add(intersection.point));
+      normal.sub(localPoint).normalize();
+
+      touchMarker.position.copy(localPoint);
+      touchMarker.position.addScaledVector(normal, offset);
+    }
+
+    function getPointerCoordinates(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function handlePointerDown(event) {
+      // Show interaction indicator based on mouse button
+      // Left click (0) = orbit/rotate, Right click (2) = pan
+      if (event.button === 0) {
+        updateInteractionIndicator('orbit');
+      } else if (event.button === 2) {
+        updateInteractionIndicator('pan');
+      }
+
+      // Only handle primary pointer (left click / single touch) for raycasting
+      if (event.button !== undefined && event.button !== 0) return;
+
+      // Ignore if click is on UI elements
+      const target = event.target;
+      if (target !== renderer.domElement) {
+        // Check if click is on any UI overlay
+        const isUI = target.closest('.sidebar-panel, .app-header, .app-footer, .top-action-bar, .bottom-controls-wrap, .toast-container, .loading-overlay, .modal, .share-popover, .version-dropdown, .panel-header');
+        if (isUI) return;
+      }
+
+      getPointerCoordinates(event);
+      
+      // Set up raycaster from camera through pointer
+      raycaster.setFromCamera(pointer, camera);
+      
+      // Collect all meshes from currentGroup (excluding helper meshes like cad_edge)
+      const meshes = [];
+      if (currentGroup) {
+        currentGroup.traverse((child) => {
+          if (child.isMesh && child.name !== "cad_edge") {
+            meshes.push(child);
+          }
+        });
+      }
+
+      if (meshes.length === 0) return;
+
+      // Perform raycasting
+      const intersects = raycaster.intersectObjects(meshes, true);
+
+      if (intersects.length > 0) {
+        // First intersection is the closest hit
+        const intersection = intersects[0];
+        updateTouchMarker(intersection);
+      } else {
+        // No intersection - clicked on background, optionally remove marker
+        // For now, keep existing marker
+      }
+    }
+
+    function handlePointerUp(event) {
+      // Hide marker when pointer is released
+      if (touchMarker) {
+        touchMarker.visible = false;
+      }
+      // Hide interaction indicator
+      updateInteractionIndicator('idle');
+    }
+
+    // Add pointer event listeners
+    const canvas = renderer.domElement;
+    if (canvas) {
+      // Use pointerdown for both mouse and touch
+      canvas.addEventListener('pointerdown', handlePointerDown, { passive: false });
+      canvas.addEventListener('pointerup', handlePointerUp, { passive: true });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
+    // Also handle touch events specifically for mobile
+    if (canvas) {
+      canvas.addEventListener('touchstart', (event) => {
+        // Prevent touch from also triggering pointerdown twice
+        // handlePointerDown will be called by pointerdown
+      }, { passive: true });
     }
 
     on(btnResetView, "click", resetView);
@@ -2603,7 +3403,15 @@ Kunjungi: ${window.location.href}`;
     let txOriginalScale = null;
     let txRotationX = 0;
     let txRotationY = 0;
+    let txRotationZ = 0;
     const txFlipState = { x: false, y: false, z: false };
+
+    // Auto Orientation state
+    const textureModelRotation = {
+      x: 0,
+      y: 0,
+      z: 0
+    };
 
     function storeOriginalTransform() {
       if (!currentGroup) return;
@@ -2615,14 +3423,22 @@ Kunjungi: ${window.location.href}`;
     function clearTxState() {
       txRotationX = 0;
       txRotationY = 0;
+      txRotationZ = 0;
       txFlipState.x = false;
       txFlipState.y = false;
       txFlipState.z = false;
 
+      // Reset auto-orientation state
+      textureModelRotation.x = 0;
+      textureModelRotation.y = 0;
+      textureModelRotation.z = 0;
+
       if (txRotationXSlider) txRotationXSlider.value = "0";
       if (txRotationYSlider) txRotationYSlider.value = "0";
+      if (txRotationZSlider) txRotationZSlider.value = "0";
       if (txRotationXValue) txRotationXValue.textContent = "0°";
       if (txRotationYValue) txRotationYValue.textContent = "0°";
+      if (txRotationZValue) txRotationZValue.textContent = "0°";
 
       ["x", "y", "z"].forEach((axis) => {
         const btn = txFlipButtons[axis];
@@ -2635,6 +3451,7 @@ Kunjungi: ${window.location.href}`;
       [
         txRotationXSlider,
         txRotationYSlider,
+        txRotationZSlider,
         txFlipButtons.x,
         txFlipButtons.y,
         txFlipButtons.z,
@@ -2656,10 +3473,13 @@ Kunjungi: ${window.location.href}`;
       currentGroup.rotation.copy(txOriginalRotation);
       currentGroup.rotateX((txRotationX * Math.PI) / 180);
       currentGroup.rotateY((txRotationY * Math.PI) / 180);
+      currentGroup.rotateZ((txRotationZ * Math.PI) / 180);
       currentGroup.updateMatrixWorld(true);
 
       const activeAxes = ["x", "y", "z"].filter((axis) => txFlipState[axis]);
-      if (!activeAxes.length) return;
+      if (!activeAxes.length) {
+        return;
+      }
 
       const center = new THREE.Box3()
         .setFromObject(currentGroup)
@@ -2695,13 +3515,90 @@ Kunjungi: ${window.location.href}`;
     function setTxRotation(axis, degrees) {
       if (axis === "x") {
         txRotationX = degrees;
+        textureModelRotation.x = degrees;
+        targetRotX = (degrees * Math.PI) / 180;
         if (txRotationXValue) txRotationXValue.textContent = degrees + "°";
-      } else {
+      } else if (axis === "y") {
         txRotationY = degrees;
+        textureModelRotation.y = degrees;
+        targetRotY = (degrees * Math.PI) / 180;
         if (txRotationYValue) txRotationYValue.textContent = degrees + "°";
+      } else if (axis === "z") {
+        txRotationZ = degrees;
+        textureModelRotation.z = degrees;
+        if (txRotationZValue) txRotationZValue.textContent = degrees + "°";
       }
       applyModelTransform();
     }
+
+    // Improved rotation system based on Stitch AI approach
+    let targetRotY = 0;
+    let targetRotX = 0;
+    let isAutoRotate = false;
+
+    // Window bridge for external slider controls (like Stitch AI)
+    window.set3DModelRotationY = function(degrees) {
+      if (!currentGroup) return;
+      targetRotY = (degrees * Math.PI) / 180;
+      isAutoRotate = false;
+      // Sync with slider
+      if (txRotationYSlider) {
+        txRotationYSlider.value = degrees;
+        setTxRotation("y", degrees);
+      }
+    };
+
+    window.set3DModelRotationX = function(degrees) {
+      if (!currentGroup) return;
+      targetRotX = (degrees * Math.PI) / 180;
+      isAutoRotate = false;
+      // Sync with slider
+      if (txRotationXSlider) {
+        txRotationXSlider.value = degrees;
+        setTxRotation("x", degrees);
+      }
+    };
+
+    window.toggle3DAutoRotate = function(enable) {
+      isAutoRotate = (enable !== undefined) ? enable : !isAutoRotate;
+      return isAutoRotate;
+    };
+
+    window.reset3DModelRotation = function() {
+      if (!currentGroup) return;
+      targetRotY = 0;
+      targetRotX = 0;
+      isAutoRotate = false;
+      // Reset sliders
+      if (txRotationYSlider) {
+        txRotationYSlider.value = "0";
+        setTxRotation("y", 0);
+      }
+      if (txRotationXSlider) {
+        txRotationXSlider.value = "0";
+        setTxRotation("x", 0);
+      }
+    };
+
+    // Improved smooth rotation in animate loop
+    const originalAnimate = animate;
+    animate = function() {
+      requestAnimationFrame(animate);
+      
+      // Smooth rotation interpolation — only during auto-rotate
+      if (currentGroup && isAutoRotate) {
+        targetRotY += 0.015; // Auto rotate speed
+        const degY = Math.round(((targetRotY * 180) / Math.PI) % 360);
+        const normalizedDeg = (degY > 180) ? degY - 360 : (degY < -180 ? degY + 360 : degY);
+        if (txRotationYSlider) {
+          txRotationYSlider.value = normalizedDeg;
+          setTxRotation("y", normalizedDeg);
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    };
 
     function txFlipModel(axis) {
       if (!currentGroup) {
@@ -2745,6 +3642,9 @@ Kunjungi: ${window.location.href}`;
       clearTxState();
       applyModelTransform();
 
+      // Remove touch marker on transform reset
+      removeTouchMarker();
+
       showToast(
         "info",
         "Reset Transform",
@@ -2753,16 +3653,146 @@ Kunjungi: ${window.location.href}`;
       );
     }
 
+    // Auto Orientation for Texture Studio
+    // Analyzes model geometry and rotates to face camera
+    function autoOrientTextureModel() {
+      if (!currentGroup) {
+        console.log("[Auto-Orient] No current group to orient");
+        return;
+      }
+
+      console.log("[Auto-Orient] Starting auto-orientation...");
+
+      try {
+        // Compute bounding box of the model
+        const box = new THREE.Box3().setFromObject(currentGroup);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+
+        console.log(`[Auto-Orient] Current dimensions: X=${size.x.toFixed(1)}, Y=${size.y.toFixed(1)}, Z=${size.z.toFixed(1)}`);
+
+        // Get model dimensions
+        const dims = [
+          { axis: "x", len: size.x },
+          { axis: "y", len: size.y },
+          { axis: "z", len: size.z },
+        ];
+
+        // Sort by length (largest first)
+        dims.sort((a, b) => b.len - a.len);
+
+        // The longest dimension is the "up" direction (should align with Y)
+        const upAxis = dims[0].axis;
+
+        // The second longest dimension helps determine front/back
+        const frontAxis = dims[1].axis;
+
+        // Calculate rotation needed to align upAxis with +Y
+        let rotX = 0;
+        let rotY = 0;
+        let rotZ = 0;
+
+        // Camera is at +Z looking toward origin (-Z direction)
+        // We want the model's "front" to face the camera (+Z direction in world)
+
+        if (upAxis === "z") {
+          // Model is lying flat (Z is up), rotate +90° around X to stand up
+          rotX = Math.PI / 2;
+          // Now model's front (which was +Y) faces -Y, rotate 180° around Y to face camera
+          rotY = Math.PI;
+          // Head is now on left side, rotate -90° around Z to bring head up
+          rotZ = -Math.PI / 2;
+        } else if (upAxis === "x") {
+          // Model is on its side (X is up), rotate +90° around Z to stand up
+          rotZ = Math.PI / 2;
+          // Now facing +Y, rotate 180° around Y to face camera
+          rotY = Math.PI;
+        } else {
+          // Y is already up (upright), just face camera
+          rotY = Math.PI;
+        }
+
+        // Convert to degrees for UI
+        const degX = THREE.MathUtils.radToDeg(rotX);
+        const degY = THREE.MathUtils.radToDeg(rotY);
+        const degZ = THREE.MathUtils.radToDeg(rotZ);
+
+        // Apply rotation to currentGroup
+        // First reset to original orientation, then apply auto-orient
+        currentGroup.rotation.set(0, 0, 0);
+        currentGroup.rotateX(rotX);
+        currentGroup.rotateY(rotY);
+        currentGroup.rotateZ(rotZ);
+        currentGroup.updateMatrixWorld(true);
+
+        // Update state
+        textureModelRotation.x = degX;
+        textureModelRotation.y = degY;
+        textureModelRotation.z = degZ;
+
+        // Update UI sliders
+        if (txRotationXSlider) txRotationXSlider.value = Math.round(degX);
+        if (txRotationYSlider) txRotationYSlider.value = Math.round(degY);
+        if (txRotationZSlider) txRotationZSlider.value = Math.round(degZ);
+        if (txRotationXValue) txRotationXValue.textContent = Math.round(degX) + "°";
+        if (txRotationYValue) txRotationYValue.textContent = Math.round(degY) + "°";
+        if (txRotationZValue) txRotationZValue.textContent = Math.round(degZ) + "°";
+
+        // Update txRotation variables for manual control
+        txRotationX = degX;
+        txRotationY = degY;
+        txRotationZ = degZ;
+
+        // Update original transform reference
+        storeOriginalTransform();
+
+        showToast(
+          "success",
+          "Auto Orient",
+          "Model diorientasikan otomatis menghadap kamera.",
+          3000,
+        );
+      } catch (error) {
+        console.error("Auto Orient error:", error);
+        showToast(
+          "error",
+          "Auto Orient",
+          "Gagal menganalisis orientasi model.",
+          4000,
+        );
+      }
+    }
+
     on(txRotationXSlider, "input", (e) =>
       setTxRotation("x", parseFloat(e.target.value) || 0),
     );
     on(txRotationYSlider, "input", (e) =>
       setTxRotation("y", parseFloat(e.target.value) || 0),
     );
+    on(txRotationZSlider, "input", (e) =>
+      setTxRotation("z", parseFloat(e.target.value) || 0),
+    );
+
+    // Disable OrbitControls while manually adjusting tx-rotation sliders
+    const txSliders = [txRotationXSlider, txRotationYSlider, txRotationZSlider];
+    txSliders.forEach((slider) => {
+      if (!slider) return;
+      slider.addEventListener('mousedown', () => { controls.enabled = false; });
+      slider.addEventListener('touchstart', () => { controls.enabled = false; }, { passive: true });
+      slider.addEventListener('mouseup', () => { controls.enabled = true; });
+      slider.addEventListener('touchend', () => { controls.enabled = true; });
+    });
+    document.addEventListener('mouseup', () => {
+      // Re-enable OrbitControls when mouse is released anywhere
+      if (!controls.enabled) controls.enabled = true;
+    });
     on(txFlipButtons.x, "click", () => txFlipModel("x"));
     on(txFlipButtons.y, "click", () => txFlipModel("y"));
     on(txFlipButtons.z, "click", () => txFlipModel("z"));
     on(txResetButton, "click", resetModelTransform);
+    on(txAutoOrientButton, "click", autoOrientTextureModel);
 
     function finalizeLoadedModel(group, fileName) {
       if (!group) return;
@@ -2785,24 +3815,95 @@ Kunjungi: ${window.location.href}`;
       currentGroup = group;
       scene.add(currentGroup);
 
+      // Auto-orient models where the tallest dimension is not Y (not standing upright).
+      // This applies to both CAD formats (STP/STL/IGES/3MF) and OBJ/GLB files that
+      // were exported with a different coordinate system (e.g., X-up or Z-up).
+      const tmpBox = new THREE.Box3().setFromObject(group);
+      const tmpSize = new THREE.Vector3();
+      tmpBox.getSize(tmpSize);
+      const tmpCenter = new THREE.Vector3();
+      tmpBox.getCenter(tmpCenter);
+
+      const dims = [
+        { axis: "x", len: tmpSize.x },
+        { axis: "y", len: tmpSize.y },
+        { axis: "z", len: tmpSize.z },
+      ];
+      dims.sort((a, b) => b.len - a.len);
+      const dominant = dims[0].axis;
+
+      console.log(`[Model Orientation] ${fileName}:`);
+      console.log(`  Bounding Box: min=(${tmpBox.min.x.toFixed(1)}, ${tmpBox.min.y.toFixed(1)}, ${tmpBox.min.z.toFixed(1)}), max=(${tmpBox.max.x.toFixed(1)}, ${tmpBox.max.y.toFixed(1)}, ${tmpBox.max.z.toFixed(1)})`);
+      console.log(`  Size: X=${tmpSize.x.toFixed(1)} Y=${tmpSize.y.toFixed(1)} Z=${tmpSize.z.toFixed(1)}`);
+      console.log(`  Center: (${tmpCenter.x.toFixed(1)}, ${tmpCenter.y.toFixed(1)}, ${tmpCenter.z.toFixed(1)})`);
+      console.log(`  Dominant axis: ${dominant} (tallest dimension)`);
+      console.log(`  Current rotation: (${group.rotation.x.toFixed(3)}, ${group.rotation.y.toFixed(3)}, ${group.rotation.z.toFixed(3)})`);
+
+      // Only rotate if the dominant axis is significantly larger than Y (20% threshold).
+      // This prevents rotating models that are already roughly Y-up (like person scans with arms out).
+      const yLen = tmpSize.y;
+      const dominantLen = dims[0].len;
+      const threshold = 1.2; // 20% larger than Y
+      const needsRotation = dominant !== "y" && dominantLen > yLen * threshold;
+
+      console.log(`  Y=${yLen.toFixed(1)}, Dominant=${dominantLen.toFixed(1)}, Threshold=${threshold}x, Needs rotation: ${needsRotation}`);
+
+      if (needsRotation) {
+        if (dominant === "z") {
+          // Z-up: rotate so Z becomes Y (stands up) and Y becomes -Z (faces camera)
+          console.log(`  [Auto-Orient] Z-up detected (Z=${dominantLen.toFixed(1)} > Y*${threshold}=${(yLen*threshold).toFixed(1)}) → applying rotation (π/2, π/2, -π/2)`);
+          group.rotation.set(Math.PI / 2, Math.PI / 2, -Math.PI / 2);
+        } else if (dominant === "x") {
+          // X-up: rotate so X becomes Y (stands up). Use -90° to keep upright, not upside down.
+          console.log(`  [Auto-Orient] X-up detected (X=${dominantLen.toFixed(1)} > Y*${threshold}=${(yLen*threshold).toFixed(1)}) → applying rotation.z = -π/2`);
+          group.rotation.z = -Math.PI / 2;
+        }
+        console.log(`  [Auto-Orient] New rotation: (${group.rotation.x.toFixed(3)}, ${group.rotation.y.toFixed(3)}, ${group.rotation.z.toFixed(3)})`);
+      } else {
+        console.log(`  [Auto-Orient] Model is already Y-up (within ${threshold}x threshold), preserving orientation`);
+      }
+
+      // Recalculate bounds after orientation
+      const orientBox = new THREE.Box3().setFromObject(group);
+      const orientSize = new THREE.Vector3();
+      orientBox.getSize(orientSize);
+      const orientCenter = new THREE.Vector3();
+      orientBox.getCenter(orientCenter);
+      console.log(`  [After Orientation] Size: X=${orientSize.x.toFixed(1)} Y=${orientSize.y.toFixed(1)} Z=${orientSize.z.toFixed(1)}`);
+      console.log(`  [After Orientation] Center: (${orientCenter.x.toFixed(1)}, ${orientCenter.y.toFixed(1)}, ${orientCenter.z.toFixed(1)})`);
+      modelBounds.min.copy(orientBox.min);
+      modelBounds.max.copy(orientBox.max);
+
       // Fresh model: drop any previous rotation/flip and re-enable the controls.
       clearTxState();
       storeOriginalTransform();
       updateTxControlsState();
 
+      // Enable rotation sliders
+      if (txRotationXSlider) txRotationXSlider.disabled = false;
+      if (txRotationYSlider) txRotationYSlider.disabled = false;
+      if (txRotationZSlider) txRotationZSlider.disabled = false;
+      
+      // Auto-center model to origin
+      autoCenterModel();
+      
+      // Update rotation sliders to match current rotation
+      updateRotationSliders();
+
       if (objWorkflowActive) captureObjBaseMaterials();
 
+      // Calculate maxDim for default scaling
       const maxDim = Math.max(
         modelBounds.size.x,
         modelBounds.size.y,
         modelBounds.size.z,
       );
-      if (gridHelper) scene.remove(gridHelper);
 
-      const gridSize = Math.max(100, Math.ceil((maxDim * 2.5) / 50) * 50);
-      gridHelper = new THREE.GridHelper(gridSize, 50, 0xfbc861, 0x22222a);
-      gridHelper.position.y = modelBounds.min.y;
-      scene.add(gridHelper);
+      // Remove GridHelper from Texture Studio (keep for Main Viewer)
+      if (gridHelper) {
+        scene.remove(gridHelper);
+        gridHelper = null;
+      }
 
       // For OBJ models, use more conservative default scaling
       // that respects existing UV coordinates better
@@ -2841,12 +3942,191 @@ Kunjungi: ${window.location.href}`;
       if (btnExportGlb) btnExportGlb.disabled = false;
 
       resetView();
+
+      // Auto-orientation is already handled in finalizeLoadedModel() with threshold logic.
+      // Don't call autoOrientTextureModel() here as it applies unwanted additional rotation.
+      // autoOrientTextureModel();
+
       incrementProcessedCount();
       showToast(
         "success",
         "Model Dimuat",
         `File <strong>${escapeHtml(fileName)}</strong> berhasil dibuka.`,
       );
+    }
+
+    // ZIP Processing for Texture Studio
+    async function loadTextureStudioZip(zipFile) {
+      setLoading(true, "MEMUAT ZIP ASSET...");
+
+      if (typeof JSZip === "undefined") {
+        throw new Error("JSZip library tidak tersedia.");
+      }
+
+      try {
+        const zip = await JSZip.loadAsync(zipFile);
+
+        // Find all relevant files in ZIP (recursive)
+        const objFiles = [];
+        const mtlFiles = [];
+        const textureFiles = [];
+
+        zip.forEach((relativePath, zipEntry) => {
+          if (zipEntry.dir) return;
+
+          const lowerPath = relativePath.toLowerCase();
+          const fileName = relativePath.split('/').pop();
+
+          if (lowerPath.endsWith('.obj')) {
+            objFiles.push({ path: relativePath, name: fileName, entry: zipEntry });
+          } else if (lowerPath.endsWith('.mtl')) {
+            mtlFiles.push({ path: relativePath, name: fileName, entry: zipEntry });
+          } else if (lowerPath.endsWith('.png') || lowerPath.endsWith('.jpg') || lowerPath.endsWith('.jpeg')) {
+            textureFiles.push({ path: relativePath, name: fileName, entry: zipEntry });
+          }
+        });
+
+        // Validate OBJ
+        if (objFiles.length === 0) {
+          throw new Error("File OBJ tidak ditemukan di dalam ZIP.");
+        }
+
+        // Select OBJ (deterministic: first by path)
+        objFiles.sort((a, b) => a.path.localeCompare(b.path));
+        const selectedObj = objFiles[0];
+
+        if (objFiles.length > 1) {
+          showToast(
+            "warning",
+            "Beberapa OBJ Ditemukan",
+            `ZIP berisi ${objFiles.length} file OBJ. Menggunakan: ${escapeHtml(selectedObj.name)}`,
+            5000
+          );
+        }
+
+        // Read OBJ content
+        const objText = await selectedObj.entry.async("text");
+
+        // Select MTL
+        let mtlText = null;
+        let selectedMtl = null;
+
+        if (mtlFiles.length > 0) {
+          // Try to find MTL referenced by OBJ
+          const mtlRefMatch = objText.match(/mtllib\s+(\S+)/i);
+          if (mtlRefMatch) {
+            const referencedMtl = mtlRefMatch[1].trim();
+            const normalizedRef = referencedMtl.replace(/\\/g, '/').toLowerCase();
+
+            selectedMtl = mtlFiles.find(f =>
+              f.path.toLowerCase().endsWith(normalizedRef) ||
+              f.name.toLowerCase() === normalizedRef
+            );
+          }
+
+          // Fallback: first MTL by path
+          if (!selectedMtl) {
+            mtlFiles.sort((a, b) => a.path.localeCompare(b.path));
+            selectedMtl = mtlFiles[0];
+          }
+
+          if (selectedMtl) {
+            mtlText = await selectedMtl.entry.async("text");
+
+            if (mtlFiles.length > 1) {
+              showToast(
+                "info",
+                "MTL Ditemukan",
+                `Menggunakan MTL: ${escapeHtml(selectedMtl.name)}`,
+                3000
+              );
+            }
+          }
+        } else {
+          showToast("warning", "MTL Tidak Ditemukan", "Model akan dibuka sebagai OBJ tanpa material.", 4000);
+        }
+
+        // Create File-like objects for texture resolution
+        // Use wrapper objects since webkitRelativePath is read-only on File
+        const assetFiles = [];
+
+        // Add all texture files as blob URLs with proper path resolution
+        for (const texFile of textureFiles) {
+          const blob = await texFile.entry.async("blob");
+          // Determine proper MIME type
+          let mimeType = blob.type || 'image/jpeg';
+          if (texFile.name.toLowerCase().endsWith('.png')) {
+            mimeType = 'image/png';
+          } else if (texFile.name.toLowerCase().endsWith('.jpg') || texFile.name.toLowerCase().endsWith('.jpeg')) {
+            mimeType = 'image/jpeg';
+          }
+          
+          const file = new File([blob], texFile.name, { type: mimeType });
+          // Store the relative path for resolution (using custom property)
+          file._zipPath = texFile.path;
+          // Also store directory path for better resolution
+          file._zipDir = texFile.path.substring(0, texFile.path.lastIndexOf('/'));
+          assetFiles.push(file);
+        }
+
+        // Add MTL as asset file if exists
+        if (selectedMtl) {
+          const mtlBlob = await selectedMtl.entry.async("blob");
+          const mtlFile = new File([mtlBlob], selectedMtl.name, { type: "text/plain" });
+          mtlFile._zipPath = selectedMtl.path;
+          mtlFile._zipDir = selectedMtl.path.substring(0, selectedMtl.path.lastIndexOf('/'));
+          assetFiles.push(mtlFile);
+        }
+
+        // Add OBJ as asset file
+        const objBlob = await selectedObj.entry.async("blob");
+        const objFile = new File([objBlob], selectedObj.name, { type: "text/plain" });
+        objFile._zipPath = selectedObj.path;
+        objFile._zipDir = selectedObj.path.substring(0, selectedObj.path.lastIndexOf('/'));
+        assetFiles.push(objFile);
+
+        // Load OBJ with MTL and assets
+        await loadOBJ(objText, mtlText, selectedObj.name, assetFiles);
+
+        // Check for unresolved MTL texture references
+        if (mtlText) {
+          const textureRefs = parseMTLTextureReferences(mtlText);
+          const missingTextures = [];
+
+          for (const [materialName, textureRef] of Object.entries(textureRefs)) {
+            const normalizedRef = normalizeObjAssetKey(textureRef);
+            const baseName = basenameForObjAsset(normalizedRef);
+
+            const found = textureFiles.some(tf => {
+              const tfKey = normalizeObjAssetKey(tf.path);
+              const tfBase = basenameForObjAsset(tfKey);
+              return tfKey === normalizedRef || tfBase === baseName;
+            });
+
+            if (!found) {
+              missingTextures.push(`${materialName} -> ${textureRef}`);
+            }
+          }
+
+          if (missingTextures.length > 0) {
+            showToast(
+              "warning",
+              "Tekstur MTL Tidak Ditemukan",
+              `Referensi texture tidak ditemukan di ZIP: ${escapeHtml(missingTextures.slice(0, 3).join(", "))}`,
+              8000
+            );
+          }
+        }
+
+        showToast("success", "ZIP Berhasil Dimuat", `Asset dari ${escapeHtml(zipFile.name)} siap ditampilkan.`, 3000);
+
+      } catch (error) {
+        console.error("ZIP processing error:", error);
+        showToast("error", "ZIP Error", escapeHtml(error.message || "Gagal memproses file ZIP."), 7000);
+        throw error;
+      } finally {
+        setLoading(false);
+      }
     }
 
     async function initOcct() {
@@ -3637,6 +4917,42 @@ Kunjungi: ${window.location.href}`;
       const loader = new LoaderCtor();
       const group = loader.parse(arrayBuffer);
 
+      console.log('[3MF Loader] Parsed group:', group);
+      console.log('[3MF Loader] Children count:', group?.children?.length);
+      
+      if (group && group.children) {
+        let meshCount = 0;
+        let emptyGroupCount = 0;
+        group.traverse((child) => {
+          if (child.isMesh) meshCount++;
+          if (child.isGroup && child.children.length === 0) emptyGroupCount++;
+        });
+        console.log('[3MF Loader] Mesh count:', meshCount);
+        console.log('[3MF Loader] Empty groups:', emptyGroupCount);
+        
+        if (meshCount === 0) {
+          console.warn('[3MF Loader] WARNING: No meshes found in 3MF file. The file may have an unsupported structure.');
+          console.warn('[3MF Loader] Please check the 3MF file structure or try a different file.');
+        }
+      }
+
+      if (!group || (group.children && group.children.length === 0)) {
+        throw new Error("File 3MF tidak mengandung model yang dapat ditampilkan.");
+      }
+      
+      if (group && group.children && group.children.length > 0) {
+        let hasVisibleMesh = false;
+        group.traverse((child) => {
+          if (child.isMesh && child.geometry) hasVisibleMesh = true;
+        });
+        if (!hasVisibleMesh) {
+          console.error('[3MF Loader] ERROR: Group has children but no visible meshes. The 3MF file structure may be incompatible.');
+          showToast("error", "3MF Gagal", "File 3MF tidak memiliki mesh yang valid. Struktur file mungkin tidak didukung.", 5000);
+          setLoading(false);
+          return;
+        }
+      }
+
       const outlineMat = new THREE.LineBasicMaterial({ color: 0xfbc861 });
       const showEdges = readBool(chkEdges);
 
@@ -3654,6 +4970,7 @@ Kunjungi: ${window.location.href}`;
       });
 
       finalizeLoadedModel(group, fileName);
+      showToast("success", "3MF Dimuat", "Model 3MF berhasil dimuat.", 3000);
     }
 
     async function loadGLBBuffer(arrayBuffer, fileName) {
@@ -3688,6 +5005,24 @@ Kunjungi: ${window.location.href}`;
       if (openfilePanel) openfilePanel.classList.remove("active");
 
       try {
+        // Check for ZIP file (Texture Studio ZIP workflow)
+        const fileZip = files.find((f) => f.name.toLowerCase().endsWith(".zip"));
+
+        if (fileZip) {
+          // If ZIP is selected along with other files, prioritize ZIP
+          if (files.length > 1) {
+            showToast("info", "ZIP Terdeteksi", "Memproses file ZIP sebagai prioritas utama.", 3000);
+          }
+          await loadTextureStudioZip(fileZip);
+
+          const loadedFile = fileZip;
+          await recordUploadHistory(
+            loadedFile.name,
+            loadedFile.size / 1024 / 1024,
+          );
+          return;
+        }
+
         const file3mf = files.find((f) =>
           f.name.toLowerCase().endsWith(".3mf"),
         );
@@ -3848,6 +5183,11 @@ Kunjungi: ${window.location.href}`;
           await loadStepOrIgesBuffer(buf, name);
         } else if (/\.stl$/i.test(url)) {
           loadSTLBuffer(buf, name);
+        } else if (/\.zip$/i.test(url)) {
+          // For ZIP samples, create a File object and use the ZIP loader
+          const blob = new Blob([buf], { type: "application/zip" });
+          const zipFile = new File([blob], name, { type: "application/zip" });
+          await loadTextureStudioZip(zipFile);
         } else {
           throw new Error("Format sample tidak dikenal.");
         }
@@ -3866,10 +5206,10 @@ Kunjungi: ${window.location.href}`;
     }
 
     on(btnSampleCad, "click", () =>
-      fetchAndLoadSample("./sample/sample_box.stp", "sample_box.stp"),
+      fetchAndLoadSample("./sample/sample_evolusi.zip", "sample_evolusi.zip"),
     );
     on(btnSampleStl, "click", () =>
-      fetchAndLoadSample("./sample/sample_cube.stl", "sample_cube.stl"),
+      fetchAndLoadSample("./sample/sample_logo_evolusi.stl", "sample_logo_evolusi.stl"),
     );
 
     function exportSTL() {

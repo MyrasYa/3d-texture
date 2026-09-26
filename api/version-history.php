@@ -2,7 +2,7 @@
 
 /**
  * API Endpoint: Version History
- * EVO Web 3D Viewer v1.7
+ * EVO Web 3D Viewer v1.8
  */
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -44,8 +44,25 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 $version_history = [
 
     [
-        'version' => '1.7',
+        'version' => '1.8',
         'title' => 'Current Version',
+        'description' =>
+        'Enhanced 3MF support, security hardening, and API connectivity',
+        'features' => [
+            'Improved 3MF loader with better error handling and mesh validation',
+            'Enhanced security with tmp directory blocking and hardened .htaccess',
+            'Version history API integration for dynamic version switching',
+            '3MF texture preservation on import',
+            'Better debug logging for 3MF structure issues',
+            'All API endpoints connected and active'
+        ],
+        'path' => '../index.html',
+        'is_current' => true
+    ],
+
+    [
+        'version' => '1.7',
+        'title' => 'Texture Studio',
         'description' =>
         'Texture Studio, hardened API security, and responsive UI improvements',
         'features' => [
@@ -58,8 +75,8 @@ $version_history = [
             'Escaped output for untrusted file names and metadata',
             'Responsive panels for mobile (375px) and desktop'
         ],
-        'path' => '../index.html',
-        'is_current' => true
+        'path' => '../versions/v1.7/index.html',
+        'is_current' => false
     ],
 
     [

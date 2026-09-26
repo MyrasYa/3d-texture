@@ -1194,6 +1194,13 @@
 
 					}
 
+					if ( ! build ) {
+
+						console.warn( 'THREE.3MFLoader: Component object ID ' + component.objectId + ' not available, skipping.' );
+						continue;
+
+					}
+
 					const object3D = build.clone(); // apply component transform
 
 					const transform = component.transform;
@@ -1215,6 +1222,13 @@
 			function buildObject( objectId, objects, modelData, textureData ) {
 
 				const objectData = modelData[ 'resources' ][ 'object' ][ objectId ];
+
+				if ( ! objectData ) {
+
+					console.warn( 'THREE.3MFLoader: Object ID ' + objectId + ' not found, skipping.' );
+					return;
+
+				}
 
 				if ( objectData[ 'mesh' ] ) {
 
@@ -1263,7 +1277,12 @@
 
 					const modelsKey = modelsKeys[ i ];
 					const modelData = modelsData[ modelsKey ];
-					const objectIds = Object.keys( modelData[ 'resources' ][ 'object' ] );
+					const resources = modelData[ 'resources' ];
+					if ( ! resources || ! resources[ 'object' ] ) continue;
+					const objectIds = Object.keys( resources[ 'object' ] );
+
+					console.log( '[3MFLoader Debug] Available object IDs in resources:', objectIds );
+					console.log( '[3MFLoader Debug] Build items:', modelData[ 'build' ] );
 
 					for ( let j = 0; j < objectIds.length; j ++ ) {
 
@@ -1273,6 +1292,8 @@
 					}
 
 				}
+
+				console.log( '[3MFLoader Debug] Final objects map keys:', Object.keys( objects ) );
 
 				return objects;
 

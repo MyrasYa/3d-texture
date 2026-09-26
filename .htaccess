@@ -86,3 +86,13 @@ RewriteRule ^texture$ texture.html [L]
 # ============================================================
 
 RewriteRule (^|/)\.(git|kombai|vscode) - [F,L]
+
+# ============================================================
+# Block access to tmp directory
+# ============================================================
+
+RewriteRule (^|/)tmp(/.*)?$ - [F,L]
+
+<IfModule mod_alias.c>
+    RedirectMatch 403 ^/tmp(/.*)?$
+</IfModule>

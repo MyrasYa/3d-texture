@@ -7,16 +7,13 @@ const PORT = 8080;
 const BASE_DIR = __dirname;
 
 const MIME_TYPES = {
+  // HTML/CSS/JS untuk web app
   ".html": "text/html; charset=UTF-8",
+  ".htm": "text/html; charset=UTF-8",
   ".js": "application/javascript; charset=UTF-8",
   ".css": "text/css; charset=UTF-8",
   ".json": "application/json; charset=UTF-8",
   ".wasm": "application/wasm",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
 
   // 3D files
   ".stp": "application/octet-stream",
@@ -27,6 +24,28 @@ const MIME_TYPES = {
   ".obj": "text/plain",
   ".mtl": "text/plain",
   ".skp": "application/octet-stream",
+  ".glb": "model/gltf-binary",
+  ".gltf": "model/gltf+json",
+  ".3mf": "model/3mf",
+  ".ply": "application/octet-stream",
+  ".fbx": "application/octet-stream",
+  ".dae": "model/vnd.collada+xml",
+  ".blend": "application/x-blender",
+  ".x3d": "model/x3d",
+
+  // Archive untuk ZIP texture packs
+  ".zip": "application/zip",
+
+  // Texture images
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".bmp": "image/bmp",
+  ".webp": "image/webp",
+  ".tga": "image/x-targa",
+  ".tif": "image/tiff",
+  ".tiff": "image/tiff",
 
   // PHP API
   ".php": "application/json; charset=UTF-8",

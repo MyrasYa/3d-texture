@@ -1,0 +1,184 @@
+[Wed Sep 23 15:31:20 2026] PHP 8.3.30 Development Server (http://127.0.0.1:8124) started
+[Wed Sep 23 15:31:23 2026] 127.0.0.1:30603 Accepted
+[Wed Sep 23 15:31:23 2026] 127.0.0.1:30603 [200]: GET /texture.html
+[Wed Sep 23 15:31:23 2026] 127.0.0.1:30603 Closing
+[Wed Sep 23 15:31:23 2026] 127.0.0.1:30610 Accepted
+[Wed Sep 23 15:31:23 2026] 127.0.0.1:30610 [200]: POST /api/upload-history.php
+[Wed Sep 23 15:31:23 2026] 127.0.0.1:30610 Closing
+[Wed Sep 23 15:31:27 2026] 127.0.0.1:53933 Accepted
+[Wed Sep 23 15:31:27 2026] 127.0.0.1:53933 [200]: POST /api/upload-history.php
+[Wed Sep 23 15:31:27 2026] 127.0.0.1:53933 Closing
+[Wed Sep 23 15:31:27 2026] 127.0.0.1:53939 Accepted
+[Wed Sep 23 15:31:27 2026] 127.0.0.1:53939 [400]: POST /api/upload-history.php
+[Wed Sep 23 15:31:27 2026] 127.0.0.1:53939 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:15449 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:15449 [200]: GET /texture.html
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:15449 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:41566 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:41566 [200]: GET /css/app.css
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:63551 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1341 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:30284 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:41566 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:63551 [200]: GET /css/texture.css
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1341 [200]: GET /assets/logo.png
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:30284 [200]: GET /libs/three.min.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:63551 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1341 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:30284 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1802 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1802 [200]: GET /libs/OrbitControls.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1802 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1799 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1799 [200]: GET /libs/STLLoader.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:58439 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:1799 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:36285 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:32783 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:52199 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:31861 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:58439 [200]: GET /libs/MTLLoader.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:58439 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:36285 [200]: GET /libs/OBJLoader.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:36285 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:32783 [200]: GET /libs/GLTFExporter.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:32783 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:52199 [200]: GET /libs/GLTFLoader.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:31861 [200]: GET /libs/openskp.min.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:52199 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:34531 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:31861 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:34531 [200]: GET /libs/occt-import-js.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:34531 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:14319 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:61775 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:43416 Accepted
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:61775 [200]: GET /libs/fflate.min.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:14319 [200]: GET /libs/3MFLoader.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:61775 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:43416 [200]: GET /js/texture.js
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:14319 Closing
+[Wed Sep 23 15:31:30 2026] 127.0.0.1:43416 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:61473 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:61473 [200]: GET /api/get-counter.php
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:61473 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:50351 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:50351 [200]: GET /libs/occt-import-js.wasm
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:58827 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:58827 [200]: GET /textures/hexagons.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:58827 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:37934 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:37934 [200]: GET /textures/knurling.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:53458 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:5181 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:37934 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:59885 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:11302 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:53458 [200]: GET /textures/leather2.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:5181 [200]: GET /textures/hexagons.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:59885 [200]: GET /textures/carbonFiber.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:11302 [200]: GET /textures/voronoi.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:5181 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:11302 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:53458 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:59885 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:21446 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:33391 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:33391 [200]: GET /textures/crystal.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:21446 [404]: GET /favicon.ico - No such file or directory
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:21446 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:37768 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:37768 [200]: GET /textures/dots.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:37768 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:33391 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:61757 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:5350 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:1251 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:61757 [200]: GET /textures/grid.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:5350 [200]: GET /textures/stripes.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:61757 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:1251 [200]: GET /textures/stripes_02.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:5350 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:1251 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:14824 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:14824 [200]: GET /textures/wood.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:14824 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:12956 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:12956 [200]: GET /textures/woodgrain_02.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:44244 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:3312 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:42085 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:44244 [200]: GET /textures/woodgrain_03.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:3312 [200]: GET /textures/weave.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:42085 [200]: GET /textures/weave_02.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:42085 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:25448 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:3312 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:25448 [200]: GET /textures/weave_03.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:25448 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:12956 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:33162 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:44244 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:57361 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:33162 [200]: GET /textures/basket.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:57361 [200]: GET /textures/brick.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:6122 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:6122 [200]: GET /textures/bubble.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:27154 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:27154 [200]: GET /textures/knitting.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:33162 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:57361 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:6122 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:32900 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:32900 [200]: GET /textures/gripSurface.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:32900 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:27154 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:59655 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:59655 [200]: GET /textures/hexagon.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:59655 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:28289 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:28289 [200]: GET /textures/isogrid.png
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:28289 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:29627 Accepted
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:29627 [200]: GET /textures/noise.jpg
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:29627 Closing
+[Wed Sep 23 15:31:31 2026] 127.0.0.1:50351 Closing
+[Wed Sep 23 15:31:33 2026] 127.0.0.1:64638 Accepted
+[Wed Sep 23 15:31:33 2026] 127.0.0.1:64638 [200]: GET /sample/sample_box.stp
+[Wed Sep 23 15:31:33 2026] 127.0.0.1:64638 Closing
+[Wed Sep 23 15:31:34 2026] 127.0.0.1:60309 Accepted
+[Wed Sep 23 15:31:34 2026] 127.0.0.1:60309 [200]: POST /api/increment-counter.php
+[Wed Sep 23 15:31:34 2026] 127.0.0.1:60309 Closing
+[Wed Sep 23 15:31:34 2026] 127.0.0.1:22055 Accepted
+[Wed Sep 23 15:31:34 2026] 127.0.0.1:22055 [200]: POST /api/upload-history.php
+[Wed Sep 23 15:31:34 2026] 127.0.0.1:22055 Closing
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:50443 Accepted
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:50443 [200]: GET /tmp/scan-test/scan-box.obj
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:50443 Closing
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:17377 Accepted
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:17377 [200]: GET /tmp/scan-test/scan-box.mtl
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:17377 Closing
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:57901 Accepted
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:57901 [200]: GET /tmp/scan-test/left-texture.png
+[Wed Sep 23 15:31:58 2026] 127.0.0.1:57901 Closing
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:55731 Accepted
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:55731 [200]: GET /tmp/scan-test/scan-box.obj
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:55731 Closing
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:38105 Accepted
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:38105 [200]: GET /tmp/scan-test/scan-box.mtl
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:38105 Closing
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:3980 Accepted
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:3980 [200]: GET /tmp/scan-test/left-texture.png
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:3980 Closing
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:58159 Accepted
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:58159 [404]: GET /right-texture.jpg - No such file or directory
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:58159 Closing
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:46344 Accepted
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:46344 [200]: POST /api/increment-counter.php
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:46344 Closing
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:51927 Accepted
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:51927 [200]: POST /api/upload-history.php
+[Wed Sep 23 15:32:15 2026] 127.0.0.1:51927 Closing
+[Wed Sep 23 15:32:48 2026] 127.0.0.1:2070 Accepted
+[Wed Sep 23 15:32:48 2026] 127.0.0.1:2070 [200]: POST /api/upload-history.php
+[Wed Sep 23 15:32:48 2026] 127.0.0.1:2070 Closing

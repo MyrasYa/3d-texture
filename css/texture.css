@@ -3834,7 +3834,7 @@ html[data-theme="light"]
 @media (max-width: 600px) {
   .rotation-control-dock {
     top: auto;
-    bottom: 20px;
+    bottom: 60px;
     right: 20px;
     left: 20px;
     width: auto;

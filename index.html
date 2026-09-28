@@ -363,7 +363,7 @@
           <input
             type="file"
             id="cad-file-input"
-            accept=".stl,.step,.stp,.iges,.igs,.obj,.mtl,.skp,.3mf,.glb,.zip"
+            accept=".stl,.step,.stp,.glb,.igs,.iges,.3mf"
             multiple
           />
         </div>
@@ -387,7 +387,7 @@
             <span data-i18n="securityTitle">Jaminan Keamanan Data</span>
           </div>
           <div id="disclaimer-text" data-i18n="securityDesc">
-            File STP, STEP, STL, OBJ/MTL, SKP, 3MF, GLB, dan ZIP diproses penuh
+            File STP, STEP, STL, GLB, IGS dan 3MF diproses penuh
             secara lokal di browser Anda. Tidak ada data yang di-upload ke
             server.
           </div>
@@ -395,12 +395,9 @@
             <span class="format-badge">.STP</span>
             <span class="format-badge">.STEP</span>
             <span class="format-badge">.STL</span>
-            <span class="format-badge">.OBJ</span>
-            <span class="format-badge">.MTL</span>
-            <span class="format-badge">.SKP</span>
-            <span class="format-badge">.IGS</span>
             <span class="format-badge">.GLB</span>
-            <span class="format-badge">.ZIP</span>
+            <span class="format-badge">.IGS</span>
+            <span class="format-badge">.3MF</span>
           </div>
         </div>
 
@@ -424,7 +421,7 @@
             <path d="M8 11h2"></path>
           </svg>
           <span id="lbl-sample-cad" data-i18n="loadSampleText">
-            Muat Contoh CAD (260923Eric.zip)
+            Muat Contoh CAD (sample_box.stp)
           </span>
         </button>
 
@@ -1207,7 +1204,8 @@
     <footer class="app-footer">
       <div class="footer-left">
         <a
-          href="https://wa.me/6287857062457"
+          href="#"
+          id="btn-wa-contact"
           target="_blank"
           rel="noopener noreferrer"
           class="icon-btn wa-btn"
@@ -1258,51 +1256,19 @@
             type="button"
             aria-expanded="false"
           >
-            <span>v1.7</span>
+            <span>v1</span>
             <span data-i18n="versionHistory">Version</span>
           </button>
 
           <div class="version-dropdown" id="version-dropdown">
             <div class="version-item current" style="cursor: default">
-              <div class="version-number">v1.7 (Current)</div>
+              <div class="version-number">v1 (Current)</div>
               <div class="version-title">
                 Texture Studio &amp; Transform Model
               </div>
               <div class="version-desc">
-                Texture Studio (OBJ + MTL + scanner texture), transform model
-                (rotate &amp; flip X/Y/Z), light/dark theme, responsive panels,
-                and GLB export
-              </div>
-            </div>
-            <div class="version-item" style="cursor: default">
-              <div class="version-number">v1.6</div>
-              <div class="version-title">
-                Database Integration &amp; Enhanced Features
-              </div>
-              <div class="version-desc">
-                Real-time history, Google Drive background upload, optimized
-                large file handling
-              </div>
-            </div>
-            <div class="version-item" style="cursor: default">
-              <div class="version-number">v1.5</div>
-              <div class="version-title">SketchUp Integration</div>
-              <div class="version-desc">
-                SKP support, official branding, mobile-friendly labels
-              </div>
-            </div>
-            <div class="version-item" style="cursor: default">
-              <div class="version-number">v1.4</div>
-              <div class="version-title">OBJ/MTL Support</div>
-              <div class="version-desc">
-                Wavefront 3D format, metal materials
-              </div>
-            </div>
-            <div class="version-item" style="cursor: default">
-              <div class="version-number">v1.3</div>
-              <div class="version-title">CAD Solid Foundation</div>
-              <div class="version-desc">
-                Initial CAD viewer with basic features
+                Texture Studio (scanner texture), transform model
+                (rotate &amp; flip X/Y/Z), Real-time history, light/dark theme, responsive panels and database integration &amp enhanced features
               </div>
             </div>
           </div>
@@ -1387,15 +1353,11 @@
     <script src="./libs/three.min.js"></script>
     <script src="./libs/OrbitControls.js"></script>
     <script src="./libs/STLLoader.js"></script>
-    <script src="./libs/MTLLoader.js"></script>
-    <script src="./libs/OBJLoader.js"></script>
     <script src="./libs/GLTFExporter.js"></script>
     <script src="./libs/GLTFLoader.js"></script>
-    <script src="./libs/openskp.min.js"></script>
     <script src="./libs/occt-import-js.js"></script>
     <script src="./libs/fflate.min.js"></script>
     <script src="./libs/3MFLoader.js"></script>
-    <script src="./libs/jszip.min.js"></script>
 
     <script src="./js/texture.js"></script>
   </body>

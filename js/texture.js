@@ -70,18 +70,18 @@
       // =========================
       // FILE / IMPORT
       // =========================
-      btnOpenLocal: "BUKA LOKAL 3D (STP/STEP/STL/OBJ/SKP)",
+      btnOpenLocal: "BUKA LOKAL 3D (STP/STEP/STL)",
 
-      loadSampleText: "Muat Contoh CAD (sample_evolusi.zip)",
+      loadSampleText: "Muat Contoh CAD (sample_box.stp)",
       loadSampleStlText: "Muat Contoh STL (sample_logo_evolusi.stl)",
-      openSkpText: "Buka File SKP (OpenSKP / SketchUp)",
+      openSkpText: "Buka File STL (OpenSTL)",
 
       panelFileTitle: "Buka File 3D Lokal",
       dropText: "Drag & Drop File 3D ke Sini",
       dropSub: "atau klik untuk memilih dari komputer",
 
       demoTitle: "File Contoh Cepat",
-      sampleCad: "Muat Contoh CAD (sample_evolusi.zip)",
+      sampleCad: "Muat Contoh CAD (sample_box.stp)",
       sampleStl: "Muat Contoh STL (sample_logo_evolusi.stl)",
 
       // =========================
@@ -90,10 +90,10 @@
       securityTitle: "Jaminan Keamanan Data",
 
       disclaimer:
-        "File STP, STEP, STL, OBJ/MTL, dan SKP diproses penuh secara lokal di browser Anda. Tidak ada data yang di-unggah ke server.",
+        "File STP, STEP, STL, GLB, IGS dan 3MF diproses penuh secara lokal di browser Anda. Tidak ada data yang di-unggah ke server.",
 
       securityDesc:
-        "File STP, STEP, STL, OBJ, SKP, 3MF, GLB, dan ZIP diproses 100% lokal di browser Anda. Tidak ada data 3D yang dikirim ke server.",
+        "File STP, STEP, STL, GLB, IGS dan 3MF diproses 100% lokal di browser Anda. Tidak ada data 3D yang dikirim ke server.",
 
       // =========================
       // COUNTER
@@ -238,18 +238,18 @@
       // =========================
       // FILE / IMPORT
       // =========================
-      btnOpenLocal: "OPEN LOCAL 3D (STP/STEP/STL/OBJ/SKP)",
+      btnOpenLocal: "OPEN LOCAL 3D (STP/STEP/STL)",
 
-      loadSampleText: "Load CAD Sample (sample_evolusi.zip)",
+      loadSampleText: "Load CAD Sample (sample_box.stp)",
       loadSampleStlText: "Load STL Sample (sample_logo_evolusi.stl)",
-      openSkpText: "Open SKP File (OpenSKP / SketchUp)",
+      openSkpText: "Open STL File (OpenSTL)",
 
       panelFileTitle: "Open Local 3D File",
       dropText: "Drag & Drop 3D File Here",
       dropSub: "or click to browse from computer",
 
       demoTitle: "Quick Demo Samples",
-      sampleCad: "Load CAD Sample (sample_evolusi.zip)",
+      sampleCad: "Load CAD Sample (sample_box.stp)",
       sampleStl: "Load STL Sample (sample_logo_evolusi.stl)",
 
       // =========================
@@ -258,10 +258,10 @@
       securityTitle: "Data Security Guarantee",
 
       disclaimer:
-        "STP, STEP, STL, OBJ/MTL, and SKP files are processed completely locally in your browser. No data is uploaded to server.",
+        "STP, STEP, STL, GLB, IGS and 3MF files are processed completely locally in your browser. No data is uploaded to server.",
 
       securityDesc:
-        "STP, STEP, STL, OBJ, SKP, 3MF, GLB, and ZIP files are processed 100% locally in your browser. No 3D data is ever sent to any server.",
+        "STP, STEP, STL, GLB, IGS and 3MF files are processed 100% locally in your browser. No 3D data is ever sent to any server.",
 
       // =========================
       // COUNTER
@@ -811,9 +811,27 @@
   }
 
   function getShareText() {
-    return `Cek file 3D CAD (STP/STEP/STL/OBJ/SKP) langsung dari browser!
-100% Aman & Lokal tanpa instalasi software CAD berat.
-Kunjungi: ${window.location.href}`;
+    return `Halo, Evolusi 3D memiliki website viewer 3D yang bisa diakses untuk membuka dan melihat hasil scan Anda secara langsung:
+${window.location.href}
+
+Berikut file hasil 3D Scan wajah Anda:
+[Masukkan Link Download]
+
+Cara membuka file:
+1. Download file dari link di atas
+2. Buka website viewer di link yang tertera
+3. Klik tombol OPEN LOCAL 3D
+4. Pilih file yang sudah didownload
+5. Tunggu hingga model tampil di viewer
+
+Format yang didukung: STP, STEP, STL
+
+Jika ada kendala, silakan hubungi kami. Terima kasih.`;
+  }
+
+  function getWaContactUrl() {
+    const message = "Halo Evolusi 3D, saya ingin berkonsultasi terkait layanan 3D scanning. Mohon informasinya. Terima kasih.";
+    return `https://wa.me/6287857062457?text=${encodeURIComponent(message)}`;
   }
 
   function initEvoShell() {
@@ -849,6 +867,17 @@ Kunjungi: ${window.location.href}`;
           btnLangId.classList.remove("active");
         }
       });
+
+      // =========================
+      // WA CONTACT BUTTON
+      // =========================
+      const btnWaContact = $("btn-wa-contact");
+      if (btnWaContact) {
+        on(btnWaContact, "click", (event) => {
+          event.preventDefault();
+          window.open(getWaContactUrl(), "_blank", "noopener,noreferrer");
+        });
+      }
 
       // =========================
       // SHARE MENU
@@ -1063,7 +1092,7 @@ Kunjungi: ${window.location.href}`;
     if (textureThemeButton) {
       const updateTextureThemeLabel = (theme) => {
         const label =
-          theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+          theme === "dark" ? "Switch to light" : "Switch to dark";
 
         textureThemeButton.setAttribute("aria-label", label);
         textureThemeButton.setAttribute("title", label);
@@ -1446,7 +1475,18 @@ Kunjungi: ${window.location.href}`;
       if (dock && window.innerWidth <= 600) {
         dock.classList.remove('dock-open');
       }
-      
+
+      // Restore dock on desktop resize
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (dock && window.innerWidth > 600 && !dock.classList.contains('dock-open')) {
+            dock.classList.add('dock-open');
+          }
+        }, 150);
+      });
+
       console.log('[Rotation Controls] Setup complete');
     }
 
@@ -4614,24 +4654,6 @@ Kunjungi: ${window.location.href}`;
       if (openfilePanel) openfilePanel.classList.remove("active");
 
       try {
-        // Check for ZIP file (Texture Studio ZIP workflow)
-        const fileZip = files.find((f) => f.name.toLowerCase().endsWith(".zip"));
-
-        if (fileZip) {
-          // If ZIP is selected along with other files, prioritize ZIP
-          if (files.length > 1) {
-            showToast("info", "ZIP Terdeteksi", "Memproses file ZIP sebagai prioritas utama.", 3000);
-          }
-          await loadTextureStudioZip(fileZip);
-
-          const loadedFile = fileZip;
-          await recordUploadHistory(
-            loadedFile.name,
-            loadedFile.size / 1024 / 1024,
-          );
-          return;
-        }
-
         const file3mf = files.find((f) =>
           f.name.toLowerCase().endsWith(".3mf"),
         );
@@ -4642,54 +4664,6 @@ Kunjungi: ${window.location.href}`;
         const fileStl = files.find((f) =>
           f.name.toLowerCase().endsWith(".stl"),
         );
-        const fileSkp = files.find((f) =>
-          f.name.toLowerCase().endsWith(".skp"),
-        );
-        const fileObj = files.find((f) =>
-          f.name.toLowerCase().endsWith(".obj"),
-        );
-        const fileMtl = files.find((f) =>
-          f.name.toLowerCase().endsWith(".mtl"),
-        );
-        const filePng = files.find((f) =>
-          f.name.toLowerCase().endsWith(".png") || f.name.toLowerCase().endsWith(".jpg") || f.name.toLowerCase().endsWith(".jpeg"),
-        );
-
-        // Handle sequential MTL upload (OBJ already loaded)
-        if (fileMtl && !fileObj && objWorkflowActive) {
-          const mtlText = await fileMtl.text();
-          // A texture selected together with the MTL must be resolvable too, so
-          // the loader can map every map_Kd reference it declares.
-          const additions = [fileMtl, filePng]
-            .filter(Boolean)
-            .filter((file) => !objAssetFiles.some((existing) => existing.name === file.name));
-          if (additions.length) objAssetFiles = objAssetFiles.concat(additions);
-          await loadMTLForOBJ(mtlText, fileMtl.name);
-          return;
-        }
-
-        // Handle sequential texture upload (OBJ already loaded)
-        if (filePng && !fileObj && !fileMtl && objWorkflowActive) {
-          if (isNativeObjTextureFile(filePng)) {
-            // This is the image the MTL already references, so it is mapped per
-            // material through map_Kd instead of overriding every material.
-            if (!objAssetFiles.some((file) => file.name === filePng.name)) {
-              objAssetFiles = objAssetFiles.concat([filePng]);
-            }
-            await loadOBJ(objSourceText, mtlSourceText, objSourceFileName, objAssetFiles);
-            showToast(
-              "success",
-              "Texture Bawaan",
-              `Texture <strong>${escapeHtml(filePng.name)}</strong> dipetakan sesuai UV dan map_Kd dari MTL.`,
-              5000,
-            );
-          } else {
-            const texture = await loadImageFileTexture(filePng);
-            activeMapImage = texture.image;
-            applyPNGToOBJMaterials(texture, filePng.name, true);
-          }
-          return;
-        }
 
         if (fileGlb) {
           const buf = await fileGlb.arrayBuffer();
@@ -4703,40 +4677,14 @@ Kunjungi: ${window.location.href}`;
         } else if (fileStl) {
           const buf = await fileStl.arrayBuffer();
           loadSTLBuffer(buf, fileStl.name);
-        } else if (fileSkp) {
-          const buf = await fileSkp.arrayBuffer();
-          loadSKPBuffer(buf, fileSkp.name);
-        } else if (fileObj) {
-          const objText = await fileObj.text();
-          const mtlText = fileMtl ? await fileMtl.text() : null;
-          // Every selected file is handed to the loader so the MTL texture
-          // references can be resolved against them.
-          await loadOBJ(objText, mtlText, fileObj.name, files);
-
-          if (filePng) {
-            if (isNativeObjTextureFile(filePng)) {
-              // Already mapped per material while the OBJ was parsed; replacing
-              // it here would discard the MTL's own texture assignment.
-              showToast(
-                "success",
-                "Texture Bawaan",
-                `Texture <strong>${escapeHtml(filePng.name)}</strong> dipetakan sesuai UV dan map_Kd dari MTL.`,
-                5000,
-              );
-            } else {
-              const texture = await loadImageFileTexture(filePng);
-              activeMapImage = texture.image;
-              applyPNGToOBJMaterials(texture, filePng.name, true);
-            }
-          }
         } else {
           throw new Error(
-            "Format file tidak didukung. Gunakan format STP, STEP, STL, OBJ, SKP, 3MF, atau GLB.",
+            "Format file tidak didukung. Gunakan format STP, STEP, STL, GLB, IGS, IGES, atau 3MF.",
           );
         }
 
         const loadedFile =
-          fileGlb || file3mf || fileCad || fileStl || fileSkp || fileObj;
+          fileGlb || file3mf || fileCad || fileStl;
         if (loadedFile) {
           await recordUploadHistory(
             loadedFile.name,
@@ -4792,11 +4740,6 @@ Kunjungi: ${window.location.href}`;
           await loadStepOrIgesBuffer(buf, name);
         } else if (/\.stl$/i.test(url)) {
           loadSTLBuffer(buf, name);
-        } else if (/\.zip$/i.test(url)) {
-          // For ZIP samples, create a File object and use the ZIP loader
-          const blob = new Blob([buf], { type: "application/zip" });
-          const zipFile = new File([blob], name, { type: "application/zip" });
-          await loadTextureStudioZip(zipFile);
         } else {
           throw new Error("Format sample tidak dikenal.");
         }
@@ -4815,7 +4758,7 @@ Kunjungi: ${window.location.href}`;
     }
 
     on(btnSampleCad, "click", () =>
-      fetchAndLoadSample("./sample/sample_evolusi.zip", "sample_evolusi.zip"),
+      fetchAndLoadSample("./sample/sample_box.stp", "sample_box.stp"),
     );
     on(btnSampleStl, "click", () =>
       fetchAndLoadSample("./sample/sample_logo_evolusi.stl", "sample_logo_evolusi.stl"),

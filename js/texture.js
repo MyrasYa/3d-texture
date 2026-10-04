@@ -1354,6 +1354,27 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       modelBounds.min.copy(newBox.min);
       modelBounds.max.copy(newBox.max);
       
+      // Update grid position to match model bottom
+      if (gridHelper && gridHelper.visible) {
+        gridHelper.position.y = modelBounds.min.y;
+      }
+      
+      // Update bounding box if visible
+      const chkBoundingBox = $("chk-boundingbox");
+      const chkBoundingBoxMobile = $("chk-boundingbox-mobile");
+      if ((chkBoundingBox && chkBoundingBox.checked) || (chkBoundingBoxMobile && chkBoundingBoxMobile.checked)) {
+        createBoundingBox();
+        if (boundingBoxHelper) {
+          boundingBoxHelper.visible = true;
+        }
+        
+        const chkDimensions = $("chk-dimensions");
+        const chkDimensionsMobile = $("chk-dimensions-mobile");
+        if ((chkDimensions && chkDimensions.checked) || (chkDimensionsMobile && chkDimensionsMobile.checked)) {
+          createDimensionLabels();
+        }
+      }
+      
       console.log('[Auto-Center] Model centered to origin (0,0,0)');
       console.log('[Auto-Center] Final position:', currentGroup.position);
       showToast("success", "Model Di-Center", "Model otomatis di-center ke origin (0,0,0).", 2000);
@@ -3031,6 +3052,152 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       camera.fov = readBool(chkPerspective) ? 45 : 30;
       camera.updateProjectionMatrix();
     });
+
+    // Mobile viewport controls
+    const chkWireframeMobile = $("chk-wireframe-mobile");
+    const chkEdgesMobile = $("chk-edges-mobile");
+    const chkPerspectiveMobile = $("chk-perspective-mobile");
+    const chkGridMobile = $("chk-grid-mobile");
+    const chkBoundingBoxMobile = $("chk-boundingbox-mobile");
+    const chkDimensionsMobile = $("chk-dimensions-mobile");
+
+    // Sync desktop and mobile checkboxes
+    function syncCheckboxes(source, target) {
+      if (source && target) {
+        target.checked = source.checked;
+      }
+    }
+
+    // Grid floor toggle (desktop)
+    const chkGrid = $("chk-grid");
+    on(chkGrid, "change", () => {
+      if (gridHelper) {
+        gridHelper.visible = readBool(chkGrid);
+        if (gridHelper.visible && currentGroup) {
+          const box = new THREE.Box3().setFromObject(currentGroup);
+          gridHelper.position.y = box.min.y;
+        }
+      }
+      syncCheckboxes(chkGrid, chkGridMobile);
+    });
+
+    // Grid floor toggle (mobile)
+    on(chkGridMobile, "change", () => {
+      if (gridHelper) {
+        gridHelper.visible = readBool(chkGridMobile);
+        if (gridHelper.visible && currentGroup) {
+          const box = new THREE.Box3().setFromObject(currentGroup);
+          gridHelper.position.y = box.min.y;
+        }
+      }
+      syncCheckboxes(chkGridMobile, chkGrid);
+    });
+
+    // Bounding box toggle (desktop)
+    const chkBoundingBox = $("chk-boundingbox");
+    on(chkBoundingBox, "change", () => {
+      if (readBool(chkBoundingBox) && currentGroup) {
+        createBoundingBox();
+        if (boundingBoxHelper) {
+          boundingBoxHelper.visible = true;
+        }
+        const chkDimensions = $("chk-dimensions");
+        if (chkDimensions && chkDimensions.checked) {
+          createDimensionLabels();
+        }
+      } else if (boundingBoxHelper) {
+        boundingBoxHelper.visible = false;
+        dimensionSprites.forEach(sprite => sprite.visible = false);
+      }
+      syncCheckboxes(chkBoundingBox, chkBoundingBoxMobile);
+    });
+
+    // Bounding box toggle (mobile)
+    on(chkBoundingBoxMobile, "change", () => {
+      if (readBool(chkBoundingBoxMobile) && currentGroup) {
+        createBoundingBox();
+        if (boundingBoxHelper) {
+          boundingBoxHelper.visible = true;
+        }
+        if (chkDimensionsMobile && chkDimensionsMobile.checked) {
+          createDimensionLabels();
+        }
+      } else if (boundingBoxHelper) {
+        boundingBoxHelper.visible = false;
+        dimensionSprites.forEach(sprite => sprite.visible = false);
+      }
+      syncCheckboxes(chkBoundingBoxMobile, chkBoundingBox);
+    });
+
+    // Dimension labels toggle (desktop)
+    const chkDimensions = $("chk-dimensions");
+    on(chkDimensions, "change", () => {
+      if (readBool(chkDimensions)) {
+        if (!boundingBoxHelper || !boundingBoxHelper.visible) {
+          if (chkBoundingBox) {
+            chkBoundingBox.checked = true;
+            createBoundingBox();
+            if (boundingBoxHelper) {
+              boundingBoxHelper.visible = true;
+            }
+          }
+        }
+        createDimensionLabels();
+        dimensionSprites.forEach(sprite => sprite.visible = true);
+      } else {
+        dimensionSprites.forEach(sprite => sprite.visible = false);
+      }
+      syncCheckboxes(chkDimensions, chkDimensionsMobile);
+    });
+
+    // Dimension labels toggle (mobile)
+    on(chkDimensionsMobile, "change", () => {
+      if (readBool(chkDimensionsMobile)) {
+        if (!boundingBoxHelper || !boundingBoxHelper.visible) {
+          if (chkBoundingBoxMobile) {
+            chkBoundingBoxMobile.checked = true;
+            createBoundingBox();
+            if (boundingBoxHelper) {
+              boundingBoxHelper.visible = true;
+            }
+          }
+        }
+        createDimensionLabels();
+        dimensionSprites.forEach(sprite => sprite.visible = true);
+      } else {
+        dimensionSprites.forEach(sprite => sprite.visible = false);
+      }
+      syncCheckboxes(chkDimensionsMobile, chkDimensions);
+    });
+
+    // Sync other viewport controls
+    on(chkWireframeMobile, "change", () => {
+      if (activeShaderMaterial) {
+        activeShaderMaterial.wireframe = readBool(chkWireframeMobile);
+      }
+      syncCheckboxes(chkWireframeMobile, chkWireframe);
+    });
+
+    on(chkEdgesMobile, "change", () => {
+      if (!currentGroup) return;
+      currentGroup.traverse((child) => {
+        if (child.name === "cad_edge" || child.isLine || child.isLineSegments) {
+          child.visible = readBool(chkEdgesMobile);
+        }
+      });
+      syncCheckboxes(chkEdgesMobile, chkEdges);
+    });
+
+    on(chkPerspectiveMobile, "change", () => {
+      camera.fov = readBool(chkPerspectiveMobile) ? 45 : 30;
+      camera.updateProjectionMatrix();
+      syncCheckboxes(chkPerspectiveMobile, chkPerspective);
+    });
+
+    // Sync from desktop to mobile
+    on(chkWireframe, "change", () => syncCheckboxes(chkWireframe, chkWireframeMobile));
+    on(chkEdges, "change", () => syncCheckboxes(chkEdges, chkEdgesMobile));
+    on(chkPerspective, "change", () => syncCheckboxes(chkPerspective, chkPerspectiveMobile));
 
     // --- MODEL TRANSFORM (rotation + world-axis flip) ---
     // Flips are world-space mirrors applied through the model's own bounding-box
@@ -5312,6 +5479,103 @@ ${trianglesXml}        </triangles>
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
+
+    // =========================
+    // GRID FLOOR, BOUNDING BOX & DIMENSION LABELS
+    // =========================
+    let gridHelper = null;
+    let boundingBoxHelper = null;
+    let dimensionSprites = [];
+
+    function createGridFloor() {
+      if (gridHelper) {
+        scene.remove(gridHelper);
+      }
+      
+      const size = 1000;
+      const divisions = 20;
+      const colorCenterLine = 0xfbc861;
+      const colorGrid = 0x444444;
+      
+      gridHelper = new THREE.GridHelper(size, divisions, colorCenterLine, colorGrid);
+      gridHelper.position.y = 0;
+      gridHelper.material.opacity = 0.3;
+      gridHelper.material.transparent = true;
+      gridHelper.visible = false;
+      scene.add(gridHelper);
+    }
+
+    function createBoundingBox() {
+      if (boundingBoxHelper) {
+        scene.remove(boundingBoxHelper);
+      }
+      
+      if (!currentGroup) return;
+      
+      const box = new THREE.Box3().setFromObject(currentGroup);
+      boundingBoxHelper = new THREE.Box3Helper(box, 0xfbc861);
+      boundingBoxHelper.visible = false;
+      scene.add(boundingBoxHelper);
+      
+      return box;
+    }
+
+    function createDimensionLabels() {
+      dimensionSprites.forEach(sprite => scene.remove(sprite));
+      dimensionSprites = [];
+      
+      if (!currentGroup || !boundingBoxHelper || !boundingBoxHelper.visible) return;
+      
+      const box = new THREE.Box3().setFromObject(currentGroup);
+      const min = box.min;
+      const max = box.max;
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      
+      const createTextSprite = (text, position) => {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.width = 256;
+        canvas.height = 64;
+        
+        context.fillStyle = 'rgba(0, 0, 0, 0.7)';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        
+        context.font = 'bold 32px Arial';
+        context.fillStyle = '#fbc861';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(text, canvas.width / 2, canvas.height / 2);
+        
+        const texture = new THREE.CanvasTexture(canvas);
+        const material = new THREE.SpriteMaterial({ map: texture });
+        const sprite = new THREE.Sprite(material);
+        sprite.position.copy(position);
+        sprite.scale.set(50, 12.5, 1);
+        
+        return sprite;
+      };
+      
+      const widthLabel = createTextSprite(
+        `W: ${size.x.toFixed(1)}`,
+        new THREE.Vector3((min.x + max.x) / 2, min.y - 20, min.z - 20)
+      );
+      
+      const heightLabel = createTextSprite(
+        `H: ${size.y.toFixed(1)}`,
+        new THREE.Vector3(max.x + 20, (min.y + max.y) / 2, min.z - 20)
+      );
+      
+      const depthLabel = createTextSprite(
+        `D: ${size.z.toFixed(1)}`,
+        new THREE.Vector3(max.x + 20, min.y - 20, (min.z + max.z) / 2)
+      );
+      
+      dimensionSprites.push(widthLabel, heightLabel, depthLabel);
+      dimensionSprites.forEach(sprite => scene.add(sprite));
+    }
+
+    createGridFloor();
 
     function animate() {
       requestAnimationFrame(animate);

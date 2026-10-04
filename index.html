@@ -239,7 +239,7 @@
     <!-- Compact Rotation Control Dock -->
     <div class="rotation-control-dock dock-open" id="rotation-control-dock">
       <div class="dock-header">
-        <span class="dock-title">ROTATION</span>
+        <span class="dock-title" id="dock-title-text">CONTROLS</span>
         <button class="dock-toggle" id="dock-toggle" aria-label="Toggle rotation controls">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="18 15 12 9 6 15"></polyline>
@@ -289,6 +289,35 @@
             <span>Axis</span>
           </button>
         </div>
+        
+        <!-- Viewport Options (Mobile Only) -->
+        <div class="viewport-options-mobile mobile-only">
+          <div class="viewport-options-title">VIEWPORT OPTIONS</div>
+          <label class="viewport-ctrl-item">
+            <input type="checkbox" id="chk-wireframe-mobile" />
+            <span data-i18n="wireframe">Wireframe</span>
+          </label>
+          <label class="viewport-ctrl-item">
+            <input type="checkbox" id="chk-edges-mobile" checked />
+            <span data-i18n="edges">CAD Edges</span>
+          </label>
+          <label class="viewport-ctrl-item">
+            <input type="checkbox" id="chk-perspective-mobile" checked />
+            <span data-i18n="perspective">Perspective</span>
+          </label>
+          <label class="viewport-ctrl-item">
+            <input type="checkbox" id="chk-grid-mobile" />
+            <span data-i18n="gridFloor">Grid Floor</span>
+          </label>
+          <label class="viewport-ctrl-item">
+            <input type="checkbox" id="chk-boundingbox-mobile" />
+            <span data-i18n="boundingBox">Bounding Box</span>
+          </label>
+          <label class="viewport-ctrl-item">
+            <input type="checkbox" id="chk-dimensions-mobile" />
+            <span data-i18n="dimensionLabels">Dimension Labels</span>
+          </label>
+        </div>
       </div>
     </div>
 
@@ -311,6 +340,18 @@
         <label class="viewport-ctrl-item">
           <input type="checkbox" id="chk-perspective" checked />
           <span id="lbl-perspective" data-i18n="perspective">Perspective</span>
+        </label>
+        <label class="viewport-ctrl-item desktop-only">
+          <input type="checkbox" id="chk-grid" />
+          <span data-i18n="gridFloor">Grid</span>
+        </label>
+        <label class="viewport-ctrl-item desktop-only">
+          <input type="checkbox" id="chk-boundingbox" />
+          <span data-i18n="boundingBox">Bounds</span>
+        </label>
+        <label class="viewport-ctrl-item desktop-only">
+          <input type="checkbox" id="chk-dimensions" />
+          <span data-i18n="dimensionLabels">Dims</span>
         </label>
       </div>
 

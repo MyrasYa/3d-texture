@@ -205,6 +205,18 @@ body.texture-page {
   grid-template-columns: minmax(140px, 1fr) auto minmax(140px, 1fr);
   align-items: center;
   padding: 0 16px;
+  animation: header-slide-down 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes header-slide-down {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .header-left,
@@ -421,6 +433,18 @@ html[data-theme="light"] .theme-icon-moon {
   letter-spacing: 0.5px;
   transition: all 0.2s ease;
   text-decoration: none;
+  animation: btn-fade-in 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+}
+
+@keyframes btn-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .btn-top-action:hover {
@@ -448,6 +472,7 @@ html[data-theme="light"] .theme-icon-moon {
   gap: 8px;
 
   transition: all 0.2s ease;
+  animation: btn-fade-in 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.35s both;
 }
 
 .btn-reset-action:hover {
@@ -1134,6 +1159,18 @@ html[data-theme="light"] .theme-icon-moon {
 
   z-index: 20;
   pointer-events: none;
+  animation: bottom-controls-fade-in 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.4s both;
+}
+
+@keyframes bottom-controls-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .viewport-bottom-controls {
@@ -1183,6 +1220,18 @@ html[data-theme="light"] .theme-icon-moon {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 0 15px;
+  animation: footer-slide-up 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes footer-slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .footer-left,
@@ -3729,6 +3778,18 @@ html[data-theme="light"]
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(10px);
   transition: all 0.3s ease;
+  animation: dock-fade-in 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+}
+
+@keyframes dock-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .rotation-control-dock .dock-header {

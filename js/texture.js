@@ -1466,8 +1466,8 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           toggleAxisHelper();
         });
       }
-      
-      // Dock toggle (mobile)
+
+      // Dock toggle (all screen sizes)
       const dockToggle = document.getElementById('dock-toggle');
       const dock = document.getElementById('rotation-control-dock');
       if (dockToggle && dock) {
@@ -1475,20 +1475,6 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           dock.classList.toggle('dock-open');
         });
       }
-      if (dock && window.innerWidth <= 600) {
-        dock.classList.remove('dock-open');
-      }
-
-      // Restore dock on desktop resize
-      let resizeTimer;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-          if (dock && window.innerWidth > 600 && !dock.classList.contains('dock-open')) {
-            dock.classList.add('dock-open');
-          }
-        }, 150);
-      });
 
       console.log('[Rotation Controls] Setup complete');
     }

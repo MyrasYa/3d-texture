@@ -1360,17 +1360,17 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       }
       
       // Update bounding box if visible
-      const chkBoundingBox = $("chk-boundingbox");
-      const chkBoundingBoxMobile = $("chk-boundingbox-mobile");
-      if ((chkBoundingBox && chkBoundingBox.checked) || (chkBoundingBoxMobile && chkBoundingBoxMobile.checked)) {
+      const chkBoundingBoxEl = $("chk-boundingbox");
+      const chkBoundingBoxMobileEl = $("chk-boundingbox-mobile");
+      if ((chkBoundingBoxEl && chkBoundingBoxEl.checked) || (chkBoundingBoxMobileEl && chkBoundingBoxMobileEl.checked)) {
         createBoundingBox();
         if (boundingBoxHelper) {
           boundingBoxHelper.visible = true;
         }
         
-        const chkDimensions = $("chk-dimensions");
-        const chkDimensionsMobile = $("chk-dimensions-mobile");
-        if ((chkDimensions && chkDimensions.checked) || (chkDimensionsMobile && chkDimensionsMobile.checked)) {
+        const chkDimensionsEl = $("chk-dimensions");
+        const chkDimensionsMobileEl = $("chk-dimensions-mobile");
+        if ((chkDimensionsEl && chkDimensionsEl.checked) || (chkDimensionsMobileEl && chkDimensionsMobileEl.checked)) {
           createDimensionLabels();
         }
       }
@@ -3101,7 +3101,6 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         if (boundingBoxHelper) {
           boundingBoxHelper.visible = true;
         }
-        const chkDimensions = $("chk-dimensions");
         if (chkDimensions && chkDimensions.checked) {
           createDimensionLabels();
         }

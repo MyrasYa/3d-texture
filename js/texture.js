@@ -1279,7 +1279,13 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
     let gridHelper = new THREE.GridHelper(500, 50, 0xfbc861, 0x22222a);
     gridHelper.position.y = 0;
-    // GridHelper not added to scene in Texture Studio (removed per PRD)
+    gridHelper.material.opacity = 0.3;
+    gridHelper.material.transparent = true;
+    gridHelper.visible = false;
+    scene.add(gridHelper);
+    
+    let boundingBoxHelper = null;
+    let dimensionSprites = [];
 
     // Initialize interaction systems
     setupRotationControls();
@@ -5482,10 +5488,6 @@ ${trianglesXml}        </triangles>
     // =========================
     // GRID FLOOR, BOUNDING BOX & DIMENSION LABELS
     // =========================
-    let gridHelper = null;
-    let boundingBoxHelper = null;
-    let dimensionSprites = [];
-
     function createGridFloor() {
       if (gridHelper) {
         scene.remove(gridHelper);

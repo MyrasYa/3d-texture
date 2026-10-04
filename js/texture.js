@@ -788,11 +788,14 @@
     }
 
     modal.style.display = "flex";
+    requestAnimationFrame(() => modal.classList.add("active"));
   }
 
   function closeCategoryModal() {
     const modal = $("categoryModal");
-    if (modal) modal.style.display = "none";
+    if (!modal) return;
+    modal.classList.remove("active");
+    setTimeout(() => { modal.style.display = "none"; }, 250);
   }
 
   function toggleVersionDropdown() {

@@ -3116,6 +3116,22 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       }
       syncCheckboxes(chkBoundingBox, chkBoundingBoxMobile);
     });
+    const chkBoundingBox = $("chk-boundingbox");
+    on(chkBoundingBox, "change", () => {
+      if (readBool(chkBoundingBox) && currentGroup) {
+        createBoundingBox();
+        if (boundingBoxHelper) {
+          boundingBoxHelper.visible = true;
+        }
+        if (chkDimensions && chkDimensions.checked) {
+          createDimensionLabels();
+        }
+      } else if (boundingBoxHelper) {
+        boundingBoxHelper.visible = false;
+        dimensionSprites.forEach(sprite => sprite.visible = false);
+      }
+      syncCheckboxes(chkBoundingBox, chkBoundingBoxMobile);
+    });
 
     // Bounding box toggle (mobile)
     on(chkBoundingBoxMobile, "change", () => {
@@ -5488,24 +5504,6 @@ ${trianglesXml}        </triangles>
     // =========================
     // GRID FLOOR, BOUNDING BOX & DIMENSION LABELS
     // =========================
-    function createGridFloor() {
-      if (gridHelper) {
-        scene.remove(gridHelper);
-      }
-      
-      const size = 1000;
-      const divisions = 20;
-      const colorCenterLine = 0xfbc861;
-      const colorGrid = 0x444444;
-      
-      gridHelper = new THREE.GridHelper(size, divisions, colorCenterLine, colorGrid);
-      gridHelper.position.y = 0;
-      gridHelper.material.opacity = 0.3;
-      gridHelper.material.transparent = true;
-      gridHelper.visible = false;
-      scene.add(gridHelper);
-    }
-
     function createBoundingBox() {
       if (boundingBoxHelper) {
         scene.remove(boundingBoxHelper);
@@ -5533,50 +5531,59 @@ ${trianglesXml}        </triangles>
       const size = new THREE.Vector3();
       box.getSize(size);
       
+      // Convert to cm (assuming 1 unit = 1 cm)
+      const toCM = (val) => val.toFixed(1);
+      
       const createTextSprite = (text, position) => {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         canvas.width = 256;
-        canvas.height = 64;
+        canvas.height = 80;
         
-        context.fillStyle = 'rgba(0, 0, 0, 0.7)';
+        context.fillStyle = 'rgba(0, 0, 0, 0.85)';
         context.fillRect(0, 0, canvas.width, canvas.height);
         
-        context.font = 'bold 32px Arial';
+        context.strokeStyle = '#fbc861';
+        context.lineWidth = 3;
+        context.strokeRect(0, 0, canvas.width, canvas.height);
+        
+        context.font = 'bold 36px Arial';
         context.fillStyle = '#fbc861';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
         context.fillText(text, canvas.width / 2, canvas.height / 2);
         
         const texture = new THREE.CanvasTexture(canvas);
-        const material = new THREE.SpriteMaterial({ map: texture });
+        const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
         const sprite = new THREE.Sprite(material);
         sprite.position.copy(position);
-        sprite.scale.set(50, 12.5, 1);
+        sprite.scale.set(60, 18, 1);
+        sprite.renderOrder = 999;
         
         return sprite;
       };
       
       const widthLabel = createTextSprite(
-        `W: ${size.x.toFixed(1)}`,
-        new THREE.Vector3((min.x + max.x) / 2, min.y - 20, min.z - 20)
+        `${toCM(size.x)} cm`,
+        new THREE.Vector3((min.x + max.x) / 2, min.y - 30, min.z - 30)
       );
       
       const heightLabel = createTextSprite(
-        `H: ${size.y.toFixed(1)}`,
-        new THREE.Vector3(max.x + 20, (min.y + max.y) / 2, min.z - 20)
+        `${toCM(size.y)} cm`,
+        new THREE.Vector3(max.x + 30, (min.y + max.y) / 2, min.z - 30)
       );
       
       const depthLabel = createTextSprite(
-        `D: ${size.z.toFixed(1)}`,
-        new THREE.Vector3(max.x + 20, min.y - 20, (min.z + max.z) / 2)
+        `${toCM(size.z)} cm`,
+        new THREE.Vector3(max.x + 30, min.y - 30, (min.z + max.z) / 2)
       );
       
       dimensionSprites.push(widthLabel, heightLabel, depthLabel);
-      dimensionSprites.forEach(sprite => scene.add(sprite));
+      dimensionSprites.forEach(sprite => {
+        sprite.visible = true;
+        scene.add(sprite);
+      });
     }
-
-    createGridFloor();
 
     function animate() {
       requestAnimationFrame(animate);

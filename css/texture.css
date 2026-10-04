@@ -1232,6 +1232,47 @@ html[data-theme="light"] .theme-icon-moon {
   margin-bottom: 4px;
 }
 
+.viewport-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.viewport-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+  font-size: 9px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.viewport-option-card:hover {
+  background: var(--control-hover-bg);
+  border-color: var(--accent-yellow);
+}
+
+.viewport-option-card input[type="checkbox"] {
+  cursor: pointer;
+  accent-color: var(--accent-yellow);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.viewport-option-card span {
+  font-weight: 600;
+}
+
 @media (max-width: 600px) {
   .desktop-only {
     display: none !important;

@@ -103,10 +103,21 @@ body.texture-page {
   font-size: 12px;
   line-height: 1.4;
   /* app.css declares the slide-down here too; loaded after it, this wins */
-  animation: none;
+  animation: toast-slide-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   color: #ffffff;
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .toast-item.success {
@@ -459,7 +470,7 @@ html[data-theme="light"] .theme-icon-moon {
   flex-direction: column;
   border-radius: 8px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
-  transition: none;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
   opacity: 0;
   pointer-events: none;
 }
@@ -978,6 +989,11 @@ html[data-theme="light"] .theme-icon-moon {
   background: var(--accent-yellow);
   cursor: pointer;
   border: none;
+  transition: transform 0.15s ease;
+}
+
+.sidebar-panel input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
 }
 
 .sidebar-panel input[type="range"]::-moz-range-thumb {
@@ -987,6 +1003,11 @@ html[data-theme="light"] .theme-icon-moon {
   background: var(--accent-yellow);
   cursor: pointer;
   border: none;
+  transition: transform 0.15s ease;
+}
+
+.sidebar-panel input[type="range"]::-moz-range-thumb:hover {
+  transform: scale(1.2);
 }
 
 .sidebar-panel input[type="number"],
@@ -1438,6 +1459,12 @@ html[data-theme="light"] .theme-icon-moon {
   justify-content: center;
   align-items: center;
   z-index: 100;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.modal.active {
+  opacity: 1;
 }
 
 .modal-content {
@@ -1450,6 +1477,12 @@ html[data-theme="light"] .theme-icon-moon {
   border: 1px solid var(--border-color);
   border-top: 3px solid var(--accent-yellow);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+  transform: scale(0.95);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal.active .modal-content {
+  transform: scale(1);
 }
 
 .modal-header {
@@ -1531,6 +1564,13 @@ html[data-theme="light"] .theme-icon-moon {
   align-items: center;
   justify-content: center;
   gap: 16px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.loading-overlay.active,
+#loading-overlay.active {
+  opacity: 1;
 }
 
 .spinner {
@@ -1625,7 +1665,11 @@ html[data-theme="light"] .burger-btn {
 }
 
 html[data-theme="light"] .wa-btn {
-  color: #25d366;
+  color: #25d366 !important;
+}
+
+html[data-theme="light"] .wa-btn:hover {
+  color: #25d366 !important;
 }
 
 html[data-theme="light"] .header-control-btn:hover,
@@ -2875,7 +2919,7 @@ html[data-theme="light"] .texture-page #openfile-panel .stl-counter-value {
   pointer-events: none;
 
   transform: translateX(-400px);
-  transition: none;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
 }
 
 .texture-page #openfile-panel.active {
@@ -3421,12 +3465,64 @@ html[data-theme="light"] .btn-export:hover:not(:disabled) {
   transform: none !important;
 }
 
-.lang-switch-btn:not(.active):hover {
-  background: transparent !important;
+/* Language switch buttons */
+.lang-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  min-height: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--control-bg);
+  color: var(--text-white);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
 
-  border-color: transparent !important;
+.lang-switch-btn:hover {
+  background: var(--control-hover-bg);
+  border-color: var(--accent-yellow);
+  color: var(--accent-yellow);
+}
 
-  color: var(--text-muted) !important;
+.lang-switch-btn.active {
+  background: var(--accent-yellow);
+  border-color: var(--accent-yellow);
+  color: #0a0a0c;
+}
+
+.lang-switch-btn.active:hover {
+  background: #d4a843;
+  border-color: #d4a843;
+  color: #0a0a0c;
+}
+
+html[data-theme="light"] .lang-switch-btn {
+  background: #f5f5f7;
+  border-color: #d8dce3;
+  color: #17181b;
+}
+
+html[data-theme="light"] .lang-switch-btn:hover {
+  background: #ffffff;
+  border-color: #c79a3b;
+  color: #c79a3b;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+}
+
+html[data-theme="light"] .lang-switch-btn.active {
+  background: #c79a3b;
+  border-color: #c79a3b;
+  color: #ffffff;
+}
+
+html[data-theme="light"] .lang-switch-btn.active:hover {
+  background: #b8892e;
+  border-color: #b8892e;
+  color: #ffffff;
 }
 
 .header-control-btn:hover,
@@ -3817,12 +3913,14 @@ html[data-theme="light"]
   border-radius: 10px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transform: scale(0.8);
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 50;
 }
 
 .interaction-indicator.visible {
   opacity: 1;
+  transform: scale(1);
 }
 
 .interaction-indicator svg {
@@ -4144,6 +4242,69 @@ html[data-theme="light"] #btn-toggle-rotate.active {
     min-height: 15px !important;
     flex-basis: 15px !important;
   }
+}
+
+/* =========================================================
+   SMOOTH TRANSITIONS FOR INTERACTIVITY
+   GPU-accelerated only (transform, opacity) for performance
+   ========================================================= */
+
+.rotation-control-dock .dock-btn {
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.rotation-control-dock .dock-btn:active {
+  transform: scale(0.96);
+}
+
+.rotation-control-dock .dock-toggle:active {
+  transform: scale(0.92);
+}
+
+.btn-export:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-upload:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-sample:active,
+.btn-sample-file:active {
+  transform: scale(0.97);
+}
+
+.btn-top-action:active {
+  transform: scale(0.97);
+}
+
+.btn-reset-action:active {
+  transform: scale(0.97);
+}
+
+.version-btn:active {
+  transform: scale(0.96);
+}
+
+.header-control-btn:active,
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.lang-switch-btn:active {
+  transform: scale(0.95);
+}
+
+.preset-swatch {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.section-box {
+  transition: border-color 0.2s ease;
+}
+
+.format-badge {
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 /* =========================================================

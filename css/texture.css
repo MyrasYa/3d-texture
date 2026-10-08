@@ -77,6 +77,133 @@ body.texture-page {
   background: var(--canvas-bg);
 }
 
+.canvas-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.canvas-hint.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.canvas-hint-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 48px;
+  background: rgba(251, 200, 97, 0.05);
+  border: 2px dashed rgba(251, 200, 97, 0.3);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+}
+
+.canvas-hint:hover .canvas-hint-content {
+  background: rgba(251, 200, 97, 0.1);
+  border-color: rgba(251, 200, 97, 0.5);
+  transform: scale(1.02);
+}
+
+.canvas-hint.drag-active .canvas-hint-content {
+  background: rgba(251, 200, 97, 0.15);
+  border-color: var(--accent-yellow);
+  transform: scale(1.05);
+}
+
+.canvas-hint.drag-active .canvas-hint-icon {
+  opacity: 1;
+  transform: translateY(-6px);
+}
+
+.canvas-hint-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.canvas-hint-sample .btn-sample-file {
+  font-size: 12px;
+  padding: 8px 16px;
+  justify-content: center;
+}
+
+.canvas-hint-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--accent-yellow);
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.canvas-hint:hover .canvas-hint-icon {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.canvas-hint-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent-yellow);
+  letter-spacing: 0.5px;
+}
+
+.canvas-hint-subtext {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .canvas-hint-content {
+    padding: 24px 32px;
+    gap: 10px;
+  }
+  
+  .canvas-hint-icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .canvas-hint-text {
+    font-size: 17px;
+  }
+  
+  .canvas-hint-subtext {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .canvas-hint-content {
+    padding: 20px 24px;
+    gap: 8px;
+  }
+  
+  .canvas-hint-icon {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .canvas-hint-text {
+    font-size: 15px;
+  }
+  
+  .canvas-hint-subtext {
+    font-size: 11px;
+  }
+}
+
 .toast-container {
   position: fixed;
   top: 65px;

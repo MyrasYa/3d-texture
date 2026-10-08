@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  console.log('[Texture Studio] Script loaded');
+  console.log("[Texture Studio] Script loaded");
 
   const $ = (id) => document.getElementById(id);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -109,7 +109,7 @@
 
       panelPatternTitle: "POLA & TEKSTUR 3D",
 
-      displacement: "// PETA DISPLACEMENT",
+      displacement: "PETA DISPLACEMENT",
 
       clearPattern: "Hapus Pola",
       uploadCustom: "Unggah Custom Map (PNG/JPG)",
@@ -120,7 +120,7 @@
       // =========================
       // PROJECTION
       // =========================
-      projection: "// MODE PROYEKSI",
+      projection: "MODE PROYEKSI",
 
       projectionTriplanar: "Triplanar (Rekomendasi 3D)",
       projectionCubic: "Cubic (Box Mapping)",
@@ -135,7 +135,7 @@
       // =========================
       // DEPTH / DISPLACEMENT
       // =========================
-      depth: "// KEDALAMAN TEKSTUR (ILUSI 3D)",
+      depth: "KEDALAMAN TEKSTUR (ILUSI 3D)",
       amplitude: "Tinggi Tekstur / Amplitude (mm)",
 
       invert: "Invert (Deboss / Cekung)",
@@ -144,12 +144,13 @@
       // =========================
       // TRANSFORM
       // =========================
-      transform: "// TRANSFORMASI MODEL",
+      transform: "TRANSFORMASI MODEL",
 
       transformModel: "Transform Model",
 
       autoOrient: "Auto Orient",
-      autoOrientDesc: "Analisis orientasi model dan putar otomatis menghadap kamera",
+      autoOrientDesc:
+        "Analisis orientasi model dan putar otomatis menghadap kamera",
 
       lockUv: "Lock U-V",
 
@@ -162,15 +163,16 @@
       rotation: "Rotasi Model (°)",
 
       // =========================
-      // 3D SCAN MODE  
+      // 3D SCAN MODE
       // =========================
       scanMode: "Mode 3D Scan (Optimal untuk model hasil scan wajah/organik)",
-      scanModeDesc: "Mengoptimalkan texture mapping dan warna untuk model hasil 3D scanning. Gunakan untuk wajah, tubuh, atau objek organik yang sudah memiliki tekstur.",
+      scanModeDesc:
+        "Mengoptimalkan texture mapping dan warna untuk model hasil 3D scanning. Gunakan untuk wajah, tubuh, atau objek organik yang sudah memiliki tekstur.",
 
       // =========================
       // MASKING
       // =========================
-      masking: "// MASKING SUDUT PERMUKAAN",
+      masking: "MASKING SUDUT PERMUKAAN",
 
       bottomMask: "Masking Bawah / Bed Contact (°)",
       topMask: "Masking Atas (°)",
@@ -178,11 +180,11 @@
       // =========================
       // EXPORT
       // =========================
-      exportSec: "// EKSPOR MODEL BERPOLA",
+      exportSec: "DOWNLOAD MODEL BERPOLA",
 
-      btnStl: "EKSPOR STL",
-      btn3mf: "EKSPOR 3MF",
-      btnGlb: "EKSPOR GLB",
+      btnStl: "DOWNLOAD STL",
+      btn3mf: "DOWNLOAD 3MF",
+      btnGlb: "DOWNLOAD GLB",
 
       // =========================
       // VIEWPORT
@@ -277,7 +279,7 @@
 
       panelPatternTitle: "PATTERN & 3D TEXTURE",
 
-      displacement: "// DISPLACEMENT MAP",
+      displacement: "DISPLACEMENT MAP",
 
       clearPattern: "Clear Pattern",
       uploadCustom: "Upload Custom Map (PNG/JPG)",
@@ -288,7 +290,7 @@
       // =========================
       // PROJECTION
       // =========================
-      projection: "// PROJECTION MODE",
+      projection: "PROJECTION MODE",
 
       projectionTriplanar: "Triplanar (Recommended 3D)",
       projectionCubic: "Cubic (Box Mapping)",
@@ -303,7 +305,7 @@
       // =========================
       // DEPTH / DISPLACEMENT
       // =========================
-      depth: "// TEXTURE DEPTH (3D ILLUSION)",
+      depth: "TEXTURE DEPTH (3D ILLUSION)",
       amplitude: "Texture Height / Amplitude (mm)",
 
       invert: "Invert (Deboss / Indent)",
@@ -312,12 +314,13 @@
       // =========================
       // TRANSFORM
       // =========================
-      transform: "// MODEL TRANSFORM",
+      transform: "MODEL TRANSFORM",
 
       transformModel: "Transform Model",
 
       autoOrient: "Auto Orient",
-      autoOrientDesc: "Analyze model orientation and auto-rotate to face camera",
+      autoOrientDesc:
+        "Analyze model orientation and auto-rotate to face camera",
 
       lockUv: "Lock U-V",
 
@@ -333,12 +336,13 @@
       // 3D SCAN MODE
       // =========================
       scanMode: "3D Scan Mode (Optimized for scanned face/organic models)",
-      scanModeDesc: "Optimizes texture mapping and colors for 3D scanned models. Use for faces, bodies, or organic objects with existing textures.",
+      scanModeDesc:
+        "Optimizes texture mapping and colors for 3D scanned models. Use for faces, bodies, or organic objects with existing textures.",
 
       // =========================
       // MASKING
       // =========================
-      masking: "// SURFACE ANGLE MASKING",
+      masking: "SURFACE ANGLE MASKING",
 
       bottomMask: "Bottom Angle Masking (°)",
       topMask: "Top Angle Masking (°)",
@@ -346,11 +350,11 @@
       // =========================
       // EXPORT
       // =========================
-      exportSec: "// EXPORT TEXTURED MODEL",
+      exportSec: "DOWNLOAD TEXTURED MODEL",
 
-      btnStl: "EXPORT STL",
-      btn3mf: "EXPORT 3MF",
-      btnGlb: "EXPORT GLB",
+      btnStl: "DOWNLOAD STL",
+      btn3mf: "DOWNLOAD 3MF",
+      btnGlb: "DOWNLOAD GLB",
 
       // =========================
       // VIEWPORT
@@ -713,8 +717,7 @@
     text("lbl-sample-stl", t.sampleStl);
 
     const securityTitle = $("lbl-security-title-text");
-    if (securityTitle)
-      securityTitle.textContent = t.securityTitle || "";
+    if (securityTitle) securityTitle.textContent = t.securityTitle || "";
 
     text("lbl-security-desc", t.securityDesc);
     text("lbl-counter-text", t.counterText);
@@ -736,7 +739,7 @@
     text("lbl-scale-u", t.scaleU);
     text("lbl-scale-v", t.scaleV);
     text("lbl-rotation", t.rotation);
-    text("lbl-sec-scan-mode", "// MODE 3D SCAN (WAJAH/ORGANIK)");
+    text("lbl-sec-scan-mode", "MODE 3D SCAN (WAJAH/ORGANIK)");
     text("lbl-scan-mode", t.scanMode);
     text("lbl-scan-mode-desc", t.scanModeDesc);
     text("lbl-sec-masking", t.masking);
@@ -795,7 +798,9 @@
     const modal = $("categoryModal");
     if (!modal) return;
     modal.classList.remove("active");
-    setTimeout(() => { modal.style.display = "none"; }, 250);
+    setTimeout(() => {
+      modal.style.display = "none";
+    }, 250);
   }
 
   function toggleVersionDropdown() {
@@ -833,7 +838,8 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
   }
 
   function getWaContactUrl() {
-    const message = "Halo Evolusi 3D, saya ingin berkonsultasi terkait layanan 3D scanning. Mohon informasinya. Terima kasih.";
+    const message =
+      "Halo Evolusi 3D, saya ingin berkonsultasi terkait layanan 3D scanning. Mohon informasinya. Terima kasih.";
     return `https://wa.me/6287857062457?text=${encodeURIComponent(message)}`;
   }
 
@@ -1012,16 +1018,16 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       if (!data.success || !data.versions) return;
 
       const versions = data.versions;
-      const currentVersion = versions.find(v => v.is_current);
+      const currentVersion = versions.find((v) => v.is_current);
 
       if (currentVersion && btn) {
         const versionSpan = btn.querySelector("span:first-child");
-        if (versionSpan) versionSpan.textContent = `v${currentVersion.version}`;
+        if (versionSpan) versionSpan.textContent = `Version ${currentVersion.version}`;
       }
 
       dropdown.innerHTML = "";
 
-      versions.forEach(v => {
+      versions.forEach((v) => {
         const item = document.createElement("div");
         item.className = "version-item" + (v.is_current ? " current" : "");
 
@@ -1034,7 +1040,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
         const numberDiv = document.createElement("div");
         numberDiv.className = "version-number";
-        numberDiv.textContent = `v${v.version}${v.is_current ? " (Current)" : ""}`;
+        numberDiv.textContent = `Version ${v.version}${v.is_current ? " (Current)" : ""}`;
 
         const titleDiv = document.createElement("div");
         titleDiv.className = "version-title";
@@ -1050,7 +1056,11 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         dropdown.appendChild(item);
       });
 
-      console.log("[Version History] Loaded", versions.length, "versions from API");
+      console.log(
+        "[Version History] Loaded",
+        versions.length,
+        "versions from API",
+      );
     } catch (error) {
       console.warn("[Version History] Failed to load from API:", error.message);
     }
@@ -1094,8 +1104,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
     if (textureThemeButton) {
       const updateTextureThemeLabel = (theme) => {
-        const label =
-          theme === "dark" ? "Switch to light" : "Switch to dark";
+        const label = theme === "dark" ? "Switch to light" : "Switch to dark";
 
         textureThemeButton.setAttribute("aria-label", label);
         textureThemeButton.setAttribute("title", label);
@@ -1171,16 +1180,16 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: "high-performance",
-      precision: "highp",                    // Presisi shader tertinggi
-      alpha: true,                           // Support transparency
-      premultipliedAlpha: false,             // Better color accuracy
-      preserveDrawingBuffer: true,           // For screenshots
-      logarithmicDepthBuffer: false          // Disabled for better performance on most models
+      precision: "highp", // Presisi shader tertinggi
+      alpha: true, // Support transparency
+      premultipliedAlpha: false, // Better color accuracy
+      preserveDrawingBuffer: true, // For screenshots
+      logarithmicDepthBuffer: false, // Disabled for better performance on most models
     });
 
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Cap at 2x for performance
-    
+
     // CRITICAL: Set output color space for proper texture colors.
     // This build of three.js (r128) only knows outputEncoding; assigning the
     // newer outputColorSpace name silently did nothing, so textured models
@@ -1193,23 +1202,28 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     } else {
       renderer.outputEncoding = THREE.sRGBEncoding;
     }
-    
+
     // Tone mapping for realistic lighting (ACES Filmic = industry standard)
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
-    
+
     // Enable shadows for realism
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap; // Soft shadows
-    
+
     // Physical correct lighting
     renderer.useLegacyLights = false; // Use physical lights
-    
+
     container.appendChild(renderer.domElement);
-    
-    console.log('[Renderer] Extreme professional setup initialized');
-    console.log('[Renderer] Color space:', renderer.outputEncoding !== undefined ? renderer.outputEncoding : renderer.outputColorSpace);
-    console.log('[Renderer] Tone mapping:', renderer.toneMapping);
+
+    console.log("[Renderer] Extreme professional setup initialized");
+    console.log(
+      "[Renderer] Color space:",
+      renderer.outputEncoding !== undefined
+        ? renderer.outputEncoding
+        : renderer.outputColorSpace,
+    );
+    console.log("[Renderer] Tone mapping:", renderer.toneMapping);
 
     // =========================
     // ORBIT CONTROLS
@@ -1219,26 +1233,26 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.screenSpacePanning = true;
-    
+
     // Natural rotation direction settings
     controls.rotateSpeed = 1.0; // Normal rotation speed
     controls.zoomSpeed = 1.0; // Normal zoom speed
     controls.panSpeed = 1.0; // Normal pan speed
-    
+
     // Ensure natural direction (no inversion)
     controls.enablePan = true;
     controls.enableZoom = true;
     controls.enableRotate = true;
-    
-    // Min/max zoom limits
-    controls.minDistance = 0.1;
-    controls.maxDistance = 10000;
-    
+
+    // Min/max zoom limits (updated dynamically when model loads)
+    controls.minDistance = 0.01;
+    controls.maxDistance = 100000;
+
     // Min/max polar angle (vertical rotation limits)
     controls.minPolarAngle = 0;
     controls.maxPolarAngle = Math.PI;
 
-    renderer.domElement.style.touchAction = 'none';
+    renderer.domElement.style.touchAction = "none";
 
     // =========================
     // LIGHTING - EVO THEME YELLOW/CYAN SETUP
@@ -1251,41 +1265,31 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 1.5); // Cyan key light
     dirLight1.position.set(300, 400, 200);
     dirLight1.castShadow = true;
-    
+
     // High-res shadow map for quality
     dirLight1.shadow.mapSize.width = 2048;
     dirLight1.shadow.mapSize.height = 2048;
     dirLight1.shadow.camera.near = 0.5;
     dirLight1.shadow.camera.far = 2000;
     dirLight1.shadow.bias = -0.0001;
-    
+
     scene.add(dirLight1);
 
     // Fill light dengan yellow accent (EVO theme)
     const dirLight2 = new THREE.DirectionalLight(0xfbc861, 0.8); // Yellow fill light
     dirLight2.position.set(-200, 100, -300);
     scene.add(dirLight2);
-    
+
     // Rim light untuk depth dengan cyan
     const rimLight = new THREE.DirectionalLight(0x00dce6, 0.6); // Cyan rim light
     rimLight.position.set(0, 200, -300);
     scene.add(rimLight);
-    
+
     // Hemisphere light untuk natural sky/ground lighting
     const hemiLight = new THREE.HemisphereLight(0xddeeff, 0x0f0e0d, 0.3);
     scene.add(hemiLight);
-    
-    console.log('[Lighting] Ultra realistic 4-point lighting setup complete');
 
-    let gridHelper = new THREE.GridHelper(500, 50, 0xfbc861, 0x22222a);
-    gridHelper.position.y = 0;
-    gridHelper.material.opacity = 0.3;
-    gridHelper.material.transparent = true;
-    gridHelper.visible = false;
-    scene.add(gridHelper);
-    
-    let boundingBoxHelper = null;
-    let dimensionSprites = [];
+    console.log("[Lighting] Ultra realistic 4-point lighting setup complete");
 
     // Initialize interaction systems
     setupRotationControls();
@@ -1343,47 +1347,31 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     // Auto-center and auto-orient model using bounding box
     function autoCenterModel() {
       if (!currentGroup) return;
-      
+
       currentGroup.updateMatrixWorld(true);
-      
+
       const box = new THREE.Box3().setFromObject(currentGroup);
       const center = new THREE.Vector3();
       box.getCenter(center);
-      
+
       // Pindahkan ke ORIGIN MUTLAK (0,0,0)
       currentGroup.position.sub(center);
-      
+
       // Update bounds setelah reposition
       const newBox = new THREE.Box3().setFromObject(currentGroup);
       newBox.getSize(modelBounds.size);
       newBox.getCenter(modelBounds.center);
       modelBounds.min.copy(newBox.min);
       modelBounds.max.copy(newBox.max);
-      
-      // Update grid position to match model bottom
-      if (gridHelper && gridHelper.visible) {
-        gridHelper.position.y = modelBounds.min.y;
-      }
-      
-      // Update bounding box if visible
-      const chkBoundingBoxEl = $("chk-boundingbox");
-      const chkBoundingBoxMobileEl = $("chk-boundingbox-mobile");
-      if ((chkBoundingBoxEl && chkBoundingBoxEl.checked) || (chkBoundingBoxMobileEl && chkBoundingBoxMobileEl.checked)) {
-        createBoundingBox();
-        if (boundingBoxHelper) {
-          boundingBoxHelper.visible = true;
-        }
-        
-        const chkDimensionsEl = $("chk-dimensions");
-        const chkDimensionsMobileEl = $("chk-dimensions-mobile");
-        if ((chkDimensionsEl && chkDimensionsEl.checked) || (chkDimensionsMobileEl && chkDimensionsMobileEl.checked)) {
-          createDimensionLabels();
-        }
-      }
-      
-      console.log('[Auto-Center] Model centered to origin (0,0,0)');
-      console.log('[Auto-Center] Final position:', currentGroup.position);
-      showToast("success", "Model Di-Center", "Model otomatis di-center ke origin (0,0,0).", 2000);
+
+      console.log("[Auto-Center] Model centered to origin (0,0,0)");
+      console.log("[Auto-Center] Final position:", currentGroup.position);
+      showToast(
+        "success",
+        "Model Di-Center",
+        "Model otomatis di-center ke origin (0,0,0).",
+        2000,
+      );
     }
 
     // ==========================================
@@ -1394,12 +1382,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     let axisVisible = false;
 
     function setupRotationControls() {
-      const xSlider = document.getElementById('rotation-x-slider');
-      const ySlider = document.getElementById('rotation-y-slider');
-      const zSlider = document.getElementById('rotation-z-slider');
-      const xValue = document.getElementById('rotation-x-value');
-      const yValue = document.getElementById('rotation-y-value');
-      const zValue = document.getElementById('rotation-z-value');
+      const xSlider = document.getElementById("rotation-x-slider");
+      const ySlider = document.getElementById("rotation-y-slider");
+      const zSlider = document.getElementById("rotation-z-slider");
+      const xValue = document.getElementById("rotation-x-value");
+      const yValue = document.getElementById("rotation-y-value");
+      const zValue = document.getElementById("rotation-z-value");
 
       let sliderAdjusting = false;
 
@@ -1425,103 +1413,113 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       const sliders = [xSlider, ySlider, zSlider];
       sliders.forEach((slider) => {
         if (!slider) return;
-        slider.addEventListener('mousedown', onSliderStart);
-        slider.addEventListener('touchstart', onSliderStart, { passive: true });
-        slider.addEventListener('mouseup', onSliderEnd);
-        slider.addEventListener('touchend', onSliderEnd);
+        slider.addEventListener("mousedown", onSliderStart);
+        slider.addEventListener("touchstart", onSliderStart, { passive: true });
+        slider.addEventListener("mouseup", onSliderEnd);
+        slider.addEventListener("touchend", onSliderEnd);
       });
-      document.addEventListener('mouseup', () => {
+      document.addEventListener("mouseup", () => {
         if (sliderAdjusting) onSliderEnd();
       });
-      document.addEventListener('touchend', () => {
+      document.addEventListener("touchend", () => {
         if (sliderAdjusting) onSliderEnd();
       });
-      
+
       if (xSlider) {
-        xSlider.addEventListener('input', (e) => {
+        xSlider.addEventListener("input", (e) => {
           rotationValues.x = parseFloat(e.target.value);
           applySliderRotation();
           if (xValue) xValue.textContent = `${rotationValues.x}°`;
         });
       }
-      
+
       if (ySlider) {
-        ySlider.addEventListener('input', (e) => {
+        ySlider.addEventListener("input", (e) => {
           rotationValues.y = parseFloat(e.target.value);
           applySliderRotation();
           if (yValue) yValue.textContent = `${rotationValues.y}°`;
         });
       }
-      
+
       if (zSlider) {
-        zSlider.addEventListener('input', (e) => {
+        zSlider.addEventListener("input", (e) => {
           rotationValues.z = parseFloat(e.target.value);
           applySliderRotation();
           if (zValue) zValue.textContent = `${rotationValues.z}°`;
         });
       }
-      
+
       // Auto orient button
-      const btnAutoOrient = document.getElementById('btn-auto-orient');
+      const btnAutoOrient = document.getElementById("btn-auto-orient");
       if (btnAutoOrient) {
-        btnAutoOrient.addEventListener('click', () => {
+        btnAutoOrient.addEventListener("click", () => {
           if (currentGroup) {
             autoOrientTextureModel();
             updateRotationSliders();
-            showToast("success", "Auto Orient", "Model orientasi otomatis diterapkan.", 2000);
+            showToast(
+              "success",
+              "Auto Orient",
+              "Model orientasi otomatis diterapkan.",
+              2000,
+            );
           }
         });
       }
-      
+
       // Reset rotation button
-      const btnReset = document.getElementById('btn-reset-rotation');
+      const btnReset = document.getElementById("btn-reset-rotation");
       if (btnReset) {
-        btnReset.addEventListener('click', () => {
+        btnReset.addEventListener("click", () => {
           rotationValues = { x: 0, y: 0, z: 0 };
           if (currentGroup) {
             currentGroup.rotation.set(0, 0, 0);
           }
           updateRotationSliders();
-          showToast("success", "Reset Rotation", "Rotasi di-reset ke 0°.", 2000);
+          showToast(
+            "success",
+            "Reset Rotation",
+            "Rotasi di-reset ke 0°.",
+            2000,
+          );
         });
       }
-      
+
       // Axis toggle
-      const btnAxis = document.getElementById('btn-toggle-axis');
+      const btnAxis = document.getElementById("btn-toggle-axis");
       if (btnAxis) {
-        btnAxis.addEventListener('click', () => {
+        btnAxis.addEventListener("click", () => {
           toggleAxisHelper();
         });
       }
 
       // Dock toggle (all screen sizes)
-      const dockToggle = document.getElementById('dock-toggle');
-      const dock = document.getElementById('rotation-control-dock');
+      const dockToggle = document.getElementById("dock-toggle");
+      const dock = document.getElementById("rotation-control-dock");
       if (dockToggle && dock) {
-        dockToggle.addEventListener('click', () => {
-          dock.classList.toggle('dock-open');
+        dockToggle.addEventListener("click", () => {
+          dock.classList.toggle("dock-open");
         });
       }
 
-      console.log('[Rotation Controls] Setup complete');
+      console.log("[Rotation Controls] Setup complete");
     }
 
     function updateRotationSliders() {
       if (!currentGroup) return;
-      
+
       // Get current rotation in degrees
       rotationValues.x = Math.round((currentGroup.rotation.x * 180) / Math.PI);
       rotationValues.y = Math.round((currentGroup.rotation.y * 180) / Math.PI);
       rotationValues.z = Math.round((currentGroup.rotation.z * 180) / Math.PI);
-      
+
       // Update sliders
-      const xSlider = document.getElementById('rotation-x-slider');
-      const ySlider = document.getElementById('rotation-y-slider');
-      const zSlider = document.getElementById('rotation-z-slider');
-      const xValue = document.getElementById('rotation-x-value');
-      const yValue = document.getElementById('rotation-y-value');
-      const zValue = document.getElementById('rotation-z-value');
-      
+      const xSlider = document.getElementById("rotation-x-slider");
+      const ySlider = document.getElementById("rotation-y-slider");
+      const zSlider = document.getElementById("rotation-z-slider");
+      const xValue = document.getElementById("rotation-x-value");
+      const yValue = document.getElementById("rotation-y-value");
+      const zValue = document.getElementById("rotation-z-value");
+
       if (xSlider) xSlider.value = rotationValues.x;
       if (ySlider) ySlider.value = rotationValues.y;
       if (zSlider) zSlider.value = rotationValues.z;
@@ -1537,16 +1535,16 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         axisHelper.visible = false;
         scene.add(axisHelper);
       }
-      
+
       axisVisible = !axisVisible;
       axisHelper.visible = axisVisible;
-      
-      const btnAxis = document.getElementById('btn-toggle-axis');
+
+      const btnAxis = document.getElementById("btn-toggle-axis");
       if (btnAxis) {
-        btnAxis.classList.toggle('active', axisVisible);
+        btnAxis.classList.toggle("active", axisVisible);
       }
-      
-      console.log('[Axis Helper] Visible:', axisVisible);
+
+      console.log("[Axis Helper] Visible:", axisVisible);
     }
 
     // ==========================================
@@ -1557,51 +1555,49 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       // - Left drag = orbit
       // - Right/Middle drag = pan
       // - Wheel = zoom
-      
+
       // Add keyboard support for fine adjustment
-      document.addEventListener('keydown', (e) => {
+      document.addEventListener("keydown", (e) => {
         if (!currentGroup) return;
-        
+
         const step = 1; // 1 degree
-        
-        switch(e.key) {
-          case 'ArrowLeft':
+
+        switch (e.key) {
+          case "ArrowLeft":
             rotationValues.y -= step;
             break;
-          case 'ArrowRight':
+          case "ArrowRight":
             rotationValues.y += step;
             break;
-          case 'ArrowUp':
+          case "ArrowUp":
             rotationValues.x -= step;
             break;
-          case 'ArrowDown':
+          case "ArrowDown":
             rotationValues.x += step;
             break;
-          case 'r':
-          case 'R':
+          case "r":
+          case "R":
             rotationValues = { x: 0, y: 0, z: 0 };
             break;
           default:
             return;
         }
-        
+
         // Clamp values
         rotationValues.x = Math.max(-180, Math.min(180, rotationValues.x));
         rotationValues.y = Math.max(-180, Math.min(180, rotationValues.y));
         rotationValues.z = Math.max(-180, Math.min(180, rotationValues.z));
-        
+
         // Apply rotation
         currentGroup.rotation.x = (rotationValues.x * Math.PI) / 180;
         currentGroup.rotation.y = (rotationValues.y * Math.PI) / 180;
         currentGroup.rotation.z = (rotationValues.z * Math.PI) / 180;
-        
+
         updateRotationSliders();
       });
-      
-      console.log('[Desktop Controls] Setup complete');
+
+      console.log("[Desktop Controls] Setup complete");
     }
-
-
 
     const openfilePanel = $("openfile-panel");
     const patternPanel = $("pattern-panel");
@@ -1611,17 +1607,18 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     const btnClosePattern = $("btn-close-pattern");
     const btnResetView = $("btn-reset-view");
 
-    console.log('[Panel Toggle] Elements initialized');
-    console.log('[Panel Toggle] openfilePanel:', openfilePanel);
-    console.log('[Panel Toggle] patternPanel:', patternPanel);
-    console.log('[Panel Toggle] btnToggleOpenfile:', btnToggleOpenfile);
-    console.log('[Panel Toggle] btnToggleUi:', btnToggleUi);
+    console.log("[Panel Toggle] Elements initialized");
+    console.log("[Panel Toggle] openfilePanel:", openfilePanel);
+    console.log("[Panel Toggle] patternPanel:", patternPanel);
+    console.log("[Panel Toggle] btnToggleOpenfile:", btnToggleOpenfile);
+    console.log("[Panel Toggle] btnToggleUi:", btnToggleUi);
 
     const dropZone = $("drop-zone");
     const cadFileInput = $("cad-file-input");
     const btnUploadLocal = $("btn-upload-local");
-    const btnSampleCad = $("btn-sample-cad");
-    const btnSampleStl = $("btn-sample-stl");
+    const canvasHint = $("canvas-hint");
+    const btnSampleCadAll = document.querySelectorAll(".btn-sample-cad");
+    const btnSampleStlAll = document.querySelectorAll(".btn-sample-stl");
 
     const presetGridEl = $("preset-grid");
     const activeMapBadge = $("active-map-badge");
@@ -1672,10 +1669,6 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     const btnExport3mf = $("btn-export-3mf");
     const btnExportGlb = $("btn-export-glb");
 
-    const chkWireframe = $("chk-wireframe");
-    const chkEdges = $("chk-edges");
-    const chkPerspective = $("chk-perspective");
-
     // Model transform controls (same design as the Main Viewer)
     const txRotationXSlider = $("tx-rotation-x-slider");
     const txRotationXValue = $("tx-rotation-x-value");
@@ -1695,7 +1688,15 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     const loadingOverlayText = $("loading-overlay-text");
 
     function setLoading(show, message) {
-      if (loadingOverlay) loadingOverlay.style.display = show ? "flex" : "none";
+      if (loadingOverlay) {
+        if (show) {
+          loadingOverlay.classList.add("active");
+          loadingOverlay.style.display = "flex";
+        } else {
+          loadingOverlay.classList.remove("active");
+          loadingOverlay.style.display = "none";
+        }
+      }
       if (message && loadingOverlayText)
         loadingOverlayText.textContent = message;
     }
@@ -1712,18 +1713,21 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     function parseMTLTextureReferences(mtlText) {
       if (!mtlText) return {};
       const textureMap = {};
-      const lines = mtlText.split('\n');
+      const lines = mtlText.split("\n");
       let currentMaterial = null;
 
       for (const line of lines) {
         const trimmed = line.trim();
-        if (trimmed.startsWith('newmtl ')) {
+        if (trimmed.startsWith("newmtl ")) {
           currentMaterial = trimmed.substring(7).trim();
         } else if (/^map_kd\s+/i.test(trimmed) && currentMaterial) {
           // Strip the optional texture flags so only the file name remains.
           const value = trimmed
             .replace(/^map_kd\s+/i, "")
-            .replace(/(^|\s)-(?:blendu|blendv|cc|clamp)\s+(?:on|off)(?=\s|$)/gi, " ")
+            .replace(
+              /(^|\s)-(?:blendu|blendv|cc|clamp)\s+(?:on|off)(?=\s|$)/gi,
+              " ",
+            )
             .replace(/(^|\s)-(?:texres|imfchan|type|boost)\s+\S+/gi, " ")
             .replace(/(^|\s)-mm\s+\S+\s+\S+/gi, " ")
             .replace(/(^|\s)-t\s+\S+\s+\S+(?:\s+\S+)?/gi, " ")
@@ -1746,7 +1750,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     // ---------------------------------------------------------------------
     function normalizeObjAssetKey(reference) {
       if (!reference) return "";
-      let value = String(reference).trim().replace(/^["']|["']$/g, "");
+      let value = String(reference)
+        .trim()
+        .replace(/^["']|["']$/g, "");
       try {
         value = decodeURIComponent(value);
       } catch (_) {}
@@ -1815,23 +1821,31 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       const objectUrls = [];
       const unresolved = new Set();
 
-      console.log('[Asset Resolver] Building resolver for files:', files?.length);
-      console.log('[Asset Resolver] OBJ file:', objFile?.name);
+      console.log(
+        "[Asset Resolver] Building resolver for files:",
+        files?.length,
+      );
+      console.log("[Asset Resolver] OBJ file:", objFile?.name);
 
       Array.from(files || []).forEach((file) => {
         // Try multiple path variants for better ZIP resolution
         const paths = [
           file.webkitRelativePath,
           file._zipPath,
-          file._zipDir ? file._zipDir + '/' + file.name : null,
-          file.name
+          file._zipDir ? file._zipDir + "/" + file.name : null,
+          file.name,
         ].filter(Boolean);
 
-        paths.forEach(path => {
+        paths.forEach((path) => {
           const normalized = normalizeObjAssetKey(path);
           if (normalized && !fileByKey.has(normalized)) {
             fileByKey.set(normalized, file);
-            console.log('[Asset Resolver] Registered:', normalized, '->', file.name);
+            console.log(
+              "[Asset Resolver] Registered:",
+              normalized,
+              "->",
+              file.name,
+            );
           }
         });
 
@@ -1847,34 +1861,41 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       });
 
       const objDirectory = getObjDirectory(objFile);
-      console.log('[Asset Resolver] OBJ directory:', objDirectory);
+      console.log("[Asset Resolver] OBJ directory:", objDirectory);
 
       const resolveFile = (url) => {
         const key = normalizeObjAssetKey(url);
         if (!key) return null;
         const base = basenameForObjAsset(key);
-        
+
         // Try multiple resolution strategies
         const candidates = [
-          key,                           // Full path as-is
-          base,                          // Just filename
-          objDirectory + "/" + key,     // Relative to OBJ directory
-          objDirectory + "/" + base,    // Filename relative to OBJ directory
-          "./" + key,                    // Current directory
-          "./" + base,                   // Current directory with basename
+          key, // Full path as-is
+          base, // Just filename
+          objDirectory + "/" + key, // Relative to OBJ directory
+          objDirectory + "/" + base, // Filename relative to OBJ directory
+          "./" + key, // Current directory
+          "./" + base, // Current directory with basename
         ];
 
         for (const candidate of candidates) {
           const found = fileByKey.get(candidate);
           if (found) {
-            console.log('[Asset Resolver] ✅ OK:', url, '->', candidate, '->', found.name);
+            console.log(
+              "[Asset Resolver] ✅ OK:",
+              url,
+              "->",
+              candidate,
+              "->",
+              found.name,
+            );
             return found;
           }
         }
-        
-        console.warn('[Asset Resolver] ❌ FAILED:', url);
-        console.warn('[Asset Resolver] Tried candidates:', candidates);
-        console.warn('[Asset Resolver] Available keys:', [...fileByKey.keys()]);
+
+        console.warn("[Asset Resolver] ❌ FAILED:", url);
+        console.warn("[Asset Resolver] Tried candidates:", candidates);
+        console.warn("[Asset Resolver] Available keys:", [...fileByKey.keys()]);
         return null;
       };
 
@@ -1884,14 +1905,14 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         const file = resolveFile(url);
         if (!file) {
           unresolved.add(url);
-          console.warn('[Asset Resolver] Unresolved texture:', url);
+          console.warn("[Asset Resolver] Unresolved texture:", url);
           return url;
         }
         if (!objectUrlByFile.has(file)) {
           const objectUrl = URL.createObjectURL(file);
           objectUrlByFile.set(file, objectUrl);
           objectUrls.push(objectUrl);
-          console.log('[Asset Resolver] Created blob URL for:', file.name);
+          console.log("[Asset Resolver] Created blob URL for:", file.name);
         }
         return objectUrlByFile.get(file);
       });
@@ -1917,7 +1938,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       if (objTextureImage && activeMapImage === objTextureImage.image) {
         activeMapImage = null;
       }
-      if (objAppliedTexture && typeof objAppliedTexture.dispose === "function") {
+      if (
+        objAppliedTexture &&
+        typeof objAppliedTexture.dispose === "function"
+      ) {
         objAppliedTexture.dispose();
       }
       objAppliedTexture = null;
@@ -1937,14 +1961,18 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     // filename. Remove those flags without touching -s, -o, and -bm, which this
     // bundled loader understands and applies to the UV transform.
     function normalizeMtlTextureDeclarations(mtlText) {
-      const textureLine = /^(\s*(?:map_ka|map_kd|map_ks|map_ke|map_d|map_bump|bump|norm)\s+)(.+)$/i;
+      const textureLine =
+        /^(\s*(?:map_ka|map_kd|map_ks|map_ke|map_d|map_bump|bump|norm)\s+)(.+)$/i;
       return String(mtlText || "")
         .split(/\r?\n/)
         .map((line) => {
           const match = line.match(textureLine);
           if (!match) return line;
           let value = match[2]
-            .replace(/(^|\s)-(?:blendu|blendv|cc|clamp)\s+(?:on|off)(?=\s|$)/gi, " ")
+            .replace(
+              /(^|\s)-(?:blendu|blendv|cc|clamp)\s+(?:on|off)(?=\s|$)/gi,
+              " ",
+            )
             .replace(/(^|\s)-(?:texres|imfchan|type|boost)\s+\S+/gi, " ")
             .replace(/(^|\s)-mm\s+\S+\s+\S+/gi, " ")
             .replace(/(^|\s)-t\s+\S+\s+\S+(?:\s+\S+)?/gi, " ")
@@ -1953,13 +1981,23 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           // This loader expects all three scale/offset components, while
           // several CAD exporters emit just one or two.
           const number = "[-+]?\\d*\\.?\\d+(?:e[-+]?\\d+)?";
-          const scale = new RegExp(`(^|\\s)-s\\s+(${number})(?:\\s+(${number}))?(?:\\s+(${number}))?`, "i");
-          const offset = new RegExp(`(^|\\s)-o\\s+(${number})(?:\\s+(${number}))?(?:\\s+(${number}))?`, "i");
-          value = value.replace(scale, (_, prefix, x, y, z) =>
-            `${prefix}-s ${x} ${y === undefined ? x : y} ${z === undefined ? "1" : z}`,
+          const scale = new RegExp(
+            `(^|\\s)-s\\s+(${number})(?:\\s+(${number}))?(?:\\s+(${number}))?`,
+            "i",
           );
-          value = value.replace(offset, (_, prefix, x, y, z) =>
-            `${prefix}-o ${x} ${y === undefined ? "0" : y} ${z === undefined ? "0" : z}`,
+          const offset = new RegExp(
+            `(^|\\s)-o\\s+(${number})(?:\\s+(${number}))?(?:\\s+(${number}))?`,
+            "i",
+          );
+          value = value.replace(
+            scale,
+            (_, prefix, x, y, z) =>
+              `${prefix}-s ${x} ${y === undefined ? x : y} ${z === undefined ? "1" : z}`,
+          );
+          value = value.replace(
+            offset,
+            (_, prefix, x, y, z) =>
+              `${prefix}-o ${x} ${y === undefined ? "0" : y} ${z === undefined ? "0" : z}`,
           );
           return match[1] + value;
         })
@@ -1970,7 +2008,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       return String(mtlText || "")
         .split(/\r?\n/)
         .map((line) => {
-          const match = line.match(/^(\s*k(?:a|d|s|e)\s+)([^\s]+)\s+([^\s]+)\s+([^\s]+)(.*)$/i);
+          const match = line.match(
+            /^(\s*k(?:a|d|s|e)\s+)([^\s]+)\s+([^\s]+)\s+([^\s]+)(.*)$/i,
+          );
           if (!match) return line;
           const values = match.slice(2, 5).map(Number);
           // Some CAD exporters write 8-bit MTL colours. Normalize only that
@@ -1992,7 +2032,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       // Diffuse maps are authored in sRGB; r128 exposes this as `encoding`.
       if (isColorTexture) texture.encoding = THREE.sRGBEncoding;
       if (renderer && renderer.capabilities) {
-        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        texture.anisotropy = Math.min(
+          8,
+          renderer.capabilities.getMaxAnisotropy(),
+        );
       }
       texture.needsUpdate = true;
     }
@@ -2021,7 +2064,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           const materials = Array.isArray(child.material)
             ? child.material
             : [child.material];
-          if (materials.some((material) => materialUsesTexture(material, texture)))
+          if (
+            materials.some((material) => materialUsesTexture(material, texture))
+          )
             referenced = true;
         });
       }
@@ -2030,7 +2075,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         // The pristine MTL copy keeps its own references to the native maps.
         objBaseMaterials.forEach((materials) => {
           if (referenced) return;
-          if (materials.some((material) => materialUsesTexture(material, texture)))
+          if (
+            materials.some((material) => materialUsesTexture(material, texture))
+          )
             referenced = true;
         });
       }
@@ -2058,7 +2105,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     function isNativeObjTextureFile(file) {
       if (!file || nativeObjTextureKeys.length === 0) return false;
       const nativeNames = getNativeObjTextureNames();
-      return Array.from(getObjFileKeys(file)).some((key) => nativeNames.has(key));
+      return Array.from(getObjFileKeys(file)).some((key) =>
+        nativeNames.has(key),
+      );
     }
 
     // Same check for a stored file name, used when a texture is re-applied after
@@ -2072,43 +2121,45 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
     function togglePanel(panel) {
       if (!panel) return;
-      console.log('[Panel Toggle] Toggling panel:', panel.id);
+      console.log("[Panel Toggle] Toggling panel:", panel.id);
       const isActive = panel.classList.contains("active");
-      console.log('[Panel Toggle] Current active state:', isActive);
+      console.log("[Panel Toggle] Current active state:", isActive);
       if (openfilePanel) openfilePanel.classList.remove("active");
       if (patternPanel) patternPanel.classList.remove("active");
       if (!isActive) {
         panel.classList.add("active");
-        console.log('[Panel Toggle] Panel activated:', panel.id);
+        console.log("[Panel Toggle] Panel activated:", panel.id);
       }
     }
 
     // Debug: check if elements exist
-    console.log('[Panel Toggle] Checking elements...');
-    console.log('[Panel Toggle] btnToggleOpenfile:', btnToggleOpenfile);
-    console.log('[Panel Toggle] openfilePanel:', openfilePanel);
-    console.log('[Panel Toggle] patternPanel:', patternPanel);
+    console.log("[Panel Toggle] Checking elements...");
+    console.log("[Panel Toggle] btnToggleOpenfile:", btnToggleOpenfile);
+    console.log("[Panel Toggle] openfilePanel:", openfilePanel);
+    console.log("[Panel Toggle] patternPanel:", patternPanel);
 
     if (btnToggleOpenfile) {
       on(btnToggleOpenfile, "click", (event) => {
-        console.log('[Panel Toggle] Button clicked: btn-toggle-openfile');
+        console.log("[Panel Toggle] Button clicked: btn-toggle-openfile");
         event.stopPropagation();
         togglePanel(openfilePanel);
       });
-      console.log('[Panel Toggle] Event listener attached to btn-toggle-openfile');
+      console.log(
+        "[Panel Toggle] Event listener attached to btn-toggle-openfile",
+      );
     } else {
-      console.error('[Panel Toggle] btnToggleOpenfile not found!');
+      console.error("[Panel Toggle] btnToggleOpenfile not found!");
     }
 
     if (btnToggleUi) {
       on(btnToggleUi, "click", (event) => {
-        console.log('[Panel Toggle] Button clicked: btn-toggle-ui');
+        console.log("[Panel Toggle] Button clicked: btn-toggle-ui");
         event.stopPropagation();
         togglePanel(patternPanel);
       });
-      console.log('[Panel Toggle] Event listener attached to btn-toggle-ui');
+      console.log("[Panel Toggle] Event listener attached to btn-toggle-ui");
     } else {
-      console.error('[Panel Toggle] btnToggleUi not found!');
+      console.error("[Panel Toggle] btnToggleUi not found!");
     }
 
     on(btnCloseOpenfile, "click", () => {
@@ -2261,7 +2312,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       box.getSize(size);
 
       const maxDim = Math.max(size.x, size.y, size.z);
-      const dist = maxDim * 2.2;
+      const dist = maxDim * 2.5;
 
       controls.target.copy(center);
       camera.position.set(
@@ -2270,8 +2321,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         center.z + dist * 0.9,
       );
       camera.near = Math.max(0.1, maxDim / 100);
-      camera.far = maxDim * 50;
+      camera.far = Math.max(maxDim * 200, 50000);
       camera.updateProjectionMatrix();
+      controls.minDistance = Math.max(0.1, maxDim * 0.1);
+      controls.maxDistance = Math.max(maxDim * 50, 10000);
       controls.update();
 
       showToast(
@@ -2586,7 +2639,8 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         // The Pattern Studio shader replaces the custom texture; the base MTL
         // maps stay alive in the pristine cache.
         disposeObjAppliedTexture();
-        if (objTextureImage && typeof objTextureImage.dispose === "function") objTextureImage.dispose();
+        if (objTextureImage && typeof objTextureImage.dispose === "function")
+          objTextureImage.dispose();
         objTextureImage = null;
         objTextureFileName = null;
         objPatternActive = true;
@@ -2709,19 +2763,29 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       const file = event.target.files && event.target.files[0];
       if (!file) return;
 
-      console.log('[CustomTexture] File selected:', file.name, file.size, 'bytes');
+      console.log(
+        "[CustomTexture] File selected:",
+        file.name,
+        file.size,
+        "bytes",
+      );
 
       const reader = new FileReader();
       reader.onload = (evt) => {
         const img = new Image();
         img.onload = () => {
-          console.log('[CustomTexture] Image loaded:', img.width, 'x', img.height);
-          
+          console.log(
+            "[CustomTexture] Image loaded:",
+            img.width,
+            "x",
+            img.height,
+          );
+
           // Check if OBJ workflow is active
           if (objWorkflowActive) {
             // Apply PNG to OBJ materials using UV coordinates
             const texture = new THREE.Texture(img);
-            
+
             // CRITICAL: Force texture properties BEFORE needsUpdate
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.encoding = THREE.sRGBEncoding;
@@ -2735,7 +2799,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
             // Store image for smoothing controls
             activeMapImage = img;
 
-            console.log('[CustomTexture] Applying to OBJ materials...');
+            console.log("[CustomTexture] Applying to OBJ materials...");
             applyPNGToOBJMaterials(texture, file.name, true);
 
             if (customSwatchImg)
@@ -2744,8 +2808,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
             if (customPreviewRow) customPreviewRow.style.display = "flex";
 
             $$(".preset-swatch").forEach((s) => s.classList.remove("active"));
-            
-            console.log('[CustomTexture] ✓ Custom texture applied successfully');
+
+            console.log(
+              "[CustomTexture] ✓ Custom texture applied successfully",
+            );
           } else {
             // Pattern Studio workflow
             customTextureImage = img;
@@ -2765,20 +2831,30 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
             );
           }
         };
-        
+
         img.onerror = (e) => {
-          console.error('[CustomTexture] Failed to load image:', e);
-          showToast("error", "Image Error", "Gagal memuat image: " + escapeHtml(file.name), 4000);
+          console.error("[CustomTexture] Failed to load image:", e);
+          showToast(
+            "error",
+            "Image Error",
+            "Gagal memuat image: " + escapeHtml(file.name),
+            4000,
+          );
         };
-        
+
         img.src = evt.target.result;
       };
-      
+
       reader.onerror = (e) => {
-        console.error('[CustomTexture] Failed to read file:', e);
-        showToast("error", "File Error", "Gagal membaca file: " + escapeHtml(file.name), 4000);
+        console.error("[CustomTexture] Failed to read file:", e);
+        showToast(
+          "error",
+          "File Error",
+          "Gagal membaca file: " + escapeHtml(file.name),
+          4000,
+        );
       };
-      
+
       reader.readAsDataURL(file);
     });
 
@@ -2899,7 +2975,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     // Smoothing needs special handling for both workflows
     on(rngSmoothing, "input", () => {
       if (numSmoothing) numSmoothing.value = rngSmoothing.value;
-      if (valSmoothingDisplay) valSmoothingDisplay.textContent = parseFloat(rngSmoothing.value).toFixed(1);
+      if (valSmoothingDisplay)
+        valSmoothingDisplay.textContent = parseFloat(
+          rngSmoothing.value,
+        ).toFixed(1);
       if (activeShaderMaterial && activeMapImage) {
         processAndApplyImage(activeMapImage, activeTextureName);
       } else if (objWorkflowActive) {
@@ -2911,7 +2990,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
     on(numSmoothing, "input", () => {
       if (rngSmoothing) rngSmoothing.value = numSmoothing.value;
-      if (valSmoothingDisplay) valSmoothingDisplay.textContent = parseFloat(numSmoothing.value).toFixed(1);
+      if (valSmoothingDisplay)
+        valSmoothingDisplay.textContent = parseFloat(
+          numSmoothing.value,
+        ).toFixed(1);
       if (activeShaderMaterial && activeMapImage) {
         processAndApplyImage(activeMapImage, activeTextureName);
       } else if (objWorkflowActive) {
@@ -3020,7 +3102,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       else if (objWorkflowActive) updateObjMaterialTexture();
     });
     on(chkDispPreview, "change", updateMaterialUniforms);
-    
+
     on(chkScanMode, "change", () => {
       // The transform is rebuilt from scratch, so the texture has to be
       // re-applied for the new mode to take effect.
@@ -3038,34 +3120,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       );
     });
 
-    on(chkWireframe, "change", () => {
-      if (activeShaderMaterial)
-        activeShaderMaterial.wireframe = readBool(chkWireframe);
-    });
-
-    on(chkEdges, "change", () => {
-      if (!currentGroup) return;
-      currentGroup.traverse((child) => {
-        // Some imported/generated edge helpers lose their name during clone or
-        // conversion. Every line helper is an edge overlay, so toggle it too.
-        if (child.name === "cad_edge" || child.isLine || child.isLineSegments) {
-          child.visible = readBool(chkEdges);
-        }
-      });
-    });
-
-    on(chkPerspective, "change", () => {
-      camera.fov = readBool(chkPerspective) ? 45 : 30;
-      camera.updateProjectionMatrix();
-    });
-
     // Mobile viewport controls
     const chkWireframeMobile = $("chk-wireframe-mobile");
     const chkEdgesMobile = $("chk-edges-mobile");
     const chkPerspectiveMobile = $("chk-perspective-mobile");
-    const chkGridMobile = $("chk-grid-mobile");
-    const chkBoundingBoxMobile = $("chk-boundingbox-mobile");
-    const chkDimensionsMobile = $("chk-dimensions-mobile");
 
     // Sync desktop and mobile checkboxes
     function syncCheckboxes(source, target) {
@@ -3074,129 +3132,11 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       }
     }
 
-    // Grid floor toggle (desktop)
-    const chkGrid = $("chk-grid");
-    on(chkGrid, "change", () => {
-      if (gridHelper) {
-        gridHelper.visible = readBool(chkGrid);
-        if (gridHelper.visible && currentGroup) {
-          const box = new THREE.Box3().setFromObject(currentGroup);
-          gridHelper.position.y = box.min.y;
-        }
-      }
-      syncCheckboxes(chkGrid, chkGridMobile);
-    });
-
-    // Grid floor toggle (mobile)
-    on(chkGridMobile, "change", () => {
-      if (gridHelper) {
-        gridHelper.visible = readBool(chkGridMobile);
-        if (gridHelper.visible && currentGroup) {
-          const box = new THREE.Box3().setFromObject(currentGroup);
-          gridHelper.position.y = box.min.y;
-        }
-      }
-      syncCheckboxes(chkGridMobile, chkGrid);
-    });
-
-    // Bounding box toggle (desktop)
-    const chkBoundingBox = $("chk-boundingbox");
-    on(chkBoundingBox, "change", () => {
-      if (readBool(chkBoundingBox) && currentGroup) {
-        createBoundingBox();
-        if (boundingBoxHelper) {
-          boundingBoxHelper.visible = true;
-        }
-        if (chkDimensions && chkDimensions.checked) {
-          createDimensionLabels();
-        }
-      } else if (boundingBoxHelper) {
-        boundingBoxHelper.visible = false;
-        dimensionSprites.forEach(sprite => sprite.visible = false);
-      }
-      syncCheckboxes(chkBoundingBox, chkBoundingBoxMobile);
-    });
-    const chkBoundingBox = $("chk-boundingbox");
-    on(chkBoundingBox, "change", () => {
-      if (readBool(chkBoundingBox) && currentGroup) {
-        createBoundingBox();
-        if (boundingBoxHelper) {
-          boundingBoxHelper.visible = true;
-        }
-        if (chkDimensions && chkDimensions.checked) {
-          createDimensionLabels();
-        }
-      } else if (boundingBoxHelper) {
-        boundingBoxHelper.visible = false;
-        dimensionSprites.forEach(sprite => sprite.visible = false);
-      }
-      syncCheckboxes(chkBoundingBox, chkBoundingBoxMobile);
-    });
-
-    // Bounding box toggle (mobile)
-    on(chkBoundingBoxMobile, "change", () => {
-      if (readBool(chkBoundingBoxMobile) && currentGroup) {
-        createBoundingBox();
-        if (boundingBoxHelper) {
-          boundingBoxHelper.visible = true;
-        }
-        if (chkDimensionsMobile && chkDimensionsMobile.checked) {
-          createDimensionLabels();
-        }
-      } else if (boundingBoxHelper) {
-        boundingBoxHelper.visible = false;
-        dimensionSprites.forEach(sprite => sprite.visible = false);
-      }
-      syncCheckboxes(chkBoundingBoxMobile, chkBoundingBox);
-    });
-
-    // Dimension labels toggle (desktop)
-    const chkDimensions = $("chk-dimensions");
-    on(chkDimensions, "change", () => {
-      if (readBool(chkDimensions)) {
-        if (!boundingBoxHelper || !boundingBoxHelper.visible) {
-          if (chkBoundingBox) {
-            chkBoundingBox.checked = true;
-            createBoundingBox();
-            if (boundingBoxHelper) {
-              boundingBoxHelper.visible = true;
-            }
-          }
-        }
-        createDimensionLabels();
-        dimensionSprites.forEach(sprite => sprite.visible = true);
-      } else {
-        dimensionSprites.forEach(sprite => sprite.visible = false);
-      }
-      syncCheckboxes(chkDimensions, chkDimensionsMobile);
-    });
-
-    // Dimension labels toggle (mobile)
-    on(chkDimensionsMobile, "change", () => {
-      if (readBool(chkDimensionsMobile)) {
-        if (!boundingBoxHelper || !boundingBoxHelper.visible) {
-          if (chkBoundingBoxMobile) {
-            chkBoundingBoxMobile.checked = true;
-            createBoundingBox();
-            if (boundingBoxHelper) {
-              boundingBoxHelper.visible = true;
-            }
-          }
-        }
-        createDimensionLabels();
-        dimensionSprites.forEach(sprite => sprite.visible = true);
-      } else {
-        dimensionSprites.forEach(sprite => sprite.visible = false);
-      }
-      syncCheckboxes(chkDimensionsMobile, chkDimensions);
-    });
-
     // Sync other viewport controls
     on(chkWireframeMobile, "change", () => {
       if (activeShaderMaterial) {
         activeShaderMaterial.wireframe = readBool(chkWireframeMobile);
       }
-      syncCheckboxes(chkWireframeMobile, chkWireframe);
     });
 
     on(chkEdgesMobile, "change", () => {
@@ -3206,19 +3146,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           child.visible = readBool(chkEdgesMobile);
         }
       });
-      syncCheckboxes(chkEdgesMobile, chkEdges);
     });
 
     on(chkPerspectiveMobile, "change", () => {
       camera.fov = readBool(chkPerspectiveMobile) ? 45 : 30;
       camera.updateProjectionMatrix();
-      syncCheckboxes(chkPerspectiveMobile, chkPerspective);
     });
-
-    // Sync from desktop to mobile
-    on(chkWireframe, "change", () => syncCheckboxes(chkWireframe, chkWireframeMobile));
-    on(chkEdges, "change", () => syncCheckboxes(chkEdges, chkEdgesMobile));
-    on(chkPerspective, "change", () => syncCheckboxes(chkPerspective, chkPerspectiveMobile));
 
     // --- MODEL TRANSFORM (rotation + world-axis flip) ---
     // Flips are world-space mirrors applied through the model's own bounding-box
@@ -3237,7 +3170,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     const textureModelRotation = {
       x: 0,
       y: 0,
-      z: 0
+      z: 0,
     };
 
     function storeOriginalTransform() {
@@ -3293,7 +3226,8 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       if (!txOriginalPosition || !txOriginalRotation || !txOriginalScale) {
         storeOriginalTransform();
       }
-      if (!txOriginalPosition || !txOriginalRotation || !txOriginalScale) return;
+      if (!txOriginalPosition || !txOriginalRotation || !txOriginalScale)
+        return;
 
       currentGroup.scale.copy(txOriginalScale);
       currentGroup.position.copy(txOriginalPosition);
@@ -3324,7 +3258,11 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
             ),
           )
           .multiply(
-            new THREE.Matrix4().makeTranslation(-center.x, -center.y, -center.z),
+            new THREE.Matrix4().makeTranslation(
+              -center.x,
+              -center.y,
+              -center.z,
+            ),
           );
         // Premultiplied so the mirror happens in world space, not in the model's
         // own rotated frame.
@@ -3364,7 +3302,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     let isAutoRotate = false;
 
     // Window bridge for external slider controls (like Stitch AI)
-    window.set3DModelRotationY = function(degrees) {
+    window.set3DModelRotationY = function (degrees) {
       if (!currentGroup) return;
       targetRotY = (degrees * Math.PI) / 180;
       isAutoRotate = false;
@@ -3375,7 +3313,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       }
     };
 
-    window.set3DModelRotationX = function(degrees) {
+    window.set3DModelRotationX = function (degrees) {
       if (!currentGroup) return;
       targetRotX = (degrees * Math.PI) / 180;
       isAutoRotate = false;
@@ -3386,12 +3324,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       }
     };
 
-    window.toggle3DAutoRotate = function(enable) {
-      isAutoRotate = (enable !== undefined) ? enable : !isAutoRotate;
+    window.toggle3DAutoRotate = function (enable) {
+      isAutoRotate = enable !== undefined ? enable : !isAutoRotate;
       return isAutoRotate;
     };
 
-    window.reset3DModelRotation = function() {
+    window.reset3DModelRotation = function () {
       if (!currentGroup) return;
       targetRotY = 0;
       targetRotX = 0;
@@ -3409,14 +3347,15 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
     // Improved smooth rotation in animate loop
     const originalAnimate = animate;
-    animate = function() {
+    animate = function () {
       requestAnimationFrame(animate);
-      
+
       // Smooth rotation interpolation — only during auto-rotate
       if (currentGroup && isAutoRotate) {
         targetRotY += 0.015; // Auto rotate speed
         const degY = Math.round(((targetRotY * 180) / Math.PI) % 360);
-        const normalizedDeg = (degY > 180) ? degY - 360 : (degY < -180 ? degY + 360 : degY);
+        const normalizedDeg =
+          degY > 180 ? degY - 360 : degY < -180 ? degY + 360 : degY;
         if (txRotationYSlider) {
           txRotationYSlider.value = normalizedDeg;
           setTxRotation("y", normalizedDeg);
@@ -3495,7 +3434,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         const center = new THREE.Vector3();
         box.getCenter(center);
 
-        console.log(`[Auto-Orient] Current dimensions: X=${size.x.toFixed(1)}, Y=${size.y.toFixed(1)}, Z=${size.z.toFixed(1)}`);
+        console.log(
+          `[Auto-Orient] Current dimensions: X=${size.x.toFixed(1)}, Y=${size.y.toFixed(1)}, Z=${size.z.toFixed(1)}`,
+        );
 
         // Get model dimensions
         const dims = [
@@ -3560,9 +3501,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         if (txRotationXSlider) txRotationXSlider.value = Math.round(degX);
         if (txRotationYSlider) txRotationYSlider.value = Math.round(degY);
         if (txRotationZSlider) txRotationZSlider.value = Math.round(degZ);
-        if (txRotationXValue) txRotationXValue.textContent = Math.round(degX) + "°";
-        if (txRotationYValue) txRotationYValue.textContent = Math.round(degY) + "°";
-        if (txRotationZValue) txRotationZValue.textContent = Math.round(degZ) + "°";
+        if (txRotationXValue)
+          txRotationXValue.textContent = Math.round(degX) + "°";
+        if (txRotationYValue)
+          txRotationYValue.textContent = Math.round(degY) + "°";
+        if (txRotationZValue)
+          txRotationZValue.textContent = Math.round(degZ) + "°";
 
         // Update txRotation variables for manual control
         txRotationX = degX;
@@ -3603,15 +3547,27 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     const txSliders = [txRotationXSlider, txRotationYSlider, txRotationZSlider];
     txSliders.forEach((slider) => {
       if (!slider) return;
-      slider.addEventListener('mousedown', () => { controls.enabled = false; });
-      slider.addEventListener('touchstart', () => { controls.enabled = false; }, { passive: true });
-      slider.addEventListener('mouseup', () => { controls.enabled = true; });
-      slider.addEventListener('touchend', () => { controls.enabled = true; });
+      slider.addEventListener("mousedown", () => {
+        controls.enabled = false;
+      });
+      slider.addEventListener(
+        "touchstart",
+        () => {
+          controls.enabled = false;
+        },
+        { passive: true },
+      );
+      slider.addEventListener("mouseup", () => {
+        controls.enabled = true;
+      });
+      slider.addEventListener("touchend", () => {
+        controls.enabled = true;
+      });
     });
-    document.addEventListener('mouseup', () => {
+    document.addEventListener("mouseup", () => {
       if (!controls.enabled) controls.enabled = true;
     });
-    document.addEventListener('touchend', () => {
+    document.addEventListener("touchend", () => {
       if (!controls.enabled) controls.enabled = true;
     });
     on(txFlipButtons.x, "click", () => txFlipModel("x"));
@@ -3659,11 +3615,19 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       const dominant = dims[0].axis;
 
       console.log(`[Model Orientation] ${fileName}:`);
-      console.log(`  Bounding Box: min=(${tmpBox.min.x.toFixed(1)}, ${tmpBox.min.y.toFixed(1)}, ${tmpBox.min.z.toFixed(1)}), max=(${tmpBox.max.x.toFixed(1)}, ${tmpBox.max.y.toFixed(1)}, ${tmpBox.max.z.toFixed(1)})`);
-      console.log(`  Size: X=${tmpSize.x.toFixed(1)} Y=${tmpSize.y.toFixed(1)} Z=${tmpSize.z.toFixed(1)}`);
-      console.log(`  Center: (${tmpCenter.x.toFixed(1)}, ${tmpCenter.y.toFixed(1)}, ${tmpCenter.z.toFixed(1)})`);
+      console.log(
+        `  Bounding Box: min=(${tmpBox.min.x.toFixed(1)}, ${tmpBox.min.y.toFixed(1)}, ${tmpBox.min.z.toFixed(1)}), max=(${tmpBox.max.x.toFixed(1)}, ${tmpBox.max.y.toFixed(1)}, ${tmpBox.max.z.toFixed(1)})`,
+      );
+      console.log(
+        `  Size: X=${tmpSize.x.toFixed(1)} Y=${tmpSize.y.toFixed(1)} Z=${tmpSize.z.toFixed(1)}`,
+      );
+      console.log(
+        `  Center: (${tmpCenter.x.toFixed(1)}, ${tmpCenter.y.toFixed(1)}, ${tmpCenter.z.toFixed(1)})`,
+      );
       console.log(`  Dominant axis: ${dominant} (tallest dimension)`);
-      console.log(`  Current rotation: (${group.rotation.x.toFixed(3)}, ${group.rotation.y.toFixed(3)}, ${group.rotation.z.toFixed(3)})`);
+      console.log(
+        `  Current rotation: (${group.rotation.x.toFixed(3)}, ${group.rotation.y.toFixed(3)}, ${group.rotation.z.toFixed(3)})`,
+      );
 
       // Only rotate if the dominant axis is significantly larger than Y (20% threshold).
       // This prevents rotating models that are already roughly Y-up (like person scans with arms out).
@@ -3672,21 +3636,31 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       const threshold = 1.2; // 20% larger than Y
       const needsRotation = dominant !== "y" && dominantLen > yLen * threshold;
 
-      console.log(`  Y=${yLen.toFixed(1)}, Dominant=${dominantLen.toFixed(1)}, Threshold=${threshold}x, Needs rotation: ${needsRotation}`);
+      console.log(
+        `  Y=${yLen.toFixed(1)}, Dominant=${dominantLen.toFixed(1)}, Threshold=${threshold}x, Needs rotation: ${needsRotation}`,
+      );
 
       if (needsRotation) {
         if (dominant === "z") {
           // Z-up: rotate so Z becomes Y (stands up) and Y becomes -Z (faces camera)
-          console.log(`  [Auto-Orient] Z-up detected (Z=${dominantLen.toFixed(1)} > Y*${threshold}=${(yLen*threshold).toFixed(1)}) → applying rotation (π/2, π/2, -π/2)`);
+          console.log(
+            `  [Auto-Orient] Z-up detected (Z=${dominantLen.toFixed(1)} > Y*${threshold}=${(yLen * threshold).toFixed(1)}) → applying rotation (π/2, π/2, -π/2)`,
+          );
           group.rotation.set(Math.PI / 2, Math.PI / 2, -Math.PI / 2);
         } else if (dominant === "x") {
           // X-up: rotate so X becomes Y (stands up). Use -90° to keep upright, not upside down.
-          console.log(`  [Auto-Orient] X-up detected (X=${dominantLen.toFixed(1)} > Y*${threshold}=${(yLen*threshold).toFixed(1)}) → applying rotation.z = -π/2`);
+          console.log(
+            `  [Auto-Orient] X-up detected (X=${dominantLen.toFixed(1)} > Y*${threshold}=${(yLen * threshold).toFixed(1)}) → applying rotation.z = -π/2`,
+          );
           group.rotation.z = -Math.PI / 2;
         }
-        console.log(`  [Auto-Orient] New rotation: (${group.rotation.x.toFixed(3)}, ${group.rotation.y.toFixed(3)}, ${group.rotation.z.toFixed(3)})`);
+        console.log(
+          `  [Auto-Orient] New rotation: (${group.rotation.x.toFixed(3)}, ${group.rotation.y.toFixed(3)}, ${group.rotation.z.toFixed(3)})`,
+        );
       } else {
-        console.log(`  [Auto-Orient] Model is already Y-up (within ${threshold}x threshold), preserving orientation`);
+        console.log(
+          `  [Auto-Orient] Model is already Y-up (within ${threshold}x threshold), preserving orientation`,
+        );
       }
 
       // Recalculate bounds after orientation
@@ -3695,8 +3669,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       orientBox.getSize(orientSize);
       const orientCenter = new THREE.Vector3();
       orientBox.getCenter(orientCenter);
-      console.log(`  [After Orientation] Size: X=${orientSize.x.toFixed(1)} Y=${orientSize.y.toFixed(1)} Z=${orientSize.z.toFixed(1)}`);
-      console.log(`  [After Orientation] Center: (${orientCenter.x.toFixed(1)}, ${orientCenter.y.toFixed(1)}, ${orientCenter.z.toFixed(1)})`);
+      console.log(
+        `  [After Orientation] Size: X=${orientSize.x.toFixed(1)} Y=${orientSize.y.toFixed(1)} Z=${orientSize.z.toFixed(1)}`,
+      );
+      console.log(
+        `  [After Orientation] Center: (${orientCenter.x.toFixed(1)}, ${orientCenter.y.toFixed(1)}, ${orientCenter.z.toFixed(1)})`,
+      );
       modelBounds.min.copy(orientBox.min);
       modelBounds.max.copy(orientBox.max);
 
@@ -3709,10 +3687,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       if (txRotationXSlider) txRotationXSlider.disabled = false;
       if (txRotationYSlider) txRotationYSlider.disabled = false;
       if (txRotationZSlider) txRotationZSlider.disabled = false;
-      
+
       // Auto-center model to origin
       autoCenterModel();
-      
+
       // Update rotation sliders to match current rotation
       updateRotationSliders();
 
@@ -3724,12 +3702,6 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         modelBounds.size.y,
         modelBounds.size.z,
       );
-
-      // Remove GridHelper from Texture Studio (keep for Main Viewer)
-      if (gridHelper) {
-        scene.remove(gridHelper);
-        gridHelper = null;
-      }
 
       // For OBJ models, use more conservative default scaling
       // that respects existing UV coordinates better
@@ -3751,7 +3723,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       updateScaleDisplays();
 
       // Reset OBJ workflow flag for non-OBJ files
-      if (!fileName.toLowerCase().endsWith('.obj')) {
+      if (!fileName.toLowerCase().endsWith(".obj")) {
         objWorkflowActive = false;
       }
       if (!/\.(glb|3mf)$/i.test(fileName)) {
@@ -3801,14 +3773,30 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           if (zipEntry.dir) return;
 
           const lowerPath = relativePath.toLowerCase();
-          const fileName = relativePath.split('/').pop();
+          const fileName = relativePath.split("/").pop();
 
-          if (lowerPath.endsWith('.obj')) {
-            objFiles.push({ path: relativePath, name: fileName, entry: zipEntry });
-          } else if (lowerPath.endsWith('.mtl')) {
-            mtlFiles.push({ path: relativePath, name: fileName, entry: zipEntry });
-          } else if (lowerPath.endsWith('.png') || lowerPath.endsWith('.jpg') || lowerPath.endsWith('.jpeg')) {
-            textureFiles.push({ path: relativePath, name: fileName, entry: zipEntry });
+          if (lowerPath.endsWith(".obj")) {
+            objFiles.push({
+              path: relativePath,
+              name: fileName,
+              entry: zipEntry,
+            });
+          } else if (lowerPath.endsWith(".mtl")) {
+            mtlFiles.push({
+              path: relativePath,
+              name: fileName,
+              entry: zipEntry,
+            });
+          } else if (
+            lowerPath.endsWith(".png") ||
+            lowerPath.endsWith(".jpg") ||
+            lowerPath.endsWith(".jpeg")
+          ) {
+            textureFiles.push({
+              path: relativePath,
+              name: fileName,
+              entry: zipEntry,
+            });
           }
         });
 
@@ -3826,7 +3814,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
             "warning",
             "Beberapa OBJ Ditemukan",
             `ZIP berisi ${objFiles.length} file OBJ. Menggunakan: ${escapeHtml(selectedObj.name)}`,
-            5000
+            5000,
           );
         }
 
@@ -3842,11 +3830,14 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           const mtlRefMatch = objText.match(/mtllib\s+(\S+)/i);
           if (mtlRefMatch) {
             const referencedMtl = mtlRefMatch[1].trim();
-            const normalizedRef = referencedMtl.replace(/\\/g, '/').toLowerCase();
+            const normalizedRef = referencedMtl
+              .replace(/\\/g, "/")
+              .toLowerCase();
 
-            selectedMtl = mtlFiles.find(f =>
-              f.path.toLowerCase().endsWith(normalizedRef) ||
-              f.name.toLowerCase() === normalizedRef
+            selectedMtl = mtlFiles.find(
+              (f) =>
+                f.path.toLowerCase().endsWith(normalizedRef) ||
+                f.name.toLowerCase() === normalizedRef,
             );
           }
 
@@ -3864,12 +3855,17 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
                 "info",
                 "MTL Ditemukan",
                 `Menggunakan MTL: ${escapeHtml(selectedMtl.name)}`,
-                3000
+                3000,
               );
             }
           }
         } else {
-          showToast("warning", "MTL Tidak Ditemukan", "Model akan dibuka sebagai OBJ tanpa material.", 4000);
+          showToast(
+            "warning",
+            "MTL Tidak Ditemukan",
+            "Model akan dibuka sebagai OBJ tanpa material.",
+            4000,
+          );
         }
 
         // Create File-like objects for texture resolution
@@ -3880,35 +3876,51 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         for (const texFile of textureFiles) {
           const blob = await texFile.entry.async("blob");
           // Determine proper MIME type
-          let mimeType = blob.type || 'image/jpeg';
-          if (texFile.name.toLowerCase().endsWith('.png')) {
-            mimeType = 'image/png';
-          } else if (texFile.name.toLowerCase().endsWith('.jpg') || texFile.name.toLowerCase().endsWith('.jpeg')) {
-            mimeType = 'image/jpeg';
+          let mimeType = blob.type || "image/jpeg";
+          if (texFile.name.toLowerCase().endsWith(".png")) {
+            mimeType = "image/png";
+          } else if (
+            texFile.name.toLowerCase().endsWith(".jpg") ||
+            texFile.name.toLowerCase().endsWith(".jpeg")
+          ) {
+            mimeType = "image/jpeg";
           }
-          
+
           const file = new File([blob], texFile.name, { type: mimeType });
           // Store the relative path for resolution (using custom property)
           file._zipPath = texFile.path;
           // Also store directory path for better resolution
-          file._zipDir = texFile.path.substring(0, texFile.path.lastIndexOf('/'));
+          file._zipDir = texFile.path.substring(
+            0,
+            texFile.path.lastIndexOf("/"),
+          );
           assetFiles.push(file);
         }
 
         // Add MTL as asset file if exists
         if (selectedMtl) {
           const mtlBlob = await selectedMtl.entry.async("blob");
-          const mtlFile = new File([mtlBlob], selectedMtl.name, { type: "text/plain" });
+          const mtlFile = new File([mtlBlob], selectedMtl.name, {
+            type: "text/plain",
+          });
           mtlFile._zipPath = selectedMtl.path;
-          mtlFile._zipDir = selectedMtl.path.substring(0, selectedMtl.path.lastIndexOf('/'));
+          mtlFile._zipDir = selectedMtl.path.substring(
+            0,
+            selectedMtl.path.lastIndexOf("/"),
+          );
           assetFiles.push(mtlFile);
         }
 
         // Add OBJ as asset file
         const objBlob = await selectedObj.entry.async("blob");
-        const objFile = new File([objBlob], selectedObj.name, { type: "text/plain" });
+        const objFile = new File([objBlob], selectedObj.name, {
+          type: "text/plain",
+        });
         objFile._zipPath = selectedObj.path;
-        objFile._zipDir = selectedObj.path.substring(0, selectedObj.path.lastIndexOf('/'));
+        objFile._zipDir = selectedObj.path.substring(
+          0,
+          selectedObj.path.lastIndexOf("/"),
+        );
         assetFiles.push(objFile);
 
         // Load OBJ with MTL and assets
@@ -3919,11 +3931,13 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           const textureRefs = parseMTLTextureReferences(mtlText);
           const missingTextures = [];
 
-          for (const [materialName, textureRef] of Object.entries(textureRefs)) {
+          for (const [materialName, textureRef] of Object.entries(
+            textureRefs,
+          )) {
             const normalizedRef = normalizeObjAssetKey(textureRef);
             const baseName = basenameForObjAsset(normalizedRef);
 
-            const found = textureFiles.some(tf => {
+            const found = textureFiles.some((tf) => {
               const tfKey = normalizeObjAssetKey(tf.path);
               const tfBase = basenameForObjAsset(tfKey);
               return tfKey === normalizedRef || tfBase === baseName;
@@ -3939,16 +3953,25 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
               "warning",
               "Tekstur MTL Tidak Ditemukan",
               `Referensi texture tidak ditemukan di ZIP: ${escapeHtml(missingTextures.slice(0, 3).join(", "))}`,
-              8000
+              8000,
             );
           }
         }
 
-        showToast("success", "ZIP Berhasil Dimuat", `Asset dari ${escapeHtml(zipFile.name)} siap ditampilkan.`, 3000);
-
+        showToast(
+          "success",
+          "ZIP Berhasil Dimuat",
+          `Asset dari ${escapeHtml(zipFile.name)} siap ditampilkan.`,
+          3000,
+        );
       } catch (error) {
         console.error("ZIP processing error:", error);
-        showToast("error", "ZIP Error", escapeHtml(error.message || "Gagal memproses file ZIP."), 7000);
+        showToast(
+          "error",
+          "ZIP Error",
+          escapeHtml(error.message || "Gagal memproses file ZIP."),
+          7000,
+        );
         throw error;
       } finally {
         setLoading(false);
@@ -4011,7 +4034,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         color: 0xfbc861,
         linewidth: 1,
       });
-      const showEdges = readBool(chkEdges);
+      const showEdges = readBool(chkEdgesMobile);
 
       for (const meshData of result.meshes) {
         const geometry = new THREE.BufferGeometry();
@@ -4096,7 +4119,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         new THREE.LineBasicMaterial({ color: 0xfbc861 }),
       );
       edgesObj.name = "cad_edge";
-      edgesObj.visible = readBool(chkEdges);
+      edgesObj.visible = readBool(chkEdgesMobile);
       mesh.add(edgesObj);
 
       finalizeLoadedModel(group, fileName);
@@ -4138,8 +4161,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
       if (mtlText && THREE.MTLLoader) {
         try {
-          const objFileRef =
-            objAssetFiles.find((file) => file.name === fileName) || { name: fileName };
+          const objFileRef = objAssetFiles.find(
+            (file) => file.name === fileName,
+          ) || { name: fileName };
           // MTL texture references are resolved against the selected files;
           // the loader receives blob URLs instead of unreachable file paths.
           const assets = buildObjAssetResolver(objAssetFiles, objFileRef);
@@ -4162,7 +4186,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           nativeObjTextureKeys = Object.values(textureRefs)
             .map((reference) => normalizeObjAssetKey(reference))
             .filter(Boolean);
-          console.log('[OBJ] MTL texture references:', textureRefs);
+          console.log("[OBJ] MTL texture references:", textureRefs);
 
           // Store MTL content for sequential workflow
           mtlSourceText = mtlText;
@@ -4172,7 +4196,8 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
             materialsCreator.materialsInfo || {},
           ).some((info) =>
             Object.keys(info).some(
-              (key) => key.startsWith("map_") || key === "bump" || key === "norm",
+              (key) =>
+                key.startsWith("map_") || key === "bump" || key === "norm",
             ),
           );
           if (hasTextureDeclarations) {
@@ -4190,7 +4215,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
             });
           }
 
-          console.log('[OBJ] MTL materials created and preloaded');
+          console.log("[OBJ] MTL materials created and preloaded");
         } catch (e) {
           console.warn("MTL parse warning:", e);
           materialsCreator = null;
@@ -4212,7 +4237,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         if (child.isMesh && child.geometry)
           totalTriangles += getTriangleCount(child.geometry);
       });
-      const showEdges = readBool(chkEdges);
+      const showEdges = readBool(chkEdgesMobile);
       const edgesAllowed = totalTriangles <= OBJ_EDGE_TRIANGLE_LIMIT;
       const outlineMat = new THREE.LineBasicMaterial({ color: 0xfbc861 });
 
@@ -4264,10 +4289,15 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       // Store original materials for restoration
       group.traverse((child) => {
         if (child.isMesh && child.material) {
-          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          const materials = Array.isArray(child.material)
+            ? child.material
+            : [child.material];
           materials.forEach((material) => {
             if (material) {
-              originalObjMaterials.set(child.uuid + '_' + material.uuid, material.clone());
+              originalObjMaterials.set(
+                child.uuid + "_" + material.uuid,
+                material.clone(),
+              );
             }
           });
         }
@@ -4300,7 +4330,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
     async function loadMTLForOBJ(mtlText, mtlFileName) {
       if (!currentGroup || !objWorkflowActive) {
-        showToast("warning", "MTL Upload", "Upload OBJ terlebih dahulu sebelum MTL.", 3000);
+        showToast(
+          "warning",
+          "MTL Upload",
+          "Upload OBJ terlebih dahulu sebelum MTL.",
+          3000,
+        );
         return;
       }
 
@@ -4326,10 +4361,20 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           applyPNGToOBJMaterials(customTexture, customName || "custom-texture");
         }
 
-        showToast("success", "MTL Diterapkan", `Material dari ${escapeHtml(mtlFileName)} berhasil diterapkan.`, 2500);
+        showToast(
+          "success",
+          "MTL Diterapkan",
+          `Material dari ${escapeHtml(mtlFileName)} berhasil diterapkan.`,
+          2500,
+        );
       } catch (e) {
         console.error("MTL apply error:", e);
-        showToast("error", "MTL Error", "Gagal menerapkan MTL: " + escapeHtml(e.message || String(e)), 4000);
+        showToast(
+          "error",
+          "MTL Error",
+          "Gagal menerapkan MTL: " + escapeHtml(e.message || String(e)),
+          4000,
+        );
       } finally {
         setLoading(false);
       }
@@ -4341,8 +4386,13 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
       currentGroup.traverse((child) => {
         if (!child.isMesh || !child.material) return;
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        objBaseMaterials.set(child.uuid, materials.map((material) => material.clone()));
+        const materials = Array.isArray(child.material)
+          ? child.material
+          : [child.material];
+        objBaseMaterials.set(
+          child.uuid,
+          materials.map((material) => material.clone()),
+        );
       });
     }
 
@@ -4390,7 +4440,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         const scaleV = readNum(rngScaleV, 25);
         adjustedTexture.repeat.set(scaleU / 25, scaleV / 25);
       }
-      adjustedTexture.offset.set(readNum(numOffsetU, 0), readNum(numOffsetV, 0));
+      adjustedTexture.offset.set(
+        readNum(numOffsetU, 0),
+        readNum(numOffsetV, 0),
+      );
       adjustedTexture.rotation = (readNum(numRotation, 0) * Math.PI) / 180;
       adjustedTexture.center.set(0.5, 0.5);
 
@@ -4400,7 +4453,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       // Diffuse maps are authored in sRGB; r128 exposes this as `encoding`.
       adjustedTexture.encoding = THREE.sRGBEncoding;
       if (renderer && renderer.capabilities) {
-        adjustedTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        adjustedTexture.anisotropy = Math.min(
+          8,
+          renderer.capabilities.getMaxAnisotropy(),
+        );
       }
       adjustedTexture.needsUpdate = true;
 
@@ -4411,7 +4467,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     // while a whole model session is being discarded, so the live-reference
     // check is skipped on purpose.
     function disposeObjAppliedTexture() {
-      if (objAppliedTexture && typeof objAppliedTexture.dispose === "function") {
+      if (
+        objAppliedTexture &&
+        typeof objAppliedTexture.dispose === "function"
+      ) {
         objAppliedTexture.dispose();
       }
       objAppliedTexture = null;
@@ -4432,14 +4491,17 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       const staleTextures = new Set();
       currentGroup.traverse((child) => {
         if (!child.isMesh || !child.material) return;
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        const materials = Array.isArray(child.material)
+          ? child.material
+          : [child.material];
         materials.forEach((material) => {
           if (!material) return;
           if (!hasObjMeshUv(child)) {
             result.skipped += 1;
             return;
           }
-          if (material.map && material.map !== texture) staleTextures.add(material.map);
+          if (material.map && material.map !== texture)
+            staleTextures.add(material.map);
           material.map = texture;
           if (material.color && material.color.getHex() === 0x000000) {
             material.color.setHex(0xffffff);
@@ -4449,7 +4511,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         });
       });
 
-      staleTextures.forEach((staleTexture) => disposeTextureSafely(staleTexture));
+      staleTextures.forEach((staleTexture) =>
+        disposeTextureSafely(staleTexture),
+      );
       return result;
     }
 
@@ -4503,7 +4567,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
       target.traverse((child) => {
         if (!child.isMesh) return;
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        const materials = Array.isArray(child.material)
+          ? child.material
+          : [child.material];
         meshes.push({
           name: child.name || "(unnamed)",
           materialType: materials.map((material) => material && material.type),
@@ -4550,10 +4616,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     function loadImageFileTexture(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error(`File texture gagal dibaca: ${file.name}`));
+        reader.onerror = () =>
+          reject(new Error(`File texture gagal dibaca: ${file.name}`));
         reader.onload = (evt) => {
           const img = new Image();
-          img.onerror = () => reject(new Error(`Gagal memuat gambar texture: ${file.name}`));
+          img.onerror = () =>
+            reject(new Error(`Gagal memuat gambar texture: ${file.name}`));
           img.onload = () => {
             const texture = new THREE.Texture(img);
             texture.encoding = THREE.sRGBEncoding;
@@ -4566,9 +4634,18 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       });
     }
 
-    function applyPNGToOBJMaterials(texture, textureFileName, resetTransform = false) {
+    function applyPNGToOBJMaterials(
+      texture,
+      textureFileName,
+      resetTransform = false,
+    ) {
       if (!currentGroup || !objWorkflowActive) {
-        showToast("warning", "PNG Upload", "Upload OBJ terlebih dahulu sebelum texture PNG.", 3000);
+        showToast(
+          "warning",
+          "PNG Upload",
+          "Upload OBJ terlebih dahulu sebelum texture PNG.",
+          3000,
+        );
         return;
       }
 
@@ -4591,7 +4668,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
         const adjustedTexture = createAdjustedObjTexture(texture.image);
         if (!adjustedTexture) {
-          showToast("warning", "Texture", "Gambar texture tidak dapat dibaca.", 3000);
+          showToast(
+            "warning",
+            "Texture",
+            "Gambar texture tidak dapat dibaca.",
+            3000,
+          );
           return;
         }
 
@@ -4607,19 +4689,34 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         console.log(
           "[Texture] Applying custom texture:",
           textureFileName,
-          texture.image ? `${texture.image.width}x${texture.image.height}` : "(unknown size)",
+          texture.image
+            ? `${texture.image.width}x${texture.image.height}`
+            : "(unknown size)",
         );
 
-        const { applied, skipped } = bindObjCustomTextureToMaterials(adjustedTexture);
+        const { applied, skipped } =
+          bindObjCustomTextureToMaterials(adjustedTexture);
         disposeTextureSafely(previousAppliedTexture);
         disposeTextureSafely(previousTexture);
 
         if (applied === 0) {
-          console.warn("[Texture] No OBJ material with UV data to apply the texture to.");
-          showToast("warning", "Texture", "Tidak ada material yang ditemukan untuk texture.", 3000);
+          console.warn(
+            "[Texture] No OBJ material with UV data to apply the texture to.",
+          );
+          showToast(
+            "warning",
+            "Texture",
+            "Tidak ada material yang ditemukan untuk texture.",
+            3000,
+          );
         } else {
           renderer.render(scene, camera);
-          showToast("success", "Texture PNG", `Texture ${escapeHtml(textureFileName)} berhasil diterapkan!`, 2500);
+          showToast(
+            "success",
+            "Texture PNG",
+            `Texture ${escapeHtml(textureFileName)} berhasil diterapkan!`,
+            2500,
+          );
         }
 
         if (skipped > 0) {
@@ -4633,7 +4730,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         }
       } catch (e) {
         console.error("[Texture] PNG apply error:", e);
-        showToast("error", "Texture Error", "Gagal menerapkan texture: " + escapeHtml(e.message || String(e)), 4000);
+        showToast(
+          "error",
+          "Texture Error",
+          "Gagal menerapkan texture: " + escapeHtml(e.message || String(e)),
+          4000,
+        );
       } finally {
         setLoading(false);
       }
@@ -4699,7 +4801,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
       const group = objLoader.parse(objText);
       const outlineMat = new THREE.LineBasicMaterial({ color: 0xfbc861 });
-      const showEdges = readBool(chkEdges);
+      const showEdges = readBool(chkEdgesMobile);
 
       group.traverse((child) => {
         if (child.isMesh && child.geometry) {
@@ -4743,9 +4845,9 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       const loader = new LoaderCtor();
       const group = loader.parse(arrayBuffer);
 
-      console.log('[3MF Loader] Parsed group:', group);
-      console.log('[3MF Loader] Children count:', group?.children?.length);
-      
+      console.log("[3MF Loader] Parsed group:", group);
+      console.log("[3MF Loader] Children count:", group?.children?.length);
+
       if (group && group.children) {
         let meshCount = 0;
         let emptyGroupCount = 0;
@@ -4753,34 +4855,47 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           if (child.isMesh) meshCount++;
           if (child.isGroup && child.children.length === 0) emptyGroupCount++;
         });
-        console.log('[3MF Loader] Mesh count:', meshCount);
-        console.log('[3MF Loader] Empty groups:', emptyGroupCount);
-        
+        console.log("[3MF Loader] Mesh count:", meshCount);
+        console.log("[3MF Loader] Empty groups:", emptyGroupCount);
+
         if (meshCount === 0) {
-          console.warn('[3MF Loader] WARNING: No meshes found in 3MF file. The file may have an unsupported structure.');
-          console.warn('[3MF Loader] Please check the 3MF file structure or try a different file.');
+          console.warn(
+            "[3MF Loader] WARNING: No meshes found in 3MF file. The file may have an unsupported structure.",
+          );
+          console.warn(
+            "[3MF Loader] Please check the 3MF file structure or try a different file.",
+          );
         }
       }
 
       if (!group || (group.children && group.children.length === 0)) {
-        throw new Error("File 3MF tidak mengandung model yang dapat ditampilkan.");
+        throw new Error(
+          "File 3MF tidak mengandung model yang dapat ditampilkan.",
+        );
       }
-      
+
       if (group && group.children && group.children.length > 0) {
         let hasVisibleMesh = false;
         group.traverse((child) => {
           if (child.isMesh && child.geometry) hasVisibleMesh = true;
         });
         if (!hasVisibleMesh) {
-          console.error('[3MF Loader] ERROR: Group has children but no visible meshes. The 3MF file structure may be incompatible.');
-          showToast("error", "3MF Gagal", "File 3MF tidak memiliki mesh yang valid. Struktur file mungkin tidak didukung.", 5000);
+          console.error(
+            "[3MF Loader] ERROR: Group has children but no visible meshes. The 3MF file structure may be incompatible.",
+          );
+          showToast(
+            "error",
+            "3MF Gagal",
+            "File 3MF tidak memiliki mesh yang valid. Struktur file mungkin tidak didukung.",
+            5000,
+          );
           setLoading(false);
           return;
         }
       }
 
       const outlineMat = new THREE.LineBasicMaterial({ color: 0xfbc861 });
-      const showEdges = readBool(chkEdges);
+      const showEdges = readBool(chkEdgesMobile);
 
       group.traverse((child) => {
         if (child.isMesh && child.geometry) {
@@ -4817,10 +4932,16 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         new THREE.GLTFLoader().parse(arrayBuffer, "", resolve, reject);
       });
       const group = gltf.scene || (gltf.scenes && gltf.scenes[0]);
-      if (!group) throw new Error("GLB tidak memiliki scene yang dapat ditampilkan.");
+      if (!group)
+        throw new Error("GLB tidak memiliki scene yang dapat ditampilkan.");
 
       finalizeLoadedModel(group, fileName);
-      showToast("success", "GLB Dimuat", "Model, UV, dan texture bawaan GLB dipertahankan.", 3000);
+      showToast(
+        "success",
+        "GLB Dimuat",
+        "Model, UV, dan texture bawaan GLB dipertahankan.",
+        3000,
+      );
     }
 
     async function processFiles(fileList) {
@@ -4860,14 +4981,15 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           );
         }
 
-        const loadedFile =
-          fileGlb || file3mf || fileCad || fileStl;
+        const loadedFile = fileGlb || file3mf || fileCad || fileStl;
         if (loadedFile) {
           await recordUploadHistory(
             loadedFile.name,
             loadedFile.size / 1024 / 1024,
           );
         }
+
+        if (canvasHint) canvasHint.classList.add("hidden");
       } catch (err) {
         console.error("File processing error:", err);
         showToast(
@@ -4885,6 +5007,7 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
     on(cadFileInput, "change", (event) => processFiles(event.target.files));
     on(dropZone, "click", () => cadFileInput && cadFileInput.click());
     on(btnUploadLocal, "click", () => cadFileInput && cadFileInput.click());
+    on(canvasHint, "click", () => cadFileInput && cadFileInput.click());
 
     on(window, "dragover", (event) => {
       event.preventDefault();
@@ -4901,6 +5024,26 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       if (dropZone) dropZone.classList.remove("dragover");
       if (event.dataTransfer && event.dataTransfer.files)
         processFiles(event.dataTransfer.files);
+    });
+
+    on(container, "dragover", (event) => {
+      event.preventDefault();
+      if (canvasHint && !canvasHint.classList.contains("hidden")) {
+        canvasHint.classList.add("drag-active");
+      }
+    });
+
+    on(container, "dragleave", (event) => {
+      event.preventDefault();
+      if (canvasHint) canvasHint.classList.remove("drag-active");
+    });
+
+    on(container, "drop", (event) => {
+      event.preventDefault();
+      if (canvasHint) canvasHint.classList.remove("drag-active");
+      if (event.dataTransfer && event.dataTransfer.files.length > 0) {
+        processFiles(event.dataTransfer.files);
+      }
     });
 
     async function fetchAndLoadSample(url, name) {
@@ -4922,6 +5065,8 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         }
 
         await recordUploadHistory(name, buf.byteLength / 1024 / 1024);
+
+        if (canvasHint) canvasHint.classList.add("hidden");
       } catch (err) {
         console.error("Error loading sample:", err);
         showToast(
@@ -4934,12 +5079,21 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       }
     }
 
-    on(btnSampleCad, "click", () =>
-      fetchAndLoadSample("./sample/sample_box.stp", "sample_box.stp"),
-    );
-    on(btnSampleStl, "click", () =>
-      fetchAndLoadSample("./sample/sample_logo_evolusi.stl", "sample_logo_evolusi.stl"),
-    );
+    btnSampleCadAll.forEach((btn) => {
+      on(btn, "click", (e) => {
+        e.stopPropagation();
+        fetchAndLoadSample("./sample/sample_box.stp", "sample_box.stp");
+      });
+    });
+    btnSampleStlAll.forEach((btn) => {
+      on(btn, "click", (e) => {
+        e.stopPropagation();
+        fetchAndLoadSample(
+          "./sample/sample_logo_evolusi.stl",
+          "sample_logo_evolusi.stl",
+        );
+      });
+    });
 
     function exportSTL() {
       if (!currentGroup) return;
@@ -5065,12 +5219,17 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
       let texCoordsXml = "";
       let vertOffset = 0;
       let texCoordOffset = 0;
-      const patternIsApplied = meshes.some((mesh) => mesh.material === activeShaderMaterial);
+      const patternIsApplied = meshes.some(
+        (mesh) => mesh.material === activeShaderMaterial,
+      );
       const importedTextureMaterial = meshes.find((mesh) => {
-        const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+        const material = Array.isArray(mesh.material)
+          ? mesh.material[0]
+          : mesh.material;
         return material && material.map && material.map.image;
       });
-      const importedTexture = importedTextureMaterial &&
+      const importedTexture =
+        importedTextureMaterial &&
         (Array.isArray(importedTextureMaterial.material)
           ? importedTextureMaterial.material[0].map
           : importedTextureMaterial.material.map);
@@ -5085,7 +5244,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
 
       const getMaterialColour = (material) => {
         const candidate = Array.isArray(material) ? material[0] : material;
-        const colour = candidate && candidate.color ? candidate.color : new THREE.Color(0x3a88e9);
+        const colour =
+          candidate && candidate.color
+            ? candidate.color
+            : new THREE.Color(0x3a88e9);
         const hex = `#${colour.getHexString().toUpperCase()}FF`;
         if (!materialColourIndex.has(hex)) {
           materialColourIndex.set(hex, materialColours.length);
@@ -5098,8 +5260,10 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
         ? await new Promise((resolve, reject) => {
             const image = sourceTexture;
             const canvas = document.createElement("canvas");
-            canvas.width = image.videoWidth || image.naturalWidth || image.width;
-            canvas.height = image.videoHeight || image.naturalHeight || image.height;
+            canvas.width =
+              image.videoWidth || image.naturalWidth || image.width;
+            canvas.height =
+              image.videoHeight || image.naturalHeight || image.height;
             if (!canvas.width || !canvas.height) {
               reject(new Error("Ukuran texture 3MF tidak valid."));
               return;
@@ -5132,8 +5296,12 @@ Jika ada kendala, silakan hubungi kami. Terima kasih.`;
           if (hasTexture) {
             // Preserve existing UVs.  Geometry without UVs receives a stable
             // planar fallback so its bundled texture remains usable on reload.
-            const u = uv ? uv.getX(i) : (pos.getX(i) - bounds.min.x) / (size.x || 1);
-            const v = uv ? uv.getY(i) : (pos.getY(i) - bounds.min.y) / (size.y || 1);
+            const u = uv
+              ? uv.getX(i)
+              : (pos.getX(i) - bounds.min.x) / (size.x || 1);
+            const v = uv
+              ? uv.getY(i)
+              : (pos.getY(i) - bounds.min.y) / (size.y || 1);
             texCoordsXml += `<m:tex2coord u="${u.toFixed(6)}" v="${v.toFixed(6)}" />\n`;
           }
         }
@@ -5206,7 +5374,8 @@ ${trianglesXml}        </triangles>
       };
       if (hasTexture) {
         zipFiles["3D/Textures/texture.png"] = texturePng;
-        zipFiles["3D/_rels/3dmodel.model.rels"] = fflate.strToU8(`<?xml version="1.0" encoding="UTF-8"?>
+        zipFiles["3D/_rels/3dmodel.model.rels"] =
+          fflate.strToU8(`<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Target="/3D/Textures/texture.png" Id="texture0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dtexture" />
 </Relationships>`);
@@ -5248,7 +5417,10 @@ ${trianglesXml}        </triangles>
 
       // Store the visible transform in the bitmap. This survives importers
       // that ignore repeat, offset, and rotation metadata in a GLB.
-      const size = Math.min(Math.max(source.width || 1024, source.height || 1024, 1024), 2048);
+      const size = Math.min(
+        Math.max(source.width || 1024, source.height || 1024, 1024),
+        2048,
+      );
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = size;
       const context = canvas.getContext("2d");
@@ -5278,7 +5450,12 @@ ${trianglesXml}        </triangles>
     function bakePatternMaterialsForExport(exportGroup) {
       if (!activeMapImage || !exportGroup) return;
 
-      const maxDim = Math.max(modelBounds.size.x, modelBounds.size.y, modelBounds.size.z, 1e-4);
+      const maxDim = Math.max(
+        modelBounds.size.x,
+        modelBounds.size.y,
+        modelBounds.size.z,
+        1e-4,
+      );
       const repeatU = maxDim / Math.max(readNum(numScaleU, 25), 1e-4);
       const repeatV = maxDim / Math.max(readNum(numScaleV, 25), 1e-4);
 
@@ -5286,7 +5463,9 @@ ${trianglesXml}        </triangles>
         if (!child.isMesh || !child.material) return;
         const convert = (material) => {
           if (!material || !material.isShaderMaterial) return material;
-          const texture = createExportBakedPatternTexture(repeatU, repeatV) || new THREE.Texture(activeMapImage);
+          const texture =
+            createExportBakedPatternTexture(repeatU, repeatV) ||
+            new THREE.Texture(activeMapImage);
           // The transform is baked above, so no importer-specific texture
           // transform extension is needed when this GLB is opened again.
           texture.wrapS = THREE.ClampToEdgeWrapping;
@@ -5307,9 +5486,15 @@ ${trianglesXml}        </triangles>
           });
         };
         const hasPatternMaterial = Array.isArray(child.material)
-          ? child.material.some((material) => material && material.isShaderMaterial)
+          ? child.material.some(
+              (material) => material && material.isShaderMaterial,
+            )
           : child.material.isShaderMaterial;
-        if (hasPatternMaterial && child.geometry && !child.geometry.attributes.uv) {
+        if (
+          hasPatternMaterial &&
+          child.geometry &&
+          !child.geometry.attributes.uv
+        ) {
           // OBJ files without UVs previously exported a blue material with no
           // visible image. Supply a predictable planar UV fallback for export.
           const geometry = child.geometry.clone();
@@ -5344,7 +5529,17 @@ ${trianglesXml}        </triangles>
           // Object3D.clone() shares materials with the viewport scene. Clone
           // first so removing an unavailable MTL image only affects export.
           const safeMaterial = material.clone();
-          ["map", "alphaMap", "aoMap", "bumpMap", "displacementMap", "emissiveMap", "metalnessMap", "normalMap", "roughnessMap"].forEach((key) => {
+          [
+            "map",
+            "alphaMap",
+            "aoMap",
+            "bumpMap",
+            "displacementMap",
+            "emissiveMap",
+            "metalnessMap",
+            "normalMap",
+            "roughnessMap",
+          ].forEach((key) => {
             if (safeMaterial[key] && !safeMaterial[key].image) {
               safeMaterial[key] = null;
               omittedMaps += 1;
@@ -5362,136 +5557,134 @@ ${trianglesXml}        </triangles>
     }
 
     function exportGLB() {
-  if (!currentGroup) {
-    showToast(
-      "warning",
-      "Export GLB",
-      "Tidak ada model untuk diekspor.",
-      3000
-    );
-    return;
-  }
+      if (!currentGroup) {
+        showToast(
+          "warning",
+          "Export GLB",
+          "Tidak ada model untuk diekspor.",
+          3000,
+        );
+        return;
+      }
 
-  if (typeof THREE.GLTFExporter === "undefined") {
-    showToast(
-      "error",
-      "Export GLB",
-      "GLTFExporter belum tersedia.",
-      5000
-    );
-    return;
-  }
+      if (typeof THREE.GLTFExporter === "undefined") {
+        showToast("error", "Export GLB", "GLTFExporter belum tersedia.", 5000);
+        return;
+      }
 
-  showToast(
-    "info",
-    "Export GLB",
-    "Mengekspor model ke format GLB...",
-    2000
-  );
-
-  const exportScene = new THREE.Scene();
-  const exportGroup = currentGroup.clone(true);
-  const omittedTextureMaps = removeUnavailableTextureMapsForGLB(exportGroup);
-  // ShaderMaterial cannot run in Blender. Convert the active Pattern Studio
-  // pattern into a standard UV texture material before exporting the GLB.
-  bakePatternMaterialsForExport(exportGroup);
-
-  if (omittedTextureMaps > 0) {
-    showToast(
-      "warning",
-      "Texture MTL Tidak Ditemukan",
-      `${omittedTextureMaps} referensi texture tanpa file gambar dilewati. Warna/material MTL tetap diekspor ke GLB.`,
-      5000,
-    );
-  }
-
-  // Center model
-  const box = new THREE.Box3().setFromObject(exportGroup);
-  const center = new THREE.Vector3();
-  box.getCenter(center);
-  exportGroup.position.sub(center);
-
-  exportScene.add(exportGroup);
-
-  const exporter = new THREE.GLTFExporter();
-
-  const options = {
-    binary: true,
-    embedImages: true,
-    onlyVisible: true,
-    maxTextureSize: 4096
-  };
-
-  try {
-    exporter.parse(
-  exportScene,
-  function (result) {
-    console.log("GLTFExporter result:", result);
-    console.log("Is ArrayBuffer:", result instanceof ArrayBuffer);
-    console.log("Result constructor:", result?.constructor?.name);
-
-    if (!(result instanceof ArrayBuffer)) {
       showToast(
-        "error",
-        "Export Error",
-        "GLTFExporter mengembalikan GLTF JSON, bukan GLB binary.",
-        5000
+        "info",
+        "Export GLB",
+        "Mengekspor model ke format GLB...",
+        2000,
       );
-      return;
-    }
 
-    const blob = new Blob(
-      [result],
-      { type: "model/gltf-binary" }
-    );
+      const exportScene = new THREE.Scene();
+      const exportGroup = currentGroup.clone(true);
+      const omittedTextureMaps =
+        removeUnavailableTextureMapsForGLB(exportGroup);
+      // ShaderMaterial cannot run in Blender. Convert the active Pattern Studio
+      // pattern into a standard UV texture material before exporting the GLB.
+      bakePatternMaterialsForExport(exportGroup);
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+      if (omittedTextureMaps > 0) {
+        showToast(
+          "warning",
+          "Texture MTL Tidak Ditemukan",
+          `${omittedTextureMaps} referensi texture tanpa file gambar dilewati. Warna/material MTL tetap diekspor ke GLB.`,
+          5000,
+        );
+      }
 
-    link.href = url;
-    link.download = `${currentFileName}_pattern.glb`;
+      // Center model
+      const box = new THREE.Box3().setFromObject(exportGroup);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      exportGroup.position.sub(center);
 
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      exportScene.add(exportGroup);
 
-    setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, 1000);
+      const exporter = new THREE.GLTFExporter();
 
-    showToast(
-      "success",
-      "Export Sukses",
-      `File GLB <strong>${escapeHtml(link.download)}</strong> berhasil diunduh.`,
-      3000
-    );
-  },
-      options,
-      function (error) {
-        console.error("GLB export error:", error);
-        setLoading(false);
+      const options = {
+        binary: true,
+        embedImages: true,
+        onlyVisible: true,
+        maxTextureSize: 4096,
+      };
+
+      try {
+        exporter.parse(
+          exportScene,
+          function (result) {
+            console.log("GLTFExporter result:", result);
+            console.log("Is ArrayBuffer:", result instanceof ArrayBuffer);
+            console.log("Result constructor:", result?.constructor?.name);
+
+            if (!(result instanceof ArrayBuffer)) {
+              showToast(
+                "error",
+                "Export Error",
+                "GLTFExporter mengembalikan GLTF JSON, bukan GLB binary.",
+                5000,
+              );
+              return;
+            }
+
+            const blob = new Blob([result], { type: "model/gltf-binary" });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = `${currentFileName}_pattern.glb`;
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(() => {
+              URL.revokeObjectURL(url);
+            }, 1000);
+
+            showToast(
+              "success",
+              "Export Sukses",
+              `File GLB <strong>${escapeHtml(link.download)}</strong> berhasil diunduh.`,
+              3000,
+            );
+          },
+          options,
+          function (error) {
+            console.error("GLB export error:", error);
+            setLoading(false);
+            showToast(
+              "error",
+              "Export GLB Gagal",
+              escapeHtml(
+                (error && error.message) ||
+                  "Tidak dapat membuat file GLB. Pastikan model dan texture sudah termuat.",
+              ),
+              7000,
+            );
+          },
+        );
+      } catch (error) {
+        console.error("GLB export startup error:", error);
         showToast(
           "error",
           "Export GLB Gagal",
-          escapeHtml((error && error.message) || "Tidak dapat membuat file GLB. Pastikan model dan texture sudah termuat."),
+          escapeHtml(
+            (error && error.message) || "Tidak dapat memulai ekspor GLB.",
+          ),
           7000,
         );
-      },
-    );
-  } catch (error) {
-    console.error("GLB export startup error:", error);
-    showToast(
-      "error",
-      "Export GLB Gagal",
-      escapeHtml((error && error.message) || "Tidak dapat memulai ekspor GLB."),
-      7000,
-    );
-  }
+      }
 
-  // JANGAN dispose exportGroup di sini.
-  // GLTFExporter masih mungkin menggunakan geometry,
-  // material, dan texture secara asynchronous.
-}
+      // JANGAN dispose exportGroup di sini.
+      // GLTFExporter masih mungkin menggunakan geometry,
+      // material, dan texture secara asynchronous.
+    }
 
     on(btnExportGlb, "click", exportGLB);
 
@@ -5500,90 +5693,6 @@ ${trianglesXml}        </triangles>
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
-
-    // =========================
-    // GRID FLOOR, BOUNDING BOX & DIMENSION LABELS
-    // =========================
-    function createBoundingBox() {
-      if (boundingBoxHelper) {
-        scene.remove(boundingBoxHelper);
-      }
-      
-      if (!currentGroup) return;
-      
-      const box = new THREE.Box3().setFromObject(currentGroup);
-      boundingBoxHelper = new THREE.Box3Helper(box, 0xfbc861);
-      boundingBoxHelper.visible = false;
-      scene.add(boundingBoxHelper);
-      
-      return box;
-    }
-
-    function createDimensionLabels() {
-      dimensionSprites.forEach(sprite => scene.remove(sprite));
-      dimensionSprites = [];
-      
-      if (!currentGroup || !boundingBoxHelper || !boundingBoxHelper.visible) return;
-      
-      const box = new THREE.Box3().setFromObject(currentGroup);
-      const min = box.min;
-      const max = box.max;
-      const size = new THREE.Vector3();
-      box.getSize(size);
-      
-      // Convert to cm (assuming 1 unit = 1 cm)
-      const toCM = (val) => val.toFixed(1);
-      
-      const createTextSprite = (text, position) => {
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-        canvas.width = 256;
-        canvas.height = 80;
-        
-        context.fillStyle = 'rgba(0, 0, 0, 0.85)';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        
-        context.strokeStyle = '#fbc861';
-        context.lineWidth = 3;
-        context.strokeRect(0, 0, canvas.width, canvas.height);
-        
-        context.font = 'bold 36px Arial';
-        context.fillStyle = '#fbc861';
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        context.fillText(text, canvas.width / 2, canvas.height / 2);
-        
-        const texture = new THREE.CanvasTexture(canvas);
-        const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
-        const sprite = new THREE.Sprite(material);
-        sprite.position.copy(position);
-        sprite.scale.set(60, 18, 1);
-        sprite.renderOrder = 999;
-        
-        return sprite;
-      };
-      
-      const widthLabel = createTextSprite(
-        `${toCM(size.x)} cm`,
-        new THREE.Vector3((min.x + max.x) / 2, min.y - 30, min.z - 30)
-      );
-      
-      const heightLabel = createTextSprite(
-        `${toCM(size.y)} cm`,
-        new THREE.Vector3(max.x + 30, (min.y + max.y) / 2, min.z - 30)
-      );
-      
-      const depthLabel = createTextSprite(
-        `${toCM(size.z)} cm`,
-        new THREE.Vector3(max.x + 30, min.y - 30, (min.z + max.z) / 2)
-      );
-      
-      dimensionSprites.push(widthLabel, heightLabel, depthLabel);
-      dimensionSprites.forEach(sprite => {
-        sprite.visible = true;
-        scene.add(sprite);
-      });
-    }
 
     function animate() {
       requestAnimationFrame(animate);

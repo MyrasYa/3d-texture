@@ -223,6 +223,70 @@
 
     <!-- 3D Canvas Viewport -->
     <div id="canvas-container">
+      <!-- Empty canvas hint -->
+      <div class="canvas-hint" id="canvas-hint">
+        <div class="canvas-hint-content">
+          <svg class="canvas-hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <div class="canvas-hint-text">Drop 3D File di Sini</div>
+          <div class="canvas-hint-subtext">atau klik untuk memilih file</div>
+          
+          <!-- TAMBAHIN BUTTON SAMPLE DUA BIJIJ -->
+          <div class="canvas-hint-sample">
+                <button class="btn-sample-file btn-sample-cad" type="button">
+          <svg
+            class="file-action-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"
+            ></path>
+            <path d="M14 3v6h6"></path>
+            <path d="M8 15h8"></path>
+            <path d="M8 11h2"></path>
+          </svg>
+          <span id="lbl-sample-cad" data-i18n="loadSampleText">
+            Muat Contoh CAD (sample_box.stp)
+          </span>
+        </button>
+
+        <button
+          class="btn-sample-file btn-sample-stl"
+          type="button"
+          style="margin-top: -4px"
+        >
+          <svg
+            class="file-action-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"></path>
+            <path d="m4 7.5 8 4.5 8-4.5"></path>
+            <path d="M12 12v9"></path>
+          </svg>
+          <span id="lbl-sample-stl" data-i18n="loadSampleStlText">
+            Muat Contoh STL (template logo evolusi 3d.stl)
+          </span>
+        </button>
+          </div>
+          <!-- TAMBAHIN BUTTON SAMPLE DUA BIJIJ -->
+        </div>
+      </div>
+      
       <!-- Interaction Mode Indicators -->
       <div class="interaction-indicator" id="indicator-pan">
         <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -304,19 +368,7 @@
             </label>
             <label class="viewport-option-card">
               <input type="checkbox" id="chk-perspective-mobile" checked />
-              <span>3D</span>
-            </label>
-            <label class="viewport-option-card">
-              <input type="checkbox" id="chk-grid-mobile" />
-              <span>Grid</span>
-            </label>
-            <label class="viewport-option-card">
-              <input type="checkbox" id="chk-boundingbox-mobile" />
-              <span>Bingkai</span>
-            </label>
-            <label class="viewport-option-card">
-              <input type="checkbox" id="chk-dimensions-mobile" />
-              <span>Ukuran</span>
+              <span>View</span>
             </label>
           </div>
         </div>
@@ -331,30 +383,6 @@
     <div class="bottom-controls-wrap">
       <!-- Viewport Bottom Controls -->
       <div class="viewport-bottom-controls">
-        <label class="viewport-ctrl-item">
-          <input type="checkbox" id="chk-wireframe" />
-          <span id="lbl-wireframe" data-i18n="wireframe">Wireframe</span>
-        </label>
-        <label class="viewport-ctrl-item">
-          <input type="checkbox" id="chk-edges" checked />
-          <span id="lbl-edges" data-i18n="edges">CAD Edges</span>
-        </label>
-        <label class="viewport-ctrl-item">
-          <input type="checkbox" id="chk-perspective" checked />
-          <span id="lbl-perspective" data-i18n="perspective">Perspective</span>
-        </label>
-        <label class="viewport-ctrl-item desktop-only">
-          <input type="checkbox" id="chk-grid" />
-          <span data-i18n="gridFloor">Grid</span>
-        </label>
-        <label class="viewport-ctrl-item desktop-only">
-          <input type="checkbox" id="chk-boundingbox" />
-          <span data-i18n="boundingBox">Bounds</span>
-        </label>
-        <label class="viewport-ctrl-item desktop-only">
-          <input type="checkbox" id="chk-dimensions" />
-          <span data-i18n="dimensionLabels">Dims</span>
-        </label>
       </div>
 
       <div class="copyright-text texture-copyright">
@@ -445,7 +473,7 @@
         </div>
 
         <!-- Quick Demo Buttons -->
-        <button class="btn-sample-file" id="btn-sample-cad" type="button">
+        <button class="btn-sample-file btn-sample-cad" type="button">
           <svg
             class="file-action-icon"
             viewBox="0 0 24 24"
@@ -469,8 +497,7 @@
         </button>
 
         <button
-          class="btn-sample-file"
-          id="btn-sample-stl"
+          class="btn-sample-file btn-sample-stl"
           type="button"
           style="margin-top: -4px"
         >
@@ -656,14 +683,14 @@
           </div>
         </div>
 
-        <!-- Ekspor Model -->
+        <!-- Download Model -->
         <div class="section-box">
           <div
             class="section-box-title"
             id="lbl-sec-export"
             data-i18n="exportSec"
           >
-            // EKSPOR MODEL BERPOLA
+            DOWNLOAD MODEL BERPOLA
           </div>
           <div class="export-actions">
             <button
@@ -685,7 +712,7 @@
                 <path d="m8 10 4 4 4-4"></path>
                 <path d="M5 17v2a2 2 0 0 0 2 2h14"></path>
               </svg>
-              <span id="lbl-btn-stl" data-i18n="btnStl">EXPORT STL</span>
+              <span id="lbl-btn-stl" data-i18n="btnStl">DOWNLOAD STL</span>
             </button>
             <button
               class="btn-export"
@@ -710,7 +737,7 @@
                 <path d="m4 7.5 8 4.5 8-4.5"></path>
                 <path d="M12 12v9"></path>
               </svg>
-              <span id="lbl-btn-3mf" data-i18n="btn3mf">EXPORT 3MF</span>
+              <span id="lbl-btn-3mf" data-i18n="btn3mf">DOWNLOAD 3MF</span>
             </button>
             <button
               class="btn-export"
@@ -732,7 +759,7 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span id="lbl-btn-glb" data-i18n="btnGlb">EXPORT GLB</span>
+              <span id="lbl-btn-glb" data-i18n="btnGlb">DOWNLOAD GLB</span>
             </button>
           </div>
         </div>
@@ -741,7 +768,7 @@
         <div class="section-box">
           <div class="section-box-title">
             <span id="lbl-sec-displacement" data-i18n="displacement"
-              >// DISPLACEMENT MAP</span
+              >DISPLACEMENT MAP</span
             >
             <span style="font-size: 9px; color: #fff" id="active-map-badge"
               >HEXAGONS</span
@@ -895,7 +922,7 @@
             id="lbl-sec-projection"
             data-i18n="projection"
           >
-            // MODE PROYEKSI
+            MODE PROYEKSI
           </div>
           <div class="form-row">
             <select id="sel-mapping-mode">
@@ -959,7 +986,7 @@
         <!-- Kedalaman Tekstur (Ilusi 3D) -->
         <div class="section-box">
           <div class="section-box-title" id="lbl-sec-depth" data-i18n="depth">
-            // KEDALAMAN TEKSTUR (ILUSI 3D)
+            KEDALAMAN TEKSTUR (ILUSI 3D)
           </div>
           <div class="form-row">
             <div class="form-label-row">
@@ -1009,7 +1036,7 @@
         <div class="section-box">
           <div class="section-box-title">
             <span id="lbl-sec-transform" data-i18n="transform"
-              >// TRANSFORMASI POLA</span
+              >TRANSFORMASI POLA</span
             >
             <button class="lock-btn active" id="btn-lock-uv" type="button">
               <svg
@@ -1143,7 +1170,7 @@
         <div class="section-box">
           <div class="section-box-title">
             <span id="lbl-sec-scan-mode" data-i18n="scanMode"
-              >// MODE 3D SCAN (WAJAH/ORGANIK)</span
+              >MODE 3D SCAN (WAJAH/ORGANIK)</span
             >
           </div>
           <div
@@ -1185,7 +1212,7 @@
             id="lbl-sec-masking"
             data-i18n="masking"
           >
-            // MASKING SUDUT PERMUKAAN
+            MASKING SUDUT PERMUKAAN
           </div>
           <div class="form-row">
             <div class="form-label-row">
@@ -1300,7 +1327,7 @@
             aria-expanded="false"
           >
             <span data-i18n="versionHistory">Version</span>
-            <span>1</span>
+            <span></span>
           </button>
 
           <div class="version-dropdown" id="version-dropdown">

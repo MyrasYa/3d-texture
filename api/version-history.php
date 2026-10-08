@@ -42,10 +42,27 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // ================================================================
 
 $version_history = [
-
+    [
+        'version' => '2',
+        'title' => 'Current Version',
+        'description' =>
+        'Canvas interaktif, zoom dinamis, dan UI yang lebih clean',
+        'features' => [
+            'Interactive canvas hint dengan drag & drop langsung ke canvas',
+            'Sample buttons di tengah canvas untuk quick demo',
+            'Zoom in/out dynamic sesuai ukuran model (no limit)',
+            'Hapus bounding box dan dimension labels',
+            'Rename "Ekspor" menjadi "Download"',
+            'Hapus prefix "//" dari section titles',
+            'Fix duplicate ID pada sample buttons',
+            'Loading notification saat upload file',
+        ],
+        'path' => '../index.html',
+        'is_current' => true
+    ],
     [
         'version' => '1',
-        'title' => 'Current Version',
+        'title' => 'Initial Release',
         'description' =>
         'Texture Studio and responsive UI improvements',
         'features' => [
@@ -55,11 +72,9 @@ $version_history = [
             'STP/STEP file support',
             'STL file support',
             'Real-time upload history with database',
-            'Custom texture with repeat/offset/rotation adjustment',
-            
         ],
         'path' => '../index.html',
-        'is_current' => true
+        'is_current' => false
     ],
 ];
 
